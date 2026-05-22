@@ -16,7 +16,11 @@
 *.log
 go.sum
 go.mod.idea/
+<<<<<<< HEAD
 .idea/
 *.iml
 *.iws
 *.ipr
+=======
+.idea
+>>>>>>> master
