@@ -16,3 +16,4 @@
 *.log
 go.sum
 go.mod.idea/
+.idea

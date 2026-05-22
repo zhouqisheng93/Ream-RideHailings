@@ -26,10 +26,17 @@ type Sms struct {
 type Es struct {
 	Host string
 }
+type QiNiuYun struct {
+	AccessKey string
+	SecretKey string
+	Bucket    string
+	Url       string
+}
 type Config struct {
 	Mysql
 	Redis
 	Zhi
 	Sms
 	Es
+	QiNiuYun
 }

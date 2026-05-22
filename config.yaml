@@ -23,3 +23,9 @@ Es:
 Sms:
   ApiID: "C94169487"
   ApiKEY: "46e8d00e997e9e9d600ce06cb04aa718"
+
+QiNiuYun:
+  AccessKey: "-okbeXHryZzNMc8KXWWDVJ9gy3CnYGVtlCNuYvUz"
+  SecretKey: "MnYqegecuyapQUe2IXG7QW1txDmpNCe2kPryr9UA"
+  Bucket: "zhangxiang123456"
+  Url: "http://t7aq67lgz.hn-bkt.clouddn.com/"
