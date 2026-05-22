@@ -1,0 +1,35 @@
+package config
+
+type Mysql struct {
+	Host     string
+	Port     int
+	User     string
+	Password string
+	Database string
+}
+type Redis struct {
+	Host     string
+	Port     int
+	Password string
+	Database int
+}
+type Zhi struct {
+	APPID      string
+	PrivateKey string
+	NotifyUrl  string
+	ReturnUrl  string
+}
+type Sms struct {
+	ApiID  string
+	ApiKEY string
+}
+type Es struct {
+	Host string
+}
+type Config struct {
+	Mysql
+	Redis
+	Zhi
+	Sms
+	Es
+}
