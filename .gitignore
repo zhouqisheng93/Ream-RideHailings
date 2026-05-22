@@ -15,4 +15,4 @@
 # vendor/
 *.log
 go.sum
-go.mod
+go.mod.idea/

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "./";
+
+message SmsReq {
+  string phone = 1;
+}
+
+message SmsResp {
+  string code = 1;
+}
+
+service User {
+  rpc Sms(SmsReq) returns (SmsResp);
+}
