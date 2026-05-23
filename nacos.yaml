@@ -1,0 +1,8 @@
+Nacos:
+  Addr: 101.126.150.157
+  Port: 8848
+  NamespaceID: public
+  Group: DEFAULT_GROUP
+  DataId: taxi.yaml
+  Username: nacos
+  Password: zx20051021

@@ -63,4 +63,5 @@ func Snow() int64 {
 
 	fmt.Println(node.GetId())
 	return node.GetId()
+
 }
