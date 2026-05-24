@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package pay;
+
+option go_package = "./";
+
+message PayAddReq {
+  string name = 1;
+}
+
+message PayAddResp {
+  string greet = 1;
+}
+
+service Pay {
+  rpc PayAdd(PayAddReq) returns (PayAddResp);
+}

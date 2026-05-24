@@ -2,14 +2,19 @@ package init
 
 import (
 	"fmt"
-	"google.golang.org/grpc"
 	"strconv"
 	"taxi25k/common/config"
 	"taxi25k/common/nacos_utils"
 	pb "taxi25k/common/proto/user"
+
+	"google.golang.org/grpc"
 )
 
-func GrpcUserClient() {
+func GrpcInit() {
+	userClient()
+}
+
+func userClient() {
 
 	nacos_utils.NacosInit()
 

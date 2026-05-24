@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gorm.io/gorm"
 	"math/rand"
 	"strconv"
 	"taxi25k/common/config"
@@ -35,11 +34,13 @@ func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
 	if count > 3 {
 		return nil, errors.New("一分钟之内只能发送三次")
 	}
+
+	//res, err := pkg.Sms(r.Phone, strconv.Itoa(code))
+	//if err != nil || res.Code != 2 {
+	//	config.RDB.Decr(config.Ctx,keys)
+	//	return nil, errors.New("短信发送失败")
+	//}
 	config.RDB.Set(config.Ctx, key, code, time.Minute*5)
-	res, err := pkg.Sms(r.Phone, strconv.Itoa(code))
-	if err != nil || res.Code != 2 {
-		return nil, errors.New("短信发送失败")
-	}
 	return &pb.SmsResp{
 		Code: strconv.Itoa(code),
 	}, nil
@@ -57,12 +58,81 @@ func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.Register
 	}
 	data := models.User{
 		Phone:    r.Phone,
-		Password: pkg.Md5(r.Password),
+		Password: pkg.MD5(r.Password),
 		NickName: "",
 		Avatar:   "",
-		GenDer:   "",
 		IdCard:   "",
 		IsName:   "",
-		Status:   0,
+		Status:   1,
 	}
+	err := data.Creatadd(config.DB)
+	if err != nil {
+		return nil, errors.New("用户注册失败")
+	}
+	return &pb.RegisterResp{Id: int64(data.ID)}, nil
+}
+func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, error) {
+	var usermodel models.User
+	err := usermodel.FIndphone(config.DB, r.Phone)
+	if err != nil {
+		return nil, errors.New("手机号查询失败")
+	}
+	if r.Type == 1 {
+
+		if usermodel.ID == 0 {
+			return nil, errors.New("用户不存在")
+		}
+		if usermodel.Password != pkg.MD5(r.Password) {
+			return nil, errors.New("密码错误")
+		}
+	} else {
+		key := fmt.Sprintf("sms:%v", r.Phone)
+		code, _ := config.RDB.Get(config.Ctx, key).Result()
+		if code != r.Code {
+			return nil, errors.New("短信验证码错误")
+		}
+		if usermodel.Password != pkg.MD5(r.Password) {
+			return nil, errors.New("密码错误")
+		}
+	}
+	return &pb.LoginResp{Id: int64(usermodel.ID)}, nil
+
+}
+func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, error) {
+	var usermodel models.User
+	err := usermodel.FIndid(config.DB, r.Id)
+	if err != nil {
+		return nil, errors.New(
+			"用户查询失败")
+	}
+	if usermodel.ID == 0 {
+		return nil, errors.New("用户不存在")
+	}
+	usermodel.NickName = r.NickName
+	usermodel.IsName = r.IsName
+	usermodel.Avatar = r.Avatar
+	usermodel.IdCard = r.IdCard
+
+	err = usermodel.Updates(config.DB)
+	if err != nil {
+		return nil, errors.New("用户完善信息失败")
+	}
+	return &pb.UserUpResp{Success: true}, nil
+}
+func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
+	var usermodel models.User
+	list := usermodel.Search(config.DB, r)
+	var userdata []*pb.UserSearchData
+	for _, v := range list {
+		data := &pb.UserSearchData{
+			Id:       int64(v.ID),
+			NickName: v.NickName,
+			Avatar:   v.Avatar,
+			IdCard:   v.IdCard,
+			IsName:   v.IsName,
+			Status:   int64(v.Status),
+		}
+		userdata = append(userdata, data)
+	}
+	return &pb.UserSearchResp{List: userdata}, nil
 }

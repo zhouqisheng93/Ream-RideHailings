@@ -221,6 +221,418 @@ func (x *RegisterResp) GetId() int64 {
 	return 0
 }
 
+type LoginReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Phone         string                 `protobuf:"bytes,1,opt,name=phone,proto3" json:"phone,omitempty"`
+	Where         string                 `protobuf:"bytes,4,opt,name=where,proto3" json:"where,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	Type          int64                  `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginReq) Reset() {
+	*x = LoginReq{}
+	mi := &file_user_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginReq) ProtoMessage() {}
+
+func (x *LoginReq) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginReq.ProtoReflect.Descriptor instead.
+func (*LoginReq) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *LoginReq) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *LoginReq) GetWhere() string {
+	if x != nil {
+		return x.Where
+	}
+	return ""
+}
+
+func (x *LoginReq) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *LoginReq) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *LoginReq) GetType() int64 {
+	if x != nil {
+		return x.Type
+	}
+	return 0
+}
+
+type LoginResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginResp) Reset() {
+	*x = LoginResp{}
+	mi := &file_user_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginResp) ProtoMessage() {}
+
+func (x *LoginResp) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginResp.ProtoReflect.Descriptor instead.
+func (*LoginResp) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *LoginResp) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type UserUpReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	NickName      string                 `protobuf:"bytes,2,opt,name=nick_name,json=nickName,proto3" json:"nick_name,omitempty"`
+	Avatar        string                 `protobuf:"bytes,3,opt,name=avatar,proto3" json:"avatar,omitempty"`
+	IdCard        string                 `protobuf:"bytes,4,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`
+	IsName        string                 `protobuf:"bytes,5,opt,name=is_name,json=isName,proto3" json:"is_name,omitempty"`
+	Where         string                 `protobuf:"bytes,6,opt,name=where,proto3" json:"where,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserUpReq) Reset() {
+	*x = UserUpReq{}
+	mi := &file_user_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserUpReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserUpReq) ProtoMessage() {}
+
+func (x *UserUpReq) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserUpReq.ProtoReflect.Descriptor instead.
+func (*UserUpReq) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *UserUpReq) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UserUpReq) GetNickName() string {
+	if x != nil {
+		return x.NickName
+	}
+	return ""
+}
+
+func (x *UserUpReq) GetAvatar() string {
+	if x != nil {
+		return x.Avatar
+	}
+	return ""
+}
+
+func (x *UserUpReq) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+func (x *UserUpReq) GetIsName() string {
+	if x != nil {
+		return x.IsName
+	}
+	return ""
+}
+
+func (x *UserUpReq) GetWhere() string {
+	if x != nil {
+		return x.Where
+	}
+	return ""
+}
+
+type UserUpResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserUpResp) Reset() {
+	*x = UserUpResp{}
+	mi := &file_user_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserUpResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserUpResp) ProtoMessage() {}
+
+func (x *UserUpResp) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserUpResp.ProtoReflect.Descriptor instead.
+func (*UserUpResp) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UserUpResp) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type UserSearchReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSearchReq) Reset() {
+	*x = UserSearchReq{}
+	mi := &file_user_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSearchReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSearchReq) ProtoMessage() {}
+
+func (x *UserSearchReq) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSearchReq.ProtoReflect.Descriptor instead.
+func (*UserSearchReq) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{8}
+}
+
+type UserSearchResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	List          []*UserSearchData      `protobuf:"bytes,1,rep,name=list,proto3" json:"list,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSearchResp) Reset() {
+	*x = UserSearchResp{}
+	mi := &file_user_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSearchResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSearchResp) ProtoMessage() {}
+
+func (x *UserSearchResp) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSearchResp.ProtoReflect.Descriptor instead.
+func (*UserSearchResp) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UserSearchResp) GetList() []*UserSearchData {
+	if x != nil {
+		return x.List
+	}
+	return nil
+}
+
+type UserSearchData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	NickName      string                 `protobuf:"bytes,2,opt,name=nick_name,json=nickName,proto3" json:"nick_name,omitempty"`
+	Avatar        string                 `protobuf:"bytes,3,opt,name=avatar,proto3" json:"avatar,omitempty"`
+	IdCard        string                 `protobuf:"bytes,4,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`
+	IsName        string                 `protobuf:"bytes,5,opt,name=is_name,json=isName,proto3" json:"is_name,omitempty"`
+	Status        int64                  `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSearchData) Reset() {
+	*x = UserSearchData{}
+	mi := &file_user_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSearchData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSearchData) ProtoMessage() {}
+
+func (x *UserSearchData) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSearchData.ProtoReflect.Descriptor instead.
+func (*UserSearchData) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UserSearchData) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UserSearchData) GetNickName() string {
+	if x != nil {
+		return x.NickName
+	}
+	return ""
+}
+
+func (x *UserSearchData) GetAvatar() string {
+	if x != nil {
+		return x.Avatar
+	}
+	return ""
+}
+
+func (x *UserSearchData) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+func (x *UserSearchData) GetIsName() string {
+	if x != nil {
+		return x.IsName
+	}
+	return ""
+}
+
+func (x *UserSearchData) GetStatus() int64 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
 var File_user_proto protoreflect.FileDescriptor
 
 const file_user_proto_rawDesc = "" +
@@ -237,10 +649,42 @@ const file_user_proto_rawDesc = "" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\"\x1e\n" +
 	"\fRegisterResp\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id2]\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"z\n" +
+	"\bLoginReq\x12\x14\n" +
+	"\x05phone\x18\x01 \x01(\tR\x05phone\x12\x14\n" +
+	"\x05where\x18\x04 \x01(\tR\x05where\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12\x12\n" +
+	"\x04type\x18\x05 \x01(\x03R\x04type\"\x1b\n" +
+	"\tLoginResp\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"\x98\x01\n" +
+	"\tUserUpReq\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\tnick_name\x18\x02 \x01(\tR\bnickName\x12\x16\n" +
+	"\x06avatar\x18\x03 \x01(\tR\x06avatar\x12\x17\n" +
+	"\aid_card\x18\x04 \x01(\tR\x06idCard\x12\x17\n" +
+	"\ais_name\x18\x05 \x01(\tR\x06isName\x12\x14\n" +
+	"\x05where\x18\x06 \x01(\tR\x05where\"&\n" +
+	"\n" +
+	"UserUpResp\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x0f\n" +
+	"\rUserSearchReq\":\n" +
+	"\x0eUserSearchResp\x12(\n" +
+	"\x04list\x18\x01 \x03(\v2\x14.user.UserSearchDataR\x04list\"\x9f\x01\n" +
+	"\x0eUserSearchData\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\tnick_name\x18\x02 \x01(\tR\bnickName\x12\x16\n" +
+	"\x06avatar\x18\x03 \x01(\tR\x06avatar\x12\x17\n" +
+	"\aid_card\x18\x04 \x01(\tR\x06idCard\x12\x17\n" +
+	"\ais_name\x18\x05 \x01(\tR\x06isName\x12\x16\n" +
+	"\x06status\x18\a \x01(\x03R\x06status2\xed\x01\n" +
 	"\x04User\x12\"\n" +
 	"\x03Sms\x12\f.user.SmsReq\x1a\r.user.SmsResp\x121\n" +
-	"\bRegister\x12\x11.user.RegisterReq\x1a\x12.user.RegisterRespB\x04Z\x02./b\x06proto3"
+	"\bRegister\x12\x11.user.RegisterReq\x1a\x12.user.RegisterResp\x12(\n" +
+	"\x05Login\x12\x0e.user.LoginReq\x1a\x0f.user.LoginResp\x12+\n" +
+	"\x06UserUp\x12\x0f.user.UserUpReq\x1a\x10.user.UserUpResp\x127\n" +
+	"\n" +
+	"UserSearch\x12\x13.user.UserSearchReq\x1a\x14.user.UserSearchRespB\x04Z\x02./b\x06proto3"
 
 var (
 	file_user_proto_rawDescOnce sync.Once
@@ -254,23 +698,37 @@ func file_user_proto_rawDescGZIP() []byte {
 	return file_user_proto_rawDescData
 }
 
-var file_user_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_user_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_user_proto_goTypes = []any{
-	(*SmsReq)(nil),       // 0: user.SmsReq
-	(*SmsResp)(nil),      // 1: user.SmsResp
-	(*RegisterReq)(nil),  // 2: user.RegisterReq
-	(*RegisterResp)(nil), // 3: user.RegisterResp
+	(*SmsReq)(nil),         // 0: user.SmsReq
+	(*SmsResp)(nil),        // 1: user.SmsResp
+	(*RegisterReq)(nil),    // 2: user.RegisterReq
+	(*RegisterResp)(nil),   // 3: user.RegisterResp
+	(*LoginReq)(nil),       // 4: user.LoginReq
+	(*LoginResp)(nil),      // 5: user.LoginResp
+	(*UserUpReq)(nil),      // 6: user.UserUpReq
+	(*UserUpResp)(nil),     // 7: user.UserUpResp
+	(*UserSearchReq)(nil),  // 8: user.UserSearchReq
+	(*UserSearchResp)(nil), // 9: user.UserSearchResp
+	(*UserSearchData)(nil), // 10: user.UserSearchData
 }
 var file_user_proto_depIdxs = []int32{
-	0, // 0: user.User.Sms:input_type -> user.SmsReq
-	2, // 1: user.User.Register:input_type -> user.RegisterReq
-	1, // 2: user.User.Sms:output_type -> user.SmsResp
-	3, // 3: user.User.Register:output_type -> user.RegisterResp
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	10, // 0: user.UserSearchResp.list:type_name -> user.UserSearchData
+	0,  // 1: user.User.Sms:input_type -> user.SmsReq
+	2,  // 2: user.User.Register:input_type -> user.RegisterReq
+	4,  // 3: user.User.Login:input_type -> user.LoginReq
+	6,  // 4: user.User.UserUp:input_type -> user.UserUpReq
+	8,  // 5: user.User.UserSearch:input_type -> user.UserSearchReq
+	1,  // 6: user.User.Sms:output_type -> user.SmsResp
+	3,  // 7: user.User.Register:output_type -> user.RegisterResp
+	5,  // 8: user.User.Login:output_type -> user.LoginResp
+	7,  // 9: user.User.UserUp:output_type -> user.UserUpResp
+	9,  // 10: user.User.UserSearch:output_type -> user.UserSearchResp
+	6,  // [6:11] is the sub-list for method output_type
+	1,  // [1:6] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_user_proto_init() }
@@ -284,7 +742,7 @@ func file_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_proto_rawDesc), len(file_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package order;
+
+option go_package = "./";
+
+message OrderAddReq {
+  int64 uid=1;
+}
+
+message OrderAddResp {
+  string url = 1;
+  float money=2;
+}
+
+service Order {
+  rpc OrderAdd(OrderAddReq) returns (OrderAddResp);
+}

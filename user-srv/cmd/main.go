@@ -2,13 +2,15 @@ package main
 
 import (
 	"fmt"
-	"google.golang.org/grpc"
+	"log"
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
 	"taxi25k/common/nacos_utils"
-	pb "taxi25k/common/proto/user"
+	pbu "taxi25k/common/proto/user"
 	"taxi25k/user-srv/service"
+
+	"google.golang.org/grpc"
 )
 
 func main() {
@@ -27,11 +29,12 @@ func main() {
 	// 2.实例化gRPC
 	s := grpc.NewServer()
 	// 3.在gRPC上注册微服务
-	pb.RegisterUserServer(s, &service.Service{})
+	pbu.RegisterUserServer(s, &service.Service{})
 
 	nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)
 
 	// 4.启动服务端
-	s.Serve(listener)
-
+	if err = s.Serve(listener); err != nil {
+		log.Fatalf("服务启动失败")
+	}
 }

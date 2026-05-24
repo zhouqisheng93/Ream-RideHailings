@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package location;
+
+option go_package = "./";
+
+message LocationReq {
+  string name = 1;
+}
+
+message LocationResp {
+  string greet = 1;
+}
+
+service Location {
+  rpc LocationAdd(LocationReq) returns (LocationResp);
+}

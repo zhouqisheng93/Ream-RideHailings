@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package driver;
+
+option go_package = "./";
+
+message DriverAddReq {
+  string name = 1;
+}
+
+message DriverAddResp {
+  int64 id = 1;
+}
+
+service Driver {
+  rpc DriverAdd(DriverAddReq) returns (DriverAddResp);
+}

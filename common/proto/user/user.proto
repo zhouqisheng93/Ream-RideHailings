@@ -21,7 +21,50 @@ message RegisterReq {
 message RegisterResp {
   int64 id = 1;
 }
+message LoginReq {
+  string phone = 1;
+  string where=4;
+  string password=2;
+  string code=3;
+  int64 type=5;
+}
+
+message LoginResp {
+  int64 id = 1;
+
+}
+message UserUpReq {
+  int64 id=1;
+  string nick_name=2;
+  string avatar=3;
+  string id_card=4;
+  string is_name=5;
+  string where=6;
+}
+
+message UserUpResp {
+
+  bool success=1;
+}
+message UserSearchReq {
+}
+
+message UserSearchResp {
+repeated UserSearchData list=1;
+}
+message UserSearchData {
+  int64 id=1;
+  string nick_name=2;
+  string avatar=3;
+  string id_card=4;
+  string is_name=5;
+
+  int64 status=7;
+}
 service User {
   rpc Sms(SmsReq) returns (SmsResp);
   rpc Register(RegisterReq) returns (RegisterResp);
+  rpc Login(LoginReq) returns (LoginResp);
+  rpc UserUp(UserUpReq) returns (UserUpResp);
+  rpc UserSearch(UserSearchReq) returns (UserSearchResp);
 }
