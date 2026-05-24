@@ -2,12 +2,12 @@ package init
 
 import (
 	"fmt"
-	"strconv"
 	"taxi25k/common/config"
 	"taxi25k/common/nacos_utils"
 	pb "taxi25k/common/proto/user"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func GrpcInit() {
@@ -19,7 +19,8 @@ func userClient() {
 	nacos_utils.NacosInit()
 
 	ip, port := nacos_utils.GetServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME)
-	conn, err := grpc.Dial(ip+":"+strconv.Itoa(port), grpc.WithInsecure())
+
+	conn, err := grpc.NewClient(fmt.Sprintf("%s:%d", ip, port), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
