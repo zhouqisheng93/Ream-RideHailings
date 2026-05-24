@@ -11,7 +11,17 @@ message SmsReq {
 message SmsResp {
   string code = 1;
 }
+message RegisterReq {
+  string phone = 1;
+  string where=4;
+  string password=2;
+  string code=3;
+}
 
+message RegisterResp {
+  int64 id = 1;
+}
 service User {
   rpc Sms(SmsReq) returns (SmsResp);
+  rpc Register(RegisterReq) returns (RegisterResp);
 }

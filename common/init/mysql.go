@@ -5,6 +5,7 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"taxi25k/common/config"
+	"taxi25k/common/models"
 
 	"sync"
 	"time"
@@ -24,7 +25,11 @@ func MysqlInit() {
 		}
 	})
 	fmt.Println("数据库连接成功")
-
+	err = config.DB.AutoMigrate(&models.User{})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("数据库迁移成功")
 	sqlDB, err := config.DB.DB()
 
 	// SetMaxIdleConns 设置空闲连接池中连接的最大数量。
