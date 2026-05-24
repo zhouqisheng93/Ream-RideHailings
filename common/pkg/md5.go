@@ -2,17 +2,34 @@ package pkg
 
 import (
 	"crypto/md5"
-	"fmt"
+	"crypto/sha1"
+	"crypto/sha256"
+	"encoding/hex"
 )
 
-func Md5(str string) string {
+// ------------------------------
+// 1. MD5 加密（常用：密码摘要）
+// ------------------------------
+func MD5(str string) string {
+	h := md5.New()
+	h.Write([]byte(str))
+	return hex.EncodeToString(h.Sum(nil))
+}
 
-	//方法一
-	data := []byte(str)
-	has := md5.Sum(data)
-	md5str1 := fmt.Sprintf("%x", has) //将[]byte转成16进制
+// ------------------------------
+// 2. SHA1 加密
+// ------------------------------
+func SHA1(str string) string {
+	h := sha1.New()
+	h.Write([]byte(str))
+	return hex.EncodeToString(h.Sum(nil))
+}
 
-	fmt.Println(md5str1)
-	return md5str1
-
+// ------------------------------
+// 3. SHA256 加密
+// ------------------------------
+func SHA256(str string) string {
+	h := sha256.New()
+	h.Write([]byte(str))
+	return hex.EncodeToString(h.Sum(nil))
 }
