@@ -25,7 +25,8 @@ func MysqlInit() {
 		}
 	})
 	fmt.Println("数据库连接成功")
-	err = config.DB.AutoMigrate(&models.User{})
+	err = config.DB.AutoMigrate(
+		&models.User{})
 	if err != nil {
 		panic(err)
 	}

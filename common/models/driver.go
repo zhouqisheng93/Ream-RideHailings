@@ -1,0 +1,21 @@
+package models
+
+import "gorm.io/gorm"
+
+// 司机表
+type Driver struct {
+	gorm.Model
+	UserId        int     `gorm:"type:int;comment:用户Id" json:"user_id"`
+	Name          string  `gorm:"type:varchar(30);comment:司机真实姓名" json:"name"`
+	Phone         string  `gorm:"type:varchar(11) ;comment:手机号" json:"phone"`
+	IdCard        string  `gorm:"type:varchar(18);comment:身份证" json:"id_card"`
+	DriverLicense string  `gorm:"type:varchar(20);comment:驾驶证号" json:"driver_license"`
+	CarId         int     `gorm:"type:int;comment:车辆Id" json:"car_id"`
+	CarNo         string  `gorm:"type:varchar(15);comment:车牌号" json:"car_no"`
+	CarType       int     `gorm:"type:int;comment:车辆类型 1-快车 -2专车 3-出租车" json:"car_type"`
+	Score         float64 `gorm:"type:decimal(2,1);comment:司机评分 1-5分" json:"score"`
+	Status        int     `gorm:"type:int;comment:状态 1-待审核 2-正常 3-封禁 4-离职" json:"status"`
+	OnlineStatus  int     `gorm:"type:int;comment:在线状态 1-离线 2-在线 3-接单中" json:"online_status"`
+	CurrentLng    float64 `gorm:"type:decimal(10,6);comment:当前经度" json:"current_lng"`
+	CurrentLat    float64 `gorm:"type:decimal(10,6);comment:当前纬度" json:"current_lat"`
+}
