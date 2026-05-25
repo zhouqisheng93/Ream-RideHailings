@@ -7,9 +7,9 @@ import (
 	"net"
 	"strconv"
 
-	"taxi25k/location_srv/service"
-
+	_ "taxi25k/common/init"
 	pbl "taxi25k/common/proto/location"
+	"taxi25k/location_srv/service"
 )
 
 func main() {

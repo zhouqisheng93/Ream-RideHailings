@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"strconv"
+	_ "taxi25k/common/init"
 	pbd "taxi25k/common/proto/driver"
 	"taxi25k/driver_srv/service"
 )

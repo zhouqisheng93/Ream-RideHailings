@@ -18,5 +18,9 @@ func Router(r *gin.Engine) {
 	{
 		auth.POST("/user/UserUp", api.UserUp)         //用户内容更新
 		auth.POST("/user/UserSearch", api.UserSearch) //用户列表
+		auth.POST("/driver/DriverAdd", api.DriverAdd) //司机注册
+		auth.POST("/driver/audit", api.DriverAudit)   //司机审核
+		auth.GET("/list", api.DriverList)
+		auth.POST("/update/location", api.DriverUpdateLocation)
 	}
 }

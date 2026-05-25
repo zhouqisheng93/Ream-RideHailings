@@ -7,9 +7,9 @@ import (
 	"net"
 	"strconv"
 
-	"taxi25k/pay_srv/service"
-
+	_ "taxi25k/common/init"
 	pba "taxi25k/common/proto/pay"
+	"taxi25k/pay_srv/service"
 )
 
 func main() {
