@@ -18,5 +18,7 @@ func Router(r *gin.Engine) {
 	{
 		auth.POST("/user/UserUp", api.UserUp)         //用户内容更新
 		auth.POST("/user/UserSearch", api.UserSearch) //用户列表
+		auth.POST("/user/weather", api.Weather)
+		auth.POST("/user/seckill", api.Seckill)
 	}
 }
