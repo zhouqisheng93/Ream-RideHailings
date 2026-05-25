@@ -18,3 +18,7 @@ type Order struct {
 	OrderStatus   int     `gorm:"type:int;comment:订单状态 1-待接单 2-行程中 3-已完成 4-已取消"`
 	PayStatus     int     `gorm:"type:int;comment:支付宝状态 1-待支付 2-已支付 3-取消支付"`
 }
+
+func (o *Order) CreateOrder(db *gorm.DB) error {
+	return db.Debug().Create(o).Error
+}

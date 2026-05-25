@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"strconv"
+	_ "taxi25k/common/init"
 	"taxi25k/order_srv/service"
 
 	pbo "taxi25k/common/proto/order"
