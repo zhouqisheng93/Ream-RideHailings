@@ -5,60 +5,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="21bb5fc2-d61c-48f2-968d-d27ecdde8e11" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/taxi25k.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/comment_srv/cmd/mian.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/comment_srv/service/comment.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/comment/comment.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/comment/comment.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/comment/comment_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/driver/driver.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/location/location.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/location/location.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/location/location_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/msg/msg.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/msg/msg.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/msg/msg_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/order/order.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/order/order.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/pay/pay.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/pay/pay.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/pay/pay_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/price/price.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/price/price.proto" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/proto/price/price_grpc.pb.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/srv_client/init.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/driver_srv/cmd/main.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/driver_srv/service/driver.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/location_srv/cmd/main.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/location_srv/service/location.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/msg_srv/cmd/mian.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/msg_srv/service/msg.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/order_srv/cmd/main.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pay_srv/cmd/mian.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pay_srv/service/service.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/price_srv/cmd/man.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/price_srv/service/price.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/cmd/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/config/global.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/config/global.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/init/grpc_user.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/grpc_user.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/init/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/init.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/models/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/user.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/nacos_utils/nacos_utils.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/nacos_utils/nacos_utils.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/pkg/md5.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/md5.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/user.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/request/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/request/user.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/jwt.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/jwt.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/proto/user/user.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/user/user.pb.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/proto/user/user.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/user/user.proto" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/proto/user/user_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/user/user_grpc.pb.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user-srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/cmd/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user-srv/service/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/service/user.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -99,7 +54,7 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "git-widget-placeholder": "正在合并 dev__yixinyuan",
+    "git-widget-placeholder": "dev__zx",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
     "last_opened_file_path": "C:/Users/26221",

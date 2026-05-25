@@ -3,10 +3,20 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"taxi25k/api-gateway/handler/api"
+	"taxi25k/common/middleware"
 )
 
 func Router(r *gin.Engine) {
 	r.GET("/", func(c *gin.Context) {
 		c.String(http.StatusOK, "hello World!")
 	})
+	r.POST("/sms", api.Sms)           //短信验证码
+	r.POST("/register", api.Register) //用户注册
+	r.POST("/login", api.Login)       //用户登录
+	auth := r.Group("/auth").Use(middleware.MiddleWare())
+	{
+		auth.POST("/user/UserUp", api.UserUp)         //用户内容更新
+		auth.POST("/user/UserSearch", api.UserSearch) //用户列表
+	}
 }

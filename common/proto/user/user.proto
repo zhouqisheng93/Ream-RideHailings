@@ -23,10 +23,10 @@ message RegisterResp {
 }
 message LoginReq {
   string phone = 1;
-  string where=4;
+
   string password=2;
   string code=3;
-  int64 type=5;
+  int64 type=4;
 }
 
 message LoginResp {

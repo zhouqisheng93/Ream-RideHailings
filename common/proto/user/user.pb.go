@@ -224,10 +224,9 @@ func (x *RegisterResp) GetId() int64 {
 type LoginReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Phone         string                 `protobuf:"bytes,1,opt,name=phone,proto3" json:"phone,omitempty"`
-	Where         string                 `protobuf:"bytes,4,opt,name=where,proto3" json:"where,omitempty"`
 	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	Type          int64                  `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty"`
+	Type          int64                  `protobuf:"varint,4,opt,name=type,proto3" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -265,13 +264,6 @@ func (*LoginReq) Descriptor() ([]byte, []int) {
 func (x *LoginReq) GetPhone() string {
 	if x != nil {
 		return x.Phone
-	}
-	return ""
-}
-
-func (x *LoginReq) GetWhere() string {
-	if x != nil {
-		return x.Where
 	}
 	return ""
 }
@@ -649,13 +641,12 @@ const file_user_proto_rawDesc = "" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\"\x1e\n" +
 	"\fRegisterResp\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"z\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"d\n" +
 	"\bLoginReq\x12\x14\n" +
-	"\x05phone\x18\x01 \x01(\tR\x05phone\x12\x14\n" +
-	"\x05where\x18\x04 \x01(\tR\x05where\x12\x1a\n" +
+	"\x05phone\x18\x01 \x01(\tR\x05phone\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\x12\x12\n" +
-	"\x04type\x18\x05 \x01(\x03R\x04type\"\x1b\n" +
+	"\x04type\x18\x04 \x01(\x03R\x04type\"\x1b\n" +
 	"\tLoginResp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x98\x01\n" +
 	"\tUserUpReq\x12\x0e\n" +
