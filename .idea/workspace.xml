@@ -5,11 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="21bb5fc2-d61c-48f2-968d-d27ecdde8e11" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/common/models/car.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/models/comment.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/models/driver.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/models/order.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/models/pay.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/init/mysql.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/mysql.go" afterDir="false" />
     </list>
@@ -52,7 +47,7 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "git-widget-placeholder": "dev__zx",
+    "git-widget-placeholder": "master",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
     "last_opened_file_path": "C:/Users/Lenovo",
