@@ -5,9 +5,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="21bb5fc2-d61c-48f2-968d-d27ecdde8e11" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/api-gateway/handler/api/driver.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/api-gateway/handler/request/driver.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/models/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/driver.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/driver_srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/driver_srv/cmd/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/driver_srv/service/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/driver_srv/service/driver.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/location_srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/location_srv/cmd/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/msg_srv/cmd/mian.go" beforeDir="false" afterPath="$PROJECT_DIR$/msg_srv/cmd/mian.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/order_srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/cmd/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pay_srv/cmd/mian.go" beforeDir="false" afterPath="$PROJECT_DIR$/pay_srv/cmd/mian.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/price_srv/cmd/man.go" beforeDir="false" afterPath="$PROJECT_DIR$/price_srv/cmd/man.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/models/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/order.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/proto/order/order.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.pb.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/proto/order/order.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.proto" afterDir="false" />
@@ -27,7 +41,7 @@
       </list>
     </option>
   </component>
-  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
+  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-386" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -62,8 +76,26 @@
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultGoTemplateProperty&quot;: &quot;Go File&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.GoLinterPluginOnboarding&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.GoLinterPluginStorageMigration&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.formatter.settings.were.checked&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.migrated.go.modules.settings&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.modules.go.list.on.any.changes.was.set&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;go.import.settings.migrated&quot;: &quot;true&quot;,
+    &quot;go.sdk.automatically.set&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Lenovo&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
