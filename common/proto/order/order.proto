@@ -106,6 +106,28 @@ message InitiatePaymentReq {
 message InitiatePaymentResp {
   string pay_url = 1;
 }
+// 位置点（起点/终点共用）
+message Point {
+  string desc = 1; // 地址描述
+  double lng  = 2; // 经度
+  double lat  = 3; // 纬度
+}
+
+// 通用返回
+message CommonResponse {
+  int32 code = 1;
+  string msg = 2;
+  map<string, string> data = 3;
+}
+
+// 发布行程请求
+message TripPublishRequest {
+  int64 user_id = 1;
+  Point start_point = 2;
+  Point end_point = 3;
+  int64 departure_time = 4; // 时间戳
+}
+
 service Order {
   rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
   // 预估价格
@@ -122,4 +144,6 @@ service Order {
   rpc GetHistoryOrders (GetHistoryOrdersReq) returns (GetHistoryOrdersResp);
   // 发起支付
   rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
+  // 发布行程
+  rpc TripPublish(TripPublishRequest) returns (CommonResponse);
 }

@@ -26,6 +26,7 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/passenger/add", api.OrderPassengerAdd) //乘客下单
 		auth.POST("/user/weather", api.Weather)                  //天气预报
 		auth.POST("/user/seckill", api.Seckill)                  //秒杀
+		auth.POST("/order/TripPublish", api.TripPublish)         //行程发布
 	}
 
 }

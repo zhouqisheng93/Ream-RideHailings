@@ -8,3 +8,9 @@ type OrderPassengerAddRequest struct {
 	Distance      int     `form:"distance" json:"distance" xml:"distance"  binding:"required"`
 	Duration      int     `form:"duration" json:"duration" xml:"duration"  binding:"required"`
 }
+type TripPublishRequest struct {
+	UserId        int    `json:"user_id" binding:"required"`
+	StartAddress  string `json:"start_address" binding:"required"`
+	EndAddress    string `json:"end_address" binding:"required"`
+	DepartureTime int64  `json:"departure_time" binding:"required"`
+}

@@ -27,6 +27,7 @@ const (
 	Order_GetOrderDetail_FullMethodName    = "/order.Order/GetOrderDetail"
 	Order_GetHistoryOrders_FullMethodName  = "/order.Order/GetHistoryOrders"
 	Order_InitiatePayment_FullMethodName   = "/order.Order/InitiatePayment"
+	Order_TripPublish_FullMethodName       = "/order.Order/TripPublish"
 )
 
 // OrderClient is the client API for Order service.
@@ -48,6 +49,8 @@ type OrderClient interface {
 	GetHistoryOrders(ctx context.Context, in *GetHistoryOrdersReq, opts ...grpc.CallOption) (*GetHistoryOrdersResp, error)
 	// 发起支付
 	InitiatePayment(ctx context.Context, in *InitiatePaymentReq, opts ...grpc.CallOption) (*InitiatePaymentResp, error)
+	// 发布行程
+	TripPublish(ctx context.Context, in *TripPublishRequest, opts ...grpc.CallOption) (*CommonResponse, error)
 }
 
 type orderClient struct {
@@ -138,6 +141,16 @@ func (c *orderClient) InitiatePayment(ctx context.Context, in *InitiatePaymentRe
 	return out, nil
 }
 
+func (c *orderClient) TripPublish(ctx context.Context, in *TripPublishRequest, opts ...grpc.CallOption) (*CommonResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommonResponse)
+	err := c.cc.Invoke(ctx, Order_TripPublish_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OrderServer is the server API for Order service.
 // All implementations must embed UnimplementedOrderServer
 // for forward compatibility.
@@ -157,6 +170,8 @@ type OrderServer interface {
 	GetHistoryOrders(context.Context, *GetHistoryOrdersReq) (*GetHistoryOrdersResp, error)
 	// 发起支付
 	InitiatePayment(context.Context, *InitiatePaymentReq) (*InitiatePaymentResp, error)
+	// 发布行程
+	TripPublish(context.Context, *TripPublishRequest) (*CommonResponse, error)
 	mustEmbedUnimplementedOrderServer()
 }
 
@@ -190,6 +205,9 @@ func (UnimplementedOrderServer) GetHistoryOrders(context.Context, *GetHistoryOrd
 }
 func (UnimplementedOrderServer) InitiatePayment(context.Context, *InitiatePaymentReq) (*InitiatePaymentResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method InitiatePayment not implemented")
+}
+func (UnimplementedOrderServer) TripPublish(context.Context, *TripPublishRequest) (*CommonResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TripPublish not implemented")
 }
 func (UnimplementedOrderServer) mustEmbedUnimplementedOrderServer() {}
 func (UnimplementedOrderServer) testEmbeddedByValue()               {}
@@ -356,6 +374,24 @@ func _Order_InitiatePayment_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Order_TripPublish_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TripPublishRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).TripPublish(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_TripPublish_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).TripPublish(ctx, req.(*TripPublishRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Order_ServiceDesc is the grpc.ServiceDesc for Order service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -394,6 +430,10 @@ var Order_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "InitiatePayment",
 			Handler:    _Order_InitiatePayment_Handler,
+		},
+		{
+			MethodName: "TripPublish",
+			Handler:    _Order_TripPublish_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
