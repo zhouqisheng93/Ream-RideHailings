@@ -21,7 +21,11 @@ type Service struct {
 
 // 实现方法
 func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAddReq) (*pbo.OrderPassengerAddResp, error) {
-
+	/*
+		程序员:孙瑶瑶
+		时间:5-25
+		乘客下单接口：校验请求参数、生成订单号、计算预估价格、开启事务创建订单
+	*/
 	if r.UserId <= 0 {
 		return nil, errors.New("用户ID不合法")
 	}
@@ -75,6 +79,7 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 
 // EstimatePrice 预估价格
 func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*pbo.EstimatePriceResp, error) {
+
 	// 这里省略实际价格计算逻辑，直接返回示例价格
 	price := 18.50
 	return &pbo.EstimatePriceResp{
@@ -98,6 +103,11 @@ func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*
 
 // GetOngoingOrders 获取进行中订单
 func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersReq) (*pbo.GetOngoingOrdersResp, error) {
+	/*
+		程序员:孙瑶瑶
+		时间:5-25
+		获取进行中订单的接口:根据用户id+订单状态查询
+	*/
 	var list []models.Order
 	err := config.DB.Where("user_id = ? AND order_status IN (1,2)", r.UserId).Find(&list).Error
 	if err != nil {
@@ -155,6 +165,9 @@ func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.
 
 // GetHistoryOrders 获取历史订单列表
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
+	/*
+	
+	 */
 	var list []models.Order
 	var total int64
 

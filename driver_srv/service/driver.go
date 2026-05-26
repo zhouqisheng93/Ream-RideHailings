@@ -3,8 +3,12 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"taxi25k/common/config"
+	"taxi25k/common/constant"
 	"taxi25k/common/models"
+	"taxi25k/common/pkg"
+	"time"
 
 	pbd "taxi25k/common/proto/driver"
 )
@@ -16,6 +20,11 @@ type Service struct {
 
 // 司机注册
 func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.DriverAddResp, error) {
+	/*
+			Author:衣欣媛
+		    Time:5-26
+			Description:司机注册-驾龄判断+年龄判断
+	*/
 	var count int64
 	config.DB.Model(&models.Driver{}).Where("phone = ?", req.Phone).Count(&count)
 	if count > 0 {
@@ -26,6 +35,37 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 		return nil, errors.New("身份证已注册为司机")
 	}
 
+	//  驾龄校验（示例：必须驾龄≥3年，可根据业务调整）
+	// 假设 req.DriverLicenseIssueDate 为驾照初次领证日期（格式如：2006-01-02）
+	issueDate, err := time.Parse("2006-01-02", req.DriverLicense)
+	if err != nil {
+		return nil, errors.New("驾照初次领证日期格式错误，正确格式为：2006-01-02")
+	}
+	// 计算驾龄（当前年份 - 领证年份）
+	driverAge := time.Now().Year() - issueDate.Year()
+	// 如果当前日期还没到今年的领证日期，驾龄要减1
+	if time.Now().Before(issueDate.AddDate(driverAge, 0, 0)) {
+		driverAge--
+	}
+	// 业务规则：驾龄不足3年，不允许注册
+	if driverAge < 3 {
+		return nil, errors.New(fmt.Sprintf("驾龄不足，当前驾龄%d年，要求至少3年", driverAge))
+	}
+	birthdayStr, err := pkg.GetBirthdayFromIdCard(req.IdCard) //GetBirthdayFromIdCard-封装从18位身份证号提取出生日期
+	if err != nil {
+		return nil, err
+	}
+	birthday, err := time.Parse("2006-01-02", birthdayStr)
+	if err != nil {
+		return nil, errors.New("身份证出生日期解析失败")
+	}
+	age := time.Now().Year() - birthday.Year()
+	if time.Now().Before(birthday.AddDate(age, 0, 0)) {
+		age--
+	}
+	if age < constant.DriverMinAge {
+		return nil, fmt.Errorf("司机年龄不足%d周岁，当前年龄%d岁，不允许注册", constant.DriverMinAge, age)
+	}
 	// 2. 组装司机数据（和你结构体字段一一对应）
 	driver := &models.Driver{
 		UserId:        int(req.UserId),
