@@ -6,7 +6,7 @@ import (
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
-	pbu "taxi25k/common/proto/user"
+	pb "taxi25k/common/proto/user"
 	"taxi25k/user-srv/service"
 
 	"google.golang.org/grpc"
@@ -28,7 +28,7 @@ func main() {
 	// 2.实例化gRPC
 	s := grpc.NewServer()
 	// 3.在gRPC上注册微服务
-	pbu.RegisterUserServer(s, &service.Service{})
+	pb.RegisterUserServer(s, &service.Service{})
 
 	//nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)
 

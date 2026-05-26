@@ -11,7 +11,7 @@ import (
 	pbo "taxi25k/common/proto/order"
 	pba "taxi25k/common/proto/pay"
 	pbp "taxi25k/common/proto/price"
-	pbu "taxi25k/common/proto/user"
+	pb "taxi25k/common/proto/user"
 )
 
 func GrpcInit() {
@@ -32,7 +32,7 @@ func userGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	config.UserClient = pbu.NewUserClient(conn)
+	config.UserClient = pb.NewUserClient(conn)
 
 }
 

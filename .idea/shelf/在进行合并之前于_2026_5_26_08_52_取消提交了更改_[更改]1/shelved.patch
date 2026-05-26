@@ -1,0 +1,118 @@
+Index: .idea/modules.xml
+===================================================================
+diff --git a/.idea/modules.xml b/.idea/modules.xml
+deleted file mode 100644
+--- a/.idea/modules.xml	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
++++ /dev/null	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
+@@ -1,8 +0,0 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+-<project version="4">
+-  <component name="ProjectModuleManager">
+-    <modules>
+-      <module fileurl="file://$PROJECT_DIR$/.idea/taxi25k.iml" filepath="$PROJECT_DIR$/.idea/taxi25k.iml" />
+-    </modules>
+-  </component>
+-</project>
+\ No newline at end of file
+Index: .idea/vcs.xml
+===================================================================
+diff --git a/.idea/vcs.xml b/.idea/vcs.xml
+deleted file mode 100644
+--- a/.idea/vcs.xml	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
++++ /dev/null	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+-<project version="4">
+-  <component name="VcsDirectoryMappings">
+-    <mapping directory="" vcs="Git" />
+-  </component>
+-</project>
+\ No newline at end of file
+Index: .idea/taxi25k.iml
+===================================================================
+diff --git a/.idea/taxi25k.iml b/.idea/taxi25k.iml
+deleted file mode 100644
+--- a/.idea/taxi25k.iml	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
++++ /dev/null	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
+@@ -1,9 +0,0 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+-<module type="WEB_MODULE" version="4">
+-  <component name="Go" enabled="true" />
+-  <component name="NewModuleRootManager">
+-    <content url="file://$MODULE_DIR$" />
+-    <orderEntry type="inheritedJdk" />
+-    <orderEntry type="sourceFolder" forTests="false" />
+-  </component>
+-</module>
+\ No newline at end of file
+Index: .idea/.gitignore
+===================================================================
+diff --git a/.idea/.gitignore b/.idea/.gitignore
+deleted file mode 100644
+--- a/.idea/.gitignore	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
++++ /dev/null	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
+@@ -1,8 +0,0 @@
+-# 默认忽略的文件
+-/shelf/
+-/workspace.xml
+-# 基于编辑器的 HTTP 客户端请求
+-/httpRequests/
+-# Datasource local storage ignored files
+-/dataSources/
+-/dataSources.local.xml
+Index: common/srv_client/init.go
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package srv_client\r\n\r\nimport (\r\n\t\"fmt\"\r\n\t\"google.golang.org/grpc\"\r\n\t\"taxi25k/common/config\"\r\n\tpbc \"taxi25k/common/proto/comment\"\r\n\tpbd \"taxi25k/common/proto/driver\"\r\n\tpbl \"taxi25k/common/proto/location\"\r\n\tpbm \"taxi25k/common/proto/msg\"\r\n\tpbo \"taxi25k/common/proto/order\"\r\n\tpba \"taxi25k/common/proto/pay\"\r\n\tpbp \"taxi25k/common/proto/price\"\r\n\tpbu \"taxi25k/common/proto/user\"\r\n)\r\n\r\nfunc GrpcInit() {\r\n\tuserGrpcInit()     //用户服务端\r\n\tdriverGrpcInit()   //司机服务端\r\n\torderGrpcInit()    //订单服务端\r\n\tpriceGrpcInit()    //计价服务端\r\n\tlocationGrpcInit() //位置服务端\r\n\tpayGrpcInit()      // 支付服务端\r\n\tcommentGrpcInit()  //评价服务端\r\n\tmsgGrpcInit()      //消息服务端\r\n}\r\n\r\n// 用户微服务\r\nfunc userGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50051\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\tconfig.UserClient = pbu.NewUserClient(conn)\r\n\r\n}\r\n\r\n// 司机服务端\r\nfunc driverGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50052\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.DriverClient = pbd.NewDriverClient(conn)\r\n\r\n}\r\n\r\n// 订单服务端\r\nfunc orderGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50053\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.OrderClient = pbo.NewOrderClient(conn)\r\n\r\n}\r\n\r\n// 计价服务端\r\nfunc priceGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50054\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.PriceClient = pbp.NewPriceClient(conn)\r\n\r\n}\r\n\r\n// 位置服务端\r\nfunc locationGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50055\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.LocationClient = pbl.NewLocationClient(conn)\r\n\r\n}\r\n\r\n// 支付服务端\r\nfunc payGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50056\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.PayClient = pba.NewPayClient(conn)\r\n}\r\n\r\n// 评价服务端\r\nfunc commentGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50057\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.CommentClient = pbc.NewCommentClient(conn)\r\n}\r\n\r\n// 消息通知服务端\r\nfunc msgGrpcInit() {\r\n\r\n\tconn, err := grpc.Dial(\"127.0.0.1:50058\", grpc.WithInsecure())\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"连接异常： %s\\n\", err)\r\n\t}\r\n\r\n\t// 2. 实例化gRPC客户端\r\n\tconfig.MsgClient = pbm.NewMsgClient(conn)\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/common/srv_client/init.go b/common/srv_client/init.go
+--- a/common/srv_client/init.go	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
++++ b/common/srv_client/init.go	(date 1779756390212)
+@@ -11,7 +11,7 @@
+ 	pbo "taxi25k/common/proto/order"
+ 	pba "taxi25k/common/proto/pay"
+ 	pbp "taxi25k/common/proto/price"
+-	pbu "taxi25k/common/proto/user"
++	pb "taxi25k/common/proto/user"
+ )
+ 
+ func GrpcInit() {
+@@ -32,7 +32,7 @@
+ 	if err != nil {
+ 		fmt.Printf("连接异常： %s\n", err)
+ 	}
+-	config.UserClient = pbu.NewUserClient(conn)
++	config.UserClient = pb.NewUserClient(conn)
+ 
+ }
+ 
+Index: user-srv/cmd/main.go
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package main\r\n\r\nimport (\r\n\t\"fmt\"\r\n\t\"log\"\r\n\t\"net\"\r\n\t\"strconv\"\r\n\t_ \"taxi25k/common/init\"\r\n\tpbu \"taxi25k/common/proto/user\"\r\n\t\"taxi25k/user-srv/service\"\r\n\r\n\t\"google.golang.org/grpc\"\r\n)\r\n\r\nfunc main() {\r\n\r\n\t//nacos_utils.NacosInit()\r\n\tip := \"127.0.0.1\"\r\n\tport := 50051\r\n\t// 地址\r\n\taddr := ip + \":\" + strconv.Itoa(port)\r\n\t// 1.监听\r\n\tlistener, err := net.Listen(\"tcp\", addr)\r\n\tif err != nil {\r\n\t\tfmt.Printf(\"监听异常:%s\\n\", err)\r\n\t}\r\n\tfmt.Printf(\"监听端口：%s\\n\", addr)\r\n\t// 2.实例化gRPC\r\n\ts := grpc.NewServer()\r\n\t// 3.在gRPC上注册微服务\r\n\tpbu.RegisterUserServer(s, &service.Service{})\r\n\r\n\t//nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)\r\n\r\n\t// 4.启动服务端\r\n\tif err = s.Serve(listener); err != nil {\r\n\t\tlog.Fatalf(\"服务启动失败\")\r\n\t}\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/user-srv/cmd/main.go b/user-srv/cmd/main.go
+--- a/user-srv/cmd/main.go	(revision cb804fa493a67ceb8ef8f9361d8f02bcedea0373)
++++ b/user-srv/cmd/main.go	(date 1779756390202)
+@@ -6,7 +6,7 @@
+ 	"net"
+ 	"strconv"
+ 	_ "taxi25k/common/init"
+-	pbu "taxi25k/common/proto/user"
++	pb "taxi25k/common/proto/user"
+ 	"taxi25k/user-srv/service"
+ 
+ 	"google.golang.org/grpc"
+@@ -28,7 +28,7 @@
+ 	// 2.实例化gRPC
+ 	s := grpc.NewServer()
+ 	// 3.在gRPC上注册微服务
+-	pbu.RegisterUserServer(s, &service.Service{})
++	pb.RegisterUserServer(s, &service.Service{})
+ 
+ 	//nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)
+ 
