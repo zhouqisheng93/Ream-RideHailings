@@ -18,7 +18,7 @@
 *.swp
 *.swo
 *.DS_Store
-
+*.idae/
 .vscode/
 *.log
 
