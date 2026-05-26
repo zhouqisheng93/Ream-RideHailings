@@ -22,6 +22,7 @@ func Router(r *gin.Engine) {
 		auth.POST("/driver/audit", api.DriverAudit)   //司机审核
 		auth.GET("/list", api.DriverList)
 		auth.POST("/update/location", api.DriverUpdateLocation)
+		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
 
 	}
 }
