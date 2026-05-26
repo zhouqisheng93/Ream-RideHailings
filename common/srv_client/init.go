@@ -32,8 +32,6 @@ func userGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
-	// 2. 实例化gRPC客户端
 	config.UserClient = pbu.NewUserClient(conn)
 
 }
@@ -45,7 +43,7 @@ func driverGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.DriverClient = pbd.NewDriverClient(conn)
 
@@ -58,7 +56,7 @@ func orderGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.OrderClient = pbo.NewOrderClient(conn)
 
@@ -71,7 +69,7 @@ func priceGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.PriceClient = pbp.NewPriceClient(conn)
 
@@ -84,7 +82,7 @@ func locationGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.LocationClient = pbl.NewLocationClient(conn)
 
@@ -97,7 +95,7 @@ func payGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.PayClient = pba.NewPayClient(conn)
 }
@@ -109,7 +107,7 @@ func commentGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.CommentClient = pbc.NewCommentClient(conn)
 }
@@ -121,7 +119,7 @@ func msgGrpcInit() {
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-	defer conn.Close()
+
 	// 2. 实例化gRPC客户端
 	config.MsgClient = pbm.NewMsgClient(conn)
 }

@@ -5,13 +5,76 @@ package driver;
 option go_package = "./";
 
 message DriverAddReq {
-  string name = 1;
+  int64 user_id = 1;               // 用户Id
+  string name = 2;                 // 司机真实姓名
+  string phone = 3;                // 手机号
+  string id_card = 4;              // 身份证
+  string driver_license = 5;       // 驾驶证号
+  int64 car_id = 6;                // 车辆Id
+  string car_no = 7;               // 车牌号
+  int64 car_type = 8;              // 车辆类型 1-快车 2-专车 3-出租车
 }
 
+
 message DriverAddResp {
-  int64 id = 1;
+  int64 code = 1;
+  string msg = 2;
+  int64 driver_id = 3; // 生成的司机ID
+}
+message DriverAuditRequest {
+  int32 driver_id = 1;
+  int32 status = 2; // 2=通过 3=封禁 4=离职
+}
+message CommonResponse {
+  int32 code = 1;
+  string msg = 2;
+}
+// ------------------------------
+// 4. 司机位置更新
+// ------------------------------
+message DriverUpdateLocationRequest {
+  int32 driver_id = 1;
+  double current_lng = 2;
+  double current_lat = 3;
+}
+// ------------------------------
+// 3. 司机列表查询
+// ------------------------------
+message DriverListRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string name = 3;
+  string phone = 4;
+  int32 status = 5;
+}
+// ------------------------------
+// 司机信息结构
+// ------------------------------
+message DriverInfo {
+  int32 id = 1;
+  int32 user_id = 2;
+  string name = 3;
+  string phone = 4;
+  string car_no = 5;
+  int32 status = 6;
+  double current_lng = 7;
+  double current_lat = 8;
+  string created_at = 9;
+}
+
+// ------------------------------
+// 列表返回
+// ------------------------------
+message DriverListResponse {
+  int32 code = 1;
+  string msg = 2;
+  repeated DriverInfo list = 3;
+  int64 total = 4;
 }
 
 service Driver {
-  rpc DriverAdd(DriverAddReq) returns (DriverAddResp);
+  rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
+  rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
+  rpc DriverUpdateLocation(DriverUpdateLocationRequest) returns (CommonResponse);//司机位置更新
+  rpc DriverList(DriverListRequest) returns (DriverListResponse); //司机列表
 }

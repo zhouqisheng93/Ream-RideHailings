@@ -6,7 +6,6 @@ import (
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
-	"taxi25k/common/nacos_utils"
 	pbu "taxi25k/common/proto/user"
 	"taxi25k/user-srv/service"
 
@@ -15,7 +14,7 @@ import (
 
 func main() {
 
-	nacos_utils.NacosInit()
+	//nacos_utils.NacosInit()
 	ip := "127.0.0.1"
 	port := 50051
 	// 地址
@@ -31,7 +30,7 @@ func main() {
 	// 3.在gRPC上注册微服务
 	pbu.RegisterUserServer(s, &service.Service{})
 
-	nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)
+	//nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)
 
 	// 4.启动服务端
 	if err = s.Serve(listener); err != nil {

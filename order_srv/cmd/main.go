@@ -6,9 +6,12 @@ import (
 	"log"
 	"net"
 	"strconv"
+	_ "taxi25k/common/init"
 	"taxi25k/order_srv/service"
 
+	_ "taxi25k/common/init"
 	pbo "taxi25k/common/proto/order"
+	"taxi25k/order_srv/service"
 )
 
 func main() {

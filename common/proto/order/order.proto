@@ -4,15 +4,22 @@ package order;
 
 option go_package = "./";
 
-message OrderAddReq {
-  int64 uid=1;
+message OrderPassengerAddReq {
+  int64 userId = 1;
+  string statusAddress = 2;
+  float StartLng = 3;
+  float StartLat = 4;
+  int64 distance = 5;
+  int64 duration = 6;
 }
 
-message OrderAddResp {
-  string url = 1;
-  float money=2;
+message OrderPassengerAddResp {
+  string msg = 1;
+  string orderNo = 2;
+  int64 orderStatus = 3;
+  float estimatePrice = 4;
 }
 
 service Order {
-  rpc OrderAdd(OrderAddReq) returns (OrderAddResp);
+  rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
 }
