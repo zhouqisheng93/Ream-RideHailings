@@ -20,6 +20,7 @@ func DriverAdd(c *gin.Context) {
 		})
 		return
 	}
+
 	r, err := config.DriverClient.DriverAdd(c, &pbd.DriverAddReq{
 		UserId:        int64(form.UserId),
 		Name:          form.Name,

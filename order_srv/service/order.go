@@ -19,7 +19,7 @@ type Service struct {
 	pbo.UnimplementedOrderServer
 }
 
-// 实现方法
+// OrderPassengerAdd 乘客下单
 func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAddReq) (*pbo.OrderPassengerAddResp, error) {
 
 	if r.UserId <= 0 {
@@ -143,15 +143,31 @@ func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.
 }
 
 // GetOrderDetail 获取订单详情
-//func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
-//	var order models.Order
-//	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
-//	if err != nil {
-//		return nil, errors.New("订单不存在")
-//	}
-//
-//	return &pbo.GetOrderDetailResp{Order: },nil
-//}
+func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
+	var order models.Order
+	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
+	if err != nil {
+		return nil, errors.New("订单不存在")
+	}
+
+	return &pbo.GetOrderDetailResp{
+		Order: &pbo.OrderInfo{
+			Id:            int64(order.ID),
+			OrderNo:       order.OrderNo,
+			UserId:        int64(order.UserId),
+			CarId:         int64(order.CarId),
+			StartAddress:  order.StatusAddress,
+			StartLng:      order.StartLng,
+			StartLat:      order.StartLat,
+			EstimatePrice: order.EstimatePrice,
+			ActualPrice:   order.ActualPrice,
+			OrderStatus:   int32(order.OrderStatus),
+			PayStatus:     int32(order.PayStatus),
+			CreatedAt:     strconv.FormatInt(order.CreatedAt.Unix(), 10),
+			UpdatedAt:     strconv.FormatInt(order.UpdatedAt.Unix(), 10),
+		},
+	}, nil
+}
 
 // GetHistoryOrders 获取历史订单列表
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
