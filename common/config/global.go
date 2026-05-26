@@ -1,19 +1,13 @@
 package config
 
 import (
-	"context"
-	"github.com/go-redis/redis/v8"
-	"github.com/olivere/elastic/v7"
-	"gorm.io/gorm"
-	pbl "taxi25k/common/proto/location"
-
-	pbc "taxi25k/common/proto/comment"
-	pbd "taxi25k/common/proto/driver"
-	pbm "taxi25k/common/proto/msg"
-	pbo "taxi25k/common/proto/order"
-	pba "taxi25k/common/proto/pay"
-	pbp "taxi25k/common/proto/price"
-	pbu "taxi25k/common/proto/user"
+	"context"                         //Go标准库上下文
+	"github.com/go-redis/redis/v8"    //Redis客户端库V8版本,用于缓存.分布式锁等操作
+	"github.com/olivere/elastic/v7"   //Elastic客户端V7版本,用于日志.数据的全文检索和存储
+	"gorm.io/gorm"                    //Gorm ORM库,用于数据库操作
+	pbd "taxi25k/common/proto/driver" //Driver服务的Proto生成代码,提供司机端相关的gRPC接口
+	pbo "taxi25k/common/proto/order"  //提供订单相关的gRPC接口
+	pbu "taxi25k/common/proto/user"   //提供用户相关的gRPC接口
 )
 
 var ConfigData Config
@@ -24,8 +18,3 @@ var EsClient *elastic.Client
 var UserClient pbu.UserClient
 var DriverClient pbd.DriverClient
 var OrderClient pbo.OrderClient
-var PriceClient pbp.PriceClient
-var LocationClient pbl.LocationClient
-var PayClient pba.PayClient
-var CommentClient pbc.CommentClient
-var MsgClient pbm.MsgClient

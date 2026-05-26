@@ -1,12 +1,17 @@
 package api
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/goccy/go-json"
+	"net/http"
 	"strconv"
+	"taxi25k/RabbitMQ"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
 	"taxi25k/common/pkg"
 	pbu "taxi25k/common/proto/user"
+	"time"
 )
 
 func Sms(c *gin.Context) {
@@ -117,4 +122,44 @@ func UserSearch(c *gin.Context) {
 		pkg.SuccessResponse(c, r)
 		return
 	}
+}
+
+func Weather(c *gin.Context) {
+	var form request.WeatherRequest
+	// This will infer what binder to use depending on the content-type header.
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "请求参数缺失"})
+		return
+	}
+	str1 := pkg.GetSetTianqi(form.City)
+	list := pkg.Tianqi(str1)
+	pkg.SuccessResponse(c, list)
+}
+
+func Seckill(c *gin.Context) {
+	key := "yanjin"
+	var form request.SeckillRequest
+	// This will infer what binder to use depending on the content-type header.
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "请求参数缺失"})
+		return
+	}
+	num, err := config.RDB.LPop(config.Ctx, key).Result()
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	nums := pkg.Snow()
+	RShop := pkg.RabbitMqShop{
+		OrderNum: strconv.FormatInt(nums, 10),
+		ShopId:   strconv.Itoa(form.Gid),
+		Uid:      form.Uid,
+		Times:    int(time.Now().Add(time.Minute * 1).Unix()),
+		Status:   "未支付",
+	}
+	jsonData, _ := json.Marshal(RShop)
+	rabbitmq := RabbitMQ.NewRabbitMQSimple(RabbitMQ.ADDORDER)
+	rabbitmq.PublishSimple(string(jsonData))
+	fmt.Println("发送成功！")
+	pkg.SuccessResponse(c, num)
 }

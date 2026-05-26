@@ -21,3 +21,10 @@ type UpUserRequest struct {
 	NickName string `form:"NickName" json:"NickName" xml:"NickName"  binding:"required"`
 	Id       int    `form:"Id" json:"Id" xml:"Id"  binding:"required"`
 }
+type WeatherRequest struct {
+	City string `form:"City" json:"City" xml:"City"  binding:"City"`
+}
+type SeckillRequest struct {
+	Uid int `form:"Uid" json:"Uid" xml:"Uid" `
+	Gid int `form:"Gid" json:"Gid" xml:"Gid" `
+}

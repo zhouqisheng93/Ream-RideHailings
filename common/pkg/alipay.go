@@ -6,6 +6,11 @@ import (
 	"taxi25k/common/config"
 )
 
+/*
+Author:衣欣媛
+Time:5-23
+Description:调用支付宝返回支付链接
+*/
 func Alipay(orderno string, total float64) string {
 	Ali := config.ConfigData.Zhi
 	var privateKey = Ali.PrivateKey // 必须，上一步中使用 RSA签名验签工具 生成的私钥
@@ -14,7 +19,6 @@ func Alipay(orderno string, total float64) string {
 		fmt.Println(err)
 		return ""
 	}
-
 	var p = alipay.TradePagePay{}
 	p.NotifyURL = Ali.NotifyUrl
 	p.ReturnURL = Ali.ReturnUrl

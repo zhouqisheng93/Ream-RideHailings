@@ -27,3 +27,4 @@
 # Build output
 build/
 bin/
+.idea/

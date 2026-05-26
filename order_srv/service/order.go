@@ -3,12 +3,14 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"gorm.io/gorm"
 	"log"
 	"strconv"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+
 	"time"
 
 	pbo "taxi25k/common/proto/order"
@@ -17,11 +19,16 @@ import (
 // 定义空接口
 type Service struct {
 	pbo.UnimplementedOrderServer
+	Amap *pkg.AmapClient // 高德地图客户端
 }
 
 // OrderPassengerAdd 乘客下单
 func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAddReq) (*pbo.OrderPassengerAddResp, error) {
-
+	/*
+		程序员:孙瑶瑶
+		时间:5-25
+		乘客下单接口：校验请求参数、生成订单号、计算预估价格、开启事务创建订单
+	*/
 	if r.UserId <= 0 {
 		return nil, errors.New("用户ID不合法")
 	}
@@ -75,6 +82,7 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 
 // EstimatePrice 预估价格
 func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*pbo.EstimatePriceResp, error) {
+
 	// 这里省略实际价格计算逻辑，直接返回示例价格
 	price := 18.50
 	return &pbo.EstimatePriceResp{
@@ -98,6 +106,11 @@ func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*
 
 // GetOngoingOrders 获取进行中订单
 func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersReq) (*pbo.GetOngoingOrdersResp, error) {
+	/*
+		程序员:孙瑶瑶
+		时间:5-25
+		获取进行中订单的接口:根据用户id+订单状态查询
+	*/
 	var list []models.Order
 	err := config.DB.Where("user_id = ? AND order_status IN (1,2)", r.UserId).Find(&list).Error
 	if err != nil {
@@ -171,6 +184,9 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 
 // GetHistoryOrders 获取历史订单列表
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
+	/*
+	
+	 */
 	var list []models.Order
 	var total int64
 
@@ -229,5 +245,50 @@ func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq
 
 	return &pbo.InitiatePaymentResp{
 		PayUrl: payUrl,
+	}, nil
+}
+
+// TripPublish 顺风车行程发布（整合地址解析）
+func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
+	// 1. 解析起点地址为经纬度
+	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")
+	fmt.Println(startLng, startLat, err)
+	if err != nil {
+		return &pbo.CommonResponse{Code: 400, Msg: "起点地址解析失败"}, nil
+	}
+
+	// 2. 解析终点地址为经纬度（这里的err已经声明过，不能再用 :=）
+	endLng, endLat, err := s.Amap.GeoCode(req.EndPoint.Desc, "")
+	fmt.Println(endLng, endLat)
+	if err != nil {
+		return &pbo.CommonResponse{Code: 400, Msg: "终点地址解析失败"}, nil
+	}
+
+	// 3. 生成订单号（修正 fmt.Sprintf 语法）
+	orderNo := fmt.Sprintf("TRIP%d", time.Now().Unix())
+
+	// 4. 保存订单到数据库（字段和你的 GORM 结构体完全对齐）
+	order := &models.Order{
+		OrderNo:       orderNo,
+		UserId:        int(req.UserId),
+		StatusAddress: req.StartPoint.Desc,
+		StartLng:      startLng,
+		StartLat:      startLat,
+		OrderStatus:   1, // 待接单
+		PayStatus:     1, // 待支付
+		EngLat:        endLat,
+		EngLng:        endLng,
+	}
+
+	if err := config.DB.Create(order).Error; err != nil {
+		return &pbo.CommonResponse{Code: 500, Msg: "订单创建失败"}, nil
+	}
+
+	return &pbo.CommonResponse{
+		Code: 0,
+		Msg:  "行程发布成功",
+		Data: map[string]string{
+			"order_no": orderNo,
+		},
 	}, nil
 }
