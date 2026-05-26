@@ -17,3 +17,12 @@ func SuccessResponse(c *gin.Context, data interface{}) {
 		"data": data,
 	})
 }
+
+// tabbitmq秒杀结构体
+type RabbitMqShop struct {
+	OrderNum string `json:"orderNum"`
+	ShopId   string `json:"shopId"`
+	Uid      int    `json:"uid"`
+	Times    int    `json:"times"`
+	Status   string `json:"status"`
+}
