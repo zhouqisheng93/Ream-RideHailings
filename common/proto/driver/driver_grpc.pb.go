@@ -19,7 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Driver_DriverAdd_FullMethodName = "/driver.Driver/DriverAdd"
+	Driver_DriverAdd_FullMethodName            = "/driver.Driver/DriverAdd"
+	Driver_DriverAudit_FullMethodName          = "/driver.Driver/DriverAudit"
+	Driver_DriverUpdateLocation_FullMethodName = "/driver.Driver/DriverUpdateLocation"
+	Driver_DriverList_FullMethodName           = "/driver.Driver/DriverList"
 )
 
 // DriverClient is the client API for Driver service.
@@ -27,6 +30,9 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DriverClient interface {
 	DriverAdd(ctx context.Context, in *DriverAddReq, opts ...grpc.CallOption) (*DriverAddResp, error)
+	DriverAudit(ctx context.Context, in *DriverAuditRequest, opts ...grpc.CallOption) (*CommonResponse, error)
+	DriverUpdateLocation(ctx context.Context, in *DriverUpdateLocationRequest, opts ...grpc.CallOption) (*CommonResponse, error)
+	DriverList(ctx context.Context, in *DriverListRequest, opts ...grpc.CallOption) (*DriverListResponse, error)
 }
 
 type driverClient struct {
@@ -47,11 +53,44 @@ func (c *driverClient) DriverAdd(ctx context.Context, in *DriverAddReq, opts ...
 	return out, nil
 }
 
+func (c *driverClient) DriverAudit(ctx context.Context, in *DriverAuditRequest, opts ...grpc.CallOption) (*CommonResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommonResponse)
+	err := c.cc.Invoke(ctx, Driver_DriverAudit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *driverClient) DriverUpdateLocation(ctx context.Context, in *DriverUpdateLocationRequest, opts ...grpc.CallOption) (*CommonResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommonResponse)
+	err := c.cc.Invoke(ctx, Driver_DriverUpdateLocation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *driverClient) DriverList(ctx context.Context, in *DriverListRequest, opts ...grpc.CallOption) (*DriverListResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DriverListResponse)
+	err := c.cc.Invoke(ctx, Driver_DriverList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DriverServer is the server API for Driver service.
 // All implementations must embed UnimplementedDriverServer
 // for forward compatibility.
 type DriverServer interface {
 	DriverAdd(context.Context, *DriverAddReq) (*DriverAddResp, error)
+	DriverAudit(context.Context, *DriverAuditRequest) (*CommonResponse, error)
+	DriverUpdateLocation(context.Context, *DriverUpdateLocationRequest) (*CommonResponse, error)
+	DriverList(context.Context, *DriverListRequest) (*DriverListResponse, error)
 	mustEmbedUnimplementedDriverServer()
 }
 
@@ -64,6 +103,15 @@ type UnimplementedDriverServer struct{}
 
 func (UnimplementedDriverServer) DriverAdd(context.Context, *DriverAddReq) (*DriverAddResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method DriverAdd not implemented")
+}
+func (UnimplementedDriverServer) DriverAudit(context.Context, *DriverAuditRequest) (*CommonResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DriverAudit not implemented")
+}
+func (UnimplementedDriverServer) DriverUpdateLocation(context.Context, *DriverUpdateLocationRequest) (*CommonResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DriverUpdateLocation not implemented")
+}
+func (UnimplementedDriverServer) DriverList(context.Context, *DriverListRequest) (*DriverListResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DriverList not implemented")
 }
 func (UnimplementedDriverServer) mustEmbedUnimplementedDriverServer() {}
 func (UnimplementedDriverServer) testEmbeddedByValue()                {}
@@ -104,6 +152,60 @@ func _Driver_DriverAdd_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Driver_DriverAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DriverAuditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).DriverAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_DriverAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).DriverAudit(ctx, req.(*DriverAuditRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Driver_DriverUpdateLocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DriverUpdateLocationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).DriverUpdateLocation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_DriverUpdateLocation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).DriverUpdateLocation(ctx, req.(*DriverUpdateLocationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Driver_DriverList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DriverListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).DriverList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_DriverList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).DriverList(ctx, req.(*DriverListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Driver_ServiceDesc is the grpc.ServiceDesc for Driver service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +216,18 @@ var Driver_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DriverAdd",
 			Handler:    _Driver_DriverAdd_Handler,
+		},
+		{
+			MethodName: "DriverAudit",
+			Handler:    _Driver_DriverAudit_Handler,
+		},
+		{
+			MethodName: "DriverUpdateLocation",
+			Handler:    _Driver_DriverUpdateLocation_Handler,
+		},
+		{
+			MethodName: "DriverList",
+			Handler:    _Driver_DriverList_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

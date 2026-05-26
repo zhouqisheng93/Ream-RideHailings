@@ -1,10 +1,11 @@
 package router
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
 	"taxi25k/api-gateway/handler/api"
 	"taxi25k/common/middleware"
+
+	"github.com/gin-gonic/gin"
 )
 
 func Router(r *gin.Engine) {
@@ -18,7 +19,10 @@ func Router(r *gin.Engine) {
 	{
 		auth.POST("/user/UserUp", api.UserUp)         //用户内容更新
 		auth.POST("/user/UserSearch", api.UserSearch) //用户列表
-
+		auth.POST("/driver/DriverAdd", api.DriverAdd) //司机注册
+		auth.POST("/driver/audit", api.DriverAudit)   //司机审核
+		auth.GET("/list", api.DriverList)
+		auth.POST("/update/location", api.DriverUpdateLocation)
 		auth.POST("/order/passenger/add", api.OrderPassengerAdd) //乘客下单
 	}
 }

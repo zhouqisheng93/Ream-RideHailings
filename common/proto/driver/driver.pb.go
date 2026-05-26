@@ -23,7 +23,14 @@ const (
 
 type DriverAddReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                     // 用户Id
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                                        // 司机真实姓名
+	Phone         string                 `protobuf:"bytes,3,opt,name=phone,proto3" json:"phone,omitempty"`                                      // 手机号
+	IdCard        string                 `protobuf:"bytes,4,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`                      // 身份证
+	DriverLicense string                 `protobuf:"bytes,5,opt,name=driver_license,json=driverLicense,proto3" json:"driver_license,omitempty"` // 驾驶证号
+	CarId         int64                  `protobuf:"varint,6,opt,name=car_id,json=carId,proto3" json:"car_id,omitempty"`                        // 车辆Id
+	CarNo         string                 `protobuf:"bytes,7,opt,name=car_no,json=carNo,proto3" json:"car_no,omitempty"`                         // 车牌号
+	CarType       int64                  `protobuf:"varint,8,opt,name=car_type,json=carType,proto3" json:"car_type,omitempty"`                  // 车辆类型 1-快车 2-专车 3-出租车
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -58,6 +65,13 @@ func (*DriverAddReq) Descriptor() ([]byte, []int) {
 	return file_driver_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *DriverAddReq) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
 func (x *DriverAddReq) GetName() string {
 	if x != nil {
 		return x.Name
@@ -65,9 +79,53 @@ func (x *DriverAddReq) GetName() string {
 	return ""
 }
 
+func (x *DriverAddReq) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *DriverAddReq) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+func (x *DriverAddReq) GetDriverLicense() string {
+	if x != nil {
+		return x.DriverLicense
+	}
+	return ""
+}
+
+func (x *DriverAddReq) GetCarId() int64 {
+	if x != nil {
+		return x.CarId
+	}
+	return 0
+}
+
+func (x *DriverAddReq) GetCarNo() string {
+	if x != nil {
+		return x.CarNo
+	}
+	return ""
+}
+
+func (x *DriverAddReq) GetCarType() int64 {
+	if x != nil {
+		return x.CarType
+	}
+	return 0
+}
+
 type DriverAddResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Code          int64                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	DriverId      int64                  `protobuf:"varint,3,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"` // 生成的司机ID
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -102,9 +160,451 @@ func (*DriverAddResp) Descriptor() ([]byte, []int) {
 	return file_driver_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *DriverAddResp) GetId() int64 {
+func (x *DriverAddResp) GetCode() int64 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DriverAddResp) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *DriverAddResp) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+type DriverAuditRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DriverId      int32                  `protobuf:"varint,1,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"`
+	Status        int32                  `protobuf:"varint,2,opt,name=status,proto3" json:"status,omitempty"` // 2=通过 3=封禁 4=离职
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverAuditRequest) Reset() {
+	*x = DriverAuditRequest{}
+	mi := &file_driver_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverAuditRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverAuditRequest) ProtoMessage() {}
+
+func (x *DriverAuditRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverAuditRequest.ProtoReflect.Descriptor instead.
+func (*DriverAuditRequest) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *DriverAuditRequest) GetDriverId() int32 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *DriverAuditRequest) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+type CommonResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CommonResponse) Reset() {
+	*x = CommonResponse{}
+	mi := &file_driver_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommonResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommonResponse) ProtoMessage() {}
+
+func (x *CommonResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommonResponse.ProtoReflect.Descriptor instead.
+func (*CommonResponse) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CommonResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *CommonResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+// ------------------------------
+// 4. 司机位置更新
+// ------------------------------
+type DriverUpdateLocationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DriverId      int32                  `protobuf:"varint,1,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"`
+	CurrentLng    float64                `protobuf:"fixed64,2,opt,name=current_lng,json=currentLng,proto3" json:"current_lng,omitempty"`
+	CurrentLat    float64                `protobuf:"fixed64,3,opt,name=current_lat,json=currentLat,proto3" json:"current_lat,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverUpdateLocationRequest) Reset() {
+	*x = DriverUpdateLocationRequest{}
+	mi := &file_driver_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverUpdateLocationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverUpdateLocationRequest) ProtoMessage() {}
+
+func (x *DriverUpdateLocationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverUpdateLocationRequest.ProtoReflect.Descriptor instead.
+func (*DriverUpdateLocationRequest) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *DriverUpdateLocationRequest) GetDriverId() int32 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *DriverUpdateLocationRequest) GetCurrentLng() float64 {
+	if x != nil {
+		return x.CurrentLng
+	}
+	return 0
+}
+
+func (x *DriverUpdateLocationRequest) GetCurrentLat() float64 {
+	if x != nil {
+		return x.CurrentLat
+	}
+	return 0
+}
+
+// ------------------------------
+// 3. 司机列表查询
+// ------------------------------
+type DriverListRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Phone         string                 `protobuf:"bytes,4,opt,name=phone,proto3" json:"phone,omitempty"`
+	Status        int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverListRequest) Reset() {
+	*x = DriverListRequest{}
+	mi := &file_driver_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverListRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverListRequest) ProtoMessage() {}
+
+func (x *DriverListRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverListRequest.ProtoReflect.Descriptor instead.
+func (*DriverListRequest) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *DriverListRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *DriverListRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *DriverListRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DriverListRequest) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *DriverListRequest) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+// ------------------------------
+// 司机信息结构
+// ------------------------------
+type DriverInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        int32                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Phone         string                 `protobuf:"bytes,4,opt,name=phone,proto3" json:"phone,omitempty"`
+	CarNo         string                 `protobuf:"bytes,5,opt,name=car_no,json=carNo,proto3" json:"car_no,omitempty"`
+	Status        int32                  `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty"`
+	CurrentLng    float64                `protobuf:"fixed64,7,opt,name=current_lng,json=currentLng,proto3" json:"current_lng,omitempty"`
+	CurrentLat    float64                `protobuf:"fixed64,8,opt,name=current_lat,json=currentLat,proto3" json:"current_lat,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverInfo) Reset() {
+	*x = DriverInfo{}
+	mi := &file_driver_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverInfo) ProtoMessage() {}
+
+func (x *DriverInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverInfo.ProtoReflect.Descriptor instead.
+func (*DriverInfo) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DriverInfo) GetId() int32 {
 	if x != nil {
 		return x.Id
+	}
+	return 0
+}
+
+func (x *DriverInfo) GetUserId() int32 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *DriverInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DriverInfo) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *DriverInfo) GetCarNo() string {
+	if x != nil {
+		return x.CarNo
+	}
+	return ""
+}
+
+func (x *DriverInfo) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+func (x *DriverInfo) GetCurrentLng() float64 {
+	if x != nil {
+		return x.CurrentLng
+	}
+	return 0
+}
+
+func (x *DriverInfo) GetCurrentLat() float64 {
+	if x != nil {
+		return x.CurrentLat
+	}
+	return 0
+}
+
+func (x *DriverInfo) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+// ------------------------------
+// 列表返回
+// ------------------------------
+type DriverListResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	List          []*DriverInfo          `protobuf:"bytes,3,rep,name=list,proto3" json:"list,omitempty"`
+	Total         int64                  `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverListResponse) Reset() {
+	*x = DriverListResponse{}
+	mi := &file_driver_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverListResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverListResponse) ProtoMessage() {}
+
+func (x *DriverListResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverListResponse.ProtoReflect.Descriptor instead.
+func (*DriverListResponse) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DriverListResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DriverListResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *DriverListResponse) GetList() []*DriverInfo {
+	if x != nil {
+		return x.List
+	}
+	return nil
+}
+
+func (x *DriverListResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
 	}
 	return 0
 }
@@ -113,13 +613,63 @@ var File_driver_proto protoreflect.FileDescriptor
 
 const file_driver_proto_rawDesc = "" +
 	"\n" +
-	"\fdriver.proto\x12\x06driver\"\"\n" +
-	"\fDriverAddReq\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"\x1f\n" +
-	"\rDriverAddResp\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id2B\n" +
+	"\fdriver.proto\x12\x06driver\"\xda\x01\n" +
+	"\fDriverAddReq\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
+	"\x05phone\x18\x03 \x01(\tR\x05phone\x12\x17\n" +
+	"\aid_card\x18\x04 \x01(\tR\x06idCard\x12%\n" +
+	"\x0edriver_license\x18\x05 \x01(\tR\rdriverLicense\x12\x15\n" +
+	"\x06car_id\x18\x06 \x01(\x03R\x05carId\x12\x15\n" +
+	"\x06car_no\x18\a \x01(\tR\x05carNo\x12\x19\n" +
+	"\bcar_type\x18\b \x01(\x03R\acarType\"R\n" +
+	"\rDriverAddResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x03R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x1b\n" +
+	"\tdriver_id\x18\x03 \x01(\x03R\bdriverId\"I\n" +
+	"\x12DriverAuditRequest\x12\x1b\n" +
+	"\tdriver_id\x18\x01 \x01(\x05R\bdriverId\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\x05R\x06status\"6\n" +
+	"\x0eCommonResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\"|\n" +
+	"\x1bDriverUpdateLocationRequest\x12\x1b\n" +
+	"\tdriver_id\x18\x01 \x01(\x05R\bdriverId\x12\x1f\n" +
+	"\vcurrent_lng\x18\x02 \x01(\x01R\n" +
+	"currentLng\x12\x1f\n" +
+	"\vcurrent_lat\x18\x03 \x01(\x01R\n" +
+	"currentLat\"\x86\x01\n" +
+	"\x11DriverListRequest\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x14\n" +
+	"\x05phone\x18\x04 \x01(\tR\x05phone\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\x05R\x06status\"\xef\x01\n" +
+	"\n" +
+	"DriverInfo\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x05R\x06userId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x14\n" +
+	"\x05phone\x18\x04 \x01(\tR\x05phone\x12\x15\n" +
+	"\x06car_no\x18\x05 \x01(\tR\x05carNo\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\x05R\x06status\x12\x1f\n" +
+	"\vcurrent_lng\x18\a \x01(\x01R\n" +
+	"currentLng\x12\x1f\n" +
+	"\vcurrent_lat\x18\b \x01(\x01R\n" +
+	"currentLat\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\t \x01(\tR\tcreatedAt\"x\n" +
+	"\x12DriverListResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12&\n" +
+	"\x04list\x18\x03 \x03(\v2\x12.driver.DriverInfoR\x04list\x12\x14\n" +
+	"\x05total\x18\x04 \x01(\x03R\x05total2\x9f\x02\n" +
 	"\x06Driver\x128\n" +
-	"\tDriverAdd\x12\x14.driver.DriverAddReq\x1a\x15.driver.DriverAddRespB\x04Z\x02./b\x06proto3"
+	"\tDriverAdd\x12\x14.driver.DriverAddReq\x1a\x15.driver.DriverAddResp\x12A\n" +
+	"\vDriverAudit\x12\x1a.driver.DriverAuditRequest\x1a\x16.driver.CommonResponse\x12S\n" +
+	"\x14DriverUpdateLocation\x12#.driver.DriverUpdateLocationRequest\x1a\x16.driver.CommonResponse\x12C\n" +
+	"\n" +
+	"DriverList\x12\x19.driver.DriverListRequest\x1a\x1a.driver.DriverListResponseB\x04Z\x02./b\x06proto3"
 
 var (
 	file_driver_proto_rawDescOnce sync.Once
@@ -133,19 +683,32 @@ func file_driver_proto_rawDescGZIP() []byte {
 	return file_driver_proto_rawDescData
 }
 
-var file_driver_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_driver_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_driver_proto_goTypes = []any{
-	(*DriverAddReq)(nil),  // 0: driver.DriverAddReq
-	(*DriverAddResp)(nil), // 1: driver.DriverAddResp
+	(*DriverAddReq)(nil),                // 0: driver.DriverAddReq
+	(*DriverAddResp)(nil),               // 1: driver.DriverAddResp
+	(*DriverAuditRequest)(nil),          // 2: driver.DriverAuditRequest
+	(*CommonResponse)(nil),              // 3: driver.CommonResponse
+	(*DriverUpdateLocationRequest)(nil), // 4: driver.DriverUpdateLocationRequest
+	(*DriverListRequest)(nil),           // 5: driver.DriverListRequest
+	(*DriverInfo)(nil),                  // 6: driver.DriverInfo
+	(*DriverListResponse)(nil),          // 7: driver.DriverListResponse
 }
 var file_driver_proto_depIdxs = []int32{
-	0, // 0: driver.Driver.DriverAdd:input_type -> driver.DriverAddReq
-	1, // 1: driver.Driver.DriverAdd:output_type -> driver.DriverAddResp
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	6, // 0: driver.DriverListResponse.list:type_name -> driver.DriverInfo
+	0, // 1: driver.Driver.DriverAdd:input_type -> driver.DriverAddReq
+	2, // 2: driver.Driver.DriverAudit:input_type -> driver.DriverAuditRequest
+	4, // 3: driver.Driver.DriverUpdateLocation:input_type -> driver.DriverUpdateLocationRequest
+	5, // 4: driver.Driver.DriverList:input_type -> driver.DriverListRequest
+	1, // 5: driver.Driver.DriverAdd:output_type -> driver.DriverAddResp
+	3, // 6: driver.Driver.DriverAudit:output_type -> driver.CommonResponse
+	3, // 7: driver.Driver.DriverUpdateLocation:output_type -> driver.CommonResponse
+	7, // 8: driver.Driver.DriverList:output_type -> driver.DriverListResponse
+	5, // [5:9] is the sub-list for method output_type
+	1, // [1:5] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_driver_proto_init() }
@@ -159,7 +722,7 @@ func file_driver_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_driver_proto_rawDesc), len(file_driver_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

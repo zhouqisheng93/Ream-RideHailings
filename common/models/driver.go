@@ -1,6 +1,10 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"gorm.io/gorm"
+	"taxi25k/common/pkg"
+	pbd "taxi25k/common/proto/driver"
+)
 
 // 司机表
 type Driver struct {
@@ -18,4 +22,29 @@ type Driver struct {
 	OnlineStatus  int     `gorm:"type:int;comment:在线状态 1-离线 2-在线 3-接单中" json:"online_status"`
 	CurrentLng    float64 `gorm:"type:decimal(10,6);comment:当前经度" json:"current_lng"`
 	CurrentLat    float64 `gorm:"type:decimal(10,6);comment:当前纬度" json:"current_lat"`
+}
+
+func (d *Driver) FindById(db *gorm.DB, id int32) error {
+	return db.Where("id=?", id).Find(&d).Error
+}
+
+func (d *Driver) UpdatedData(db *gorm.DB) error {
+	return db.Updates(&d).Error
+}
+
+func (d *Driver) FindByList(db *gorm.DB, req *pbd.DriverListRequest) ([]Driver, int64) {
+	var list []Driver
+	var total int64
+	tx := db.Model(&Driver{})
+	if req.Name != "" {
+		tx = tx.Where("name like ?", "%"+req.Name+"%")
+	}
+	if req.Status != 0 {
+		tx = tx.Where("status=?", req.Status)
+	}
+	if req.Phone != "" {
+		tx = tx.Where("phone=?", req.Phone)
+	}
+	tx.Count(&total).Scopes(pkg.Paginate(int(req.Page), int(req.PageSize))).Find(&list)
+	return list, total
 }

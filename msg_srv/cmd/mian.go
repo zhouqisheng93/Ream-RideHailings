@@ -6,9 +6,9 @@ import (
 	"log"
 	"net"
 	"strconv"
-	"taxi25k/msg_srv/service"
-
+	_ "taxi25k/common/init"
 	pbm "taxi25k/common/proto/msg"
+	"taxi25k/msg_srv/service"
 )
 
 func main() {
