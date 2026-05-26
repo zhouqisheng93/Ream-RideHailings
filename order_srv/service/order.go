@@ -9,6 +9,7 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	"time"
 
 	pbo "taxi25k/common/proto/order"
 )
@@ -20,7 +21,11 @@ type Service struct {
 
 // 实现方法
 func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAddReq) (*pbo.OrderPassengerAddResp, error) {
-
+	/*
+		程序员:孙瑶瑶
+		时间:5-25
+		乘客下单接口：校验请求参数、生成订单号、计算预估价格、开启事务创建订单
+	*/
 	if r.UserId <= 0 {
 		return nil, errors.New("用户ID不合法")
 	}
@@ -69,5 +74,157 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 		OrderNo:       strconv.FormatInt(orderNo, 10),
 		OrderStatus:   1,
 		EstimatePrice: float32(estimatePrice),
+	}, nil
+}
+
+// EstimatePrice 预估价格
+func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*pbo.EstimatePriceResp, error) {
+
+	// 这里省略实际价格计算逻辑，直接返回示例价格
+	price := 18.50
+	return &pbo.EstimatePriceResp{
+		Price: price,
+	}, nil
+}
+
+// CreateOrder 创建订单
+//func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.CreateOrderResp, error) {
+//	// 生成订单号（示例）
+//	orderNo := fmt.Sprintf("ORD%d", time.Now().UnixNano())
+//
+//	// 省略订单保存逻辑
+//	// ...
+//
+//	return &pbo.CreateOrderResp{
+//		OrderNo: orderNo,
+//		Status:  "pending",
+//	}, nil
+//}
+
+// GetOngoingOrders 获取进行中订单
+func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersReq) (*pbo.GetOngoingOrdersResp, error) {
+	/*
+		程序员:孙瑶瑶
+		时间:5-25
+		获取进行中订单的接口:根据用户id+订单状态查询
+	*/
+	var list []models.Order
+	err := config.DB.Where("user_id = ? AND order_status IN (1,2)", r.UserId).Find(&list).Error
+	if err != nil {
+		return nil, errors.New("查询进行中订单失败")
+	}
+
+	var orders []*pbo.OrderInfo
+	for _, o := range list {
+		orders = append(orders, &pbo.OrderInfo{
+			Id:            int64(o.ID),
+			OrderNo:       o.OrderNo,
+			UserId:        int64(o.UserId),
+			CarId:         int64(o.CarId),
+			StartAddress:  o.StatusAddress,
+			StartLng:      o.StartLng,
+			StartLat:      o.StartLat,
+			EstimatePrice: o.EstimatePrice,
+			ActualPrice:   o.ActualPrice,
+			OrderStatus:   int32(o.OrderStatus),
+			PayStatus:     int32(o.PayStatus),
+			CreatedAt:     o.CreatedAt.Format(time.RFC3339),
+		})
+	}
+
+	return &pbo.GetOngoingOrdersResp{
+		Orders: orders,
+	}, nil
+}
+
+// CancelOrder 乘客取消订单
+func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
+	// 省略订单状态校验与更新逻辑
+	if r.OrderNo == "" {
+		return nil, errors.New("订单号不能为空")
+	}
+
+	// 示例：更新订单状态为已取消
+	// ...
+
+	return &pbo.CancelOrderResp{
+		Success: true,
+	}, nil
+}
+
+// GetOrderDetail 获取订单详情
+//func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
+//	var order models.Order
+//	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
+//	if err != nil {
+//		return nil, errors.New("订单不存在")
+//	}
+//
+//	return &pbo.GetOrderDetailResp{Order: },nil
+//}
+
+// GetHistoryOrders 获取历史订单列表
+func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
+	/*
+	
+	 */
+	var list []models.Order
+	var total int64
+
+	query := config.DB.Model(&models.Order{}).Where("user_id = ? AND order_status IN (3,4)", r.UserId)
+	err := query.Count(&total).Error
+	if err != nil {
+		return nil, errors.New("查询订单总数失败")
+	}
+
+	err = query.
+		Order("created_at DESC").
+		Offset(int((r.Page - 1) * r.PageSize)).
+		Limit(int(r.PageSize)).
+		Find(&list).Error
+	if err != nil {
+		return nil, errors.New("查询历史订单失败")
+	}
+
+	var orders []*pbo.OrderInfo
+	for _, o := range list {
+		orders = append(orders, &pbo.OrderInfo{
+			Id:            int64(o.ID),
+			OrderNo:       o.OrderNo,
+			UserId:        int64(o.UserId),
+			CarId:         int64(o.CarId),
+			StartAddress:  o.StatusAddress,
+			StartLng:      o.StartLng,
+			StartLat:      o.StartLat,
+			EstimatePrice: o.EstimatePrice,
+			ActualPrice:   o.ActualPrice,
+			OrderStatus:   int32(o.OrderStatus),
+			PayStatus:     int32(o.PayStatus),
+			CreatedAt:     o.CreatedAt.Format(time.RFC3339),
+		})
+	}
+
+	return &pbo.GetHistoryOrdersResp{
+		Orders: orders,
+		Total:  total,
+	}, nil
+}
+
+// InitiatePayment 发起支付
+func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq) (*pbo.InitiatePaymentResp, error) {
+	var order models.Order
+	err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error
+	if err != nil {
+		return nil, errors.New("订单不存在")
+	}
+	if order.PayStatus != 1 {
+		return nil, errors.New("订单状态不支持支付")
+	}
+	total := 9.9
+	// 示例：调用第三方支付接口获取支付链接
+	payUrl := pkg.Alipay(order.OrderNo, total)
+
+	return &pbo.InitiatePaymentResp{
+		PayUrl: payUrl,
 	}, nil
 }
