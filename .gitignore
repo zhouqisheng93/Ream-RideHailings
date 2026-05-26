@@ -18,7 +18,11 @@
 *.swp
 *.swo
 *.DS_Store
+<<<<<<< HEAD
 
+=======
+.idae/
+>>>>>>> master
 .vscode/
 *.log
 
