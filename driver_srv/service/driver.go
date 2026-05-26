@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"taxi25k/common/bao"              //常亮定义包
 	"taxi25k/common/config"           //项目配置包
-	"taxi25k/common/constant"         //常亮定义包
 	"taxi25k/common/models"           //数据模型包
 	"taxi25k/common/pkg"              //封装工具包
 	pbd "taxi25k/common/proto/driver" //proto包
@@ -62,8 +62,8 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 	if time.Now().Before(birthday.AddDate(age, 0, 0)) {
 		age--
 	}
-	if age < constant.DriverMinAge {
-		return nil, fmt.Errorf("司机年龄不足%d周岁，当前年龄%d岁，不允许注册", constant.DriverMinAge, age)
+	if age < bao.DriverMinAge {
+		return nil, fmt.Errorf("司机年龄不足%d周岁，当前年龄%d岁，不允许注册", bao.DriverMinAge, age)
 	}
 	// 2. 组装司机数据（和你结构体字段一一对应）
 	driver := &models.Driver{
