@@ -1,9 +1,11 @@
 package api
 
 import (
+	"encoding/base64"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/goccy/go-json"
+	"io"
 	"net/http"
 	"strconv"
 	"taxi25k/RabbitMQ"
@@ -162,4 +164,58 @@ func Seckill(c *gin.Context) {
 	rabbitmq.PublishSimple(string(jsonData))
 	fmt.Println("发送成功！")
 	pkg.SuccessResponse(c, num)
+}
+
+func BaiDuFace(c *gin.Context) {
+	// 1. 读取配置（和原来保持一致）
+	data := config.ConfigData.BaiDuFace
+	configDate := pkg.Config{
+		ApiKey:    data.ApiKey,
+		SecretKey: data.SecretKey,
+		GroupID:   data.GroupId,
+		AppId:     data.AppId,
+		BaseURL:   data.BaseUrl, // 确保你配置里有 BaseURL
+	}
+	client := pkg.NewBaiduFaceClient(configDate)
+
+	// 2. 从 HTTP 请求中读取上传的文件（关键改动）
+	file, err := c.FormFile("image") // 前端上传的字段名是 "image"
+	if err != nil {
+		c.JSON(400, gin.H{"code": 400, "msg": "获取上传文件失败: " + err.Error()})
+		return
+	}
+
+	// 3. 基础校验：文件大小（和你 pkg 里的 2MB 限制保持一致）
+	if file.Size > 2*1024*1024 {
+		c.JSON(400, gin.H{"code": 400, "msg": "图片大小不能超过2MB"})
+		return
+	}
+
+	// 4. 打开文件并读取内容
+	src, err := file.Open()
+	if err != nil {
+		c.JSON(500, gin.H{"code": 500, "msg": "打开上传文件失败: " + err.Error()})
+		return
+	}
+	defer src.Close()
+
+	// 5. 读取文件内容并转 Base64（兼容你现有的 pkg 逻辑）
+	fileBytes, err := io.ReadAll(src)
+	if err != nil {
+		c.JSON(500, gin.H{"code": 500, "msg": "读取文件内容失败: " + err.Error()})
+		return
+	}
+	imgBase64 := base64.StdEncoding.EncodeToString(fileBytes)
+
+	// 6. 调用百度人脸添加接口（和原来保持一致）
+	if err := client.BaiDuFaceAdd(imgBase64); err != nil {
+		c.JSON(500, gin.H{"code": 500, "msg": "人脸添加失败: " + err.Error()})
+		return
+	}
+
+	// 7. 成功响应（可以把 face_token 返回给前端）
+	c.JSON(200, gin.H{
+		"code": 200,
+		"msg":  "人脸添加成功",
+	})
 }
