@@ -6,11 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="522069fc-0663-4e4c-98bf-dc3aa5099ca6" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-<<<<<<< HEAD
-      <change beforePath="$PROJECT_DIR$/user-srv/service/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/service/user.go" afterDir="false" />
-=======
-      <change beforePath="$PROJECT_DIR$/common/pkg/gaode.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/gaode.go" afterDir="false" />
->>>>>>> d09a3e80b0aa08ba6824281f4fca07badc4600f9
+      <change beforePath="$PROJECT_DIR$/order_srv/service/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -24,7 +20,7 @@
       </list>
     </option>
   </component>
-  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-386" />
+  <component name="GOROOT" url="file://D:/GoWork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -51,14 +47,10 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-<<<<<<< HEAD
-    "git-widget-placeholder": "正在合并 master",
-=======
-    "git-widget-placeholder": "master",
->>>>>>> d09a3e80b0aa08ba6824281f4fca07badc4600f9
+    "git-widget-placeholder": "dev__yi",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
-    "last_opened_file_path": "C:/Users/Lenovo",
+    "last_opened_file_path": "C:/Users/26221",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
@@ -69,7 +61,6 @@
     <attachedChunks>
       <set>
         <option value="bundled-gosdk-3b128438d3f6-07d2d2d66b1e-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-251.27812.54" />
-        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-GO-251.27812.54" />
       </set>
     </attachedChunks>
   </component>
