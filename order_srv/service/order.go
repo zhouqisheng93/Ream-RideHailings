@@ -3,12 +3,14 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"gorm.io/gorm"
 	"log"
 	"strconv"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+
 	"time"
 
 	pbo "taxi25k/common/proto/order"
@@ -17,9 +19,10 @@ import (
 // 定义空接口
 type Service struct {
 	pbo.UnimplementedOrderServer
+	Amap *pkg.AmapClient // 高德地图客户端
 }
 
-// 实现方法
+// OrderPassengerAdd 乘客下单
 func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAddReq) (*pbo.OrderPassengerAddResp, error) {
 	/*
 		程序员:孙瑶瑶
@@ -153,15 +156,31 @@ func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.
 }
 
 // GetOrderDetail 获取订单详情
-//func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
-//	var order models.Order
-//	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
-//	if err != nil {
-//		return nil, errors.New("订单不存在")
-//	}
-//
-//	return &pbo.GetOrderDetailResp{Order: },nil
-//}
+func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
+	var order models.Order
+	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
+	if err != nil {
+		return nil, errors.New("订单不存在")
+	}
+
+	return &pbo.GetOrderDetailResp{
+		Order: &pbo.OrderInfo{
+			Id:            int64(order.ID),
+			OrderNo:       order.OrderNo,
+			UserId:        int64(order.UserId),
+			CarId:         int64(order.CarId),
+			StartAddress:  order.StatusAddress,
+			StartLng:      order.StartLng,
+			StartLat:      order.StartLat,
+			EstimatePrice: order.EstimatePrice,
+			ActualPrice:   order.ActualPrice,
+			OrderStatus:   int32(order.OrderStatus),
+			PayStatus:     int32(order.PayStatus),
+			CreatedAt:     strconv.FormatInt(order.CreatedAt.Unix(), 10),
+			UpdatedAt:     strconv.FormatInt(order.UpdatedAt.Unix(), 10),
+		},
+	}, nil
+}
 
 // GetHistoryOrders 获取历史订单列表
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
@@ -226,5 +245,50 @@ func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq
 
 	return &pbo.InitiatePaymentResp{
 		PayUrl: payUrl,
+	}, nil
+}
+
+// TripPublish 顺风车行程发布（整合地址解析）
+func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
+	// 1. 解析起点地址为经纬度
+	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")
+	fmt.Println(startLng, startLat, err)
+	if err != nil {
+		return &pbo.CommonResponse{Code: 400, Msg: "起点地址解析失败"}, nil
+	}
+
+	// 2. 解析终点地址为经纬度（这里的err已经声明过，不能再用 :=）
+	endLng, endLat, err := s.Amap.GeoCode(req.EndPoint.Desc, "")
+	fmt.Println(endLng, endLat)
+	if err != nil {
+		return &pbo.CommonResponse{Code: 400, Msg: "终点地址解析失败"}, nil
+	}
+
+	// 3. 生成订单号（修正 fmt.Sprintf 语法）
+	orderNo := fmt.Sprintf("TRIP%d", time.Now().Unix())
+
+	// 4. 保存订单到数据库（字段和你的 GORM 结构体完全对齐）
+	order := &models.Order{
+		OrderNo:       orderNo,
+		UserId:        int(req.UserId),
+		StatusAddress: req.StartPoint.Desc,
+		StartLng:      startLng,
+		StartLat:      startLat,
+		OrderStatus:   1, // 待接单
+		PayStatus:     1, // 待支付
+		EngLat:        endLat,
+		EngLng:        endLng,
+	}
+
+	if err := config.DB.Create(order).Error; err != nil {
+		return &pbo.CommonResponse{Code: 500, Msg: "订单创建失败"}, nil
+	}
+
+	return &pbo.CommonResponse{
+		Code: 0,
+		Msg:  "行程发布成功",
+		Data: map[string]string{
+			"order_no": orderNo,
+		},
 	}, nil
 }

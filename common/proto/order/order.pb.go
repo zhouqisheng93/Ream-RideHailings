@@ -1049,6 +1049,197 @@ func (x *InitiatePaymentResp) GetPayUrl() string {
 	return ""
 }
 
+// 位置点（起点/终点共用）
+type Point struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Desc          string                 `protobuf:"bytes,1,opt,name=desc,proto3" json:"desc,omitempty"` // 地址描述
+	Lng           float64                `protobuf:"fixed64,2,opt,name=lng,proto3" json:"lng,omitempty"` // 经度
+	Lat           float64                `protobuf:"fixed64,3,opt,name=lat,proto3" json:"lat,omitempty"` // 纬度
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Point) Reset() {
+	*x = Point{}
+	mi := &file_order_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Point) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Point) ProtoMessage() {}
+
+func (x *Point) ProtoReflect() protoreflect.Message {
+	mi := &file_order_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Point.ProtoReflect.Descriptor instead.
+func (*Point) Descriptor() ([]byte, []int) {
+	return file_order_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *Point) GetDesc() string {
+	if x != nil {
+		return x.Desc
+	}
+	return ""
+}
+
+func (x *Point) GetLng() float64 {
+	if x != nil {
+		return x.Lng
+	}
+	return 0
+}
+
+func (x *Point) GetLat() float64 {
+	if x != nil {
+		return x.Lat
+	}
+	return 0
+}
+
+// 通用返回
+type CommonResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	Data          map[string]string      `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CommonResponse) Reset() {
+	*x = CommonResponse{}
+	mi := &file_order_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommonResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommonResponse) ProtoMessage() {}
+
+func (x *CommonResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_order_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommonResponse.ProtoReflect.Descriptor instead.
+func (*CommonResponse) Descriptor() ([]byte, []int) {
+	return file_order_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CommonResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *CommonResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *CommonResponse) GetData() map[string]string {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// 发布行程请求
+type TripPublishRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	StartPoint    *Point                 `protobuf:"bytes,2,opt,name=start_point,json=startPoint,proto3" json:"start_point,omitempty"`
+	EndPoint      *Point                 `protobuf:"bytes,3,opt,name=end_point,json=endPoint,proto3" json:"end_point,omitempty"`
+	DepartureTime int64                  `protobuf:"varint,4,opt,name=departure_time,json=departureTime,proto3" json:"departure_time,omitempty"` // 时间戳
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TripPublishRequest) Reset() {
+	*x = TripPublishRequest{}
+	mi := &file_order_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TripPublishRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TripPublishRequest) ProtoMessage() {}
+
+func (x *TripPublishRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_order_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TripPublishRequest.ProtoReflect.Descriptor instead.
+func (*TripPublishRequest) Descriptor() ([]byte, []int) {
+	return file_order_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *TripPublishRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *TripPublishRequest) GetStartPoint() *Point {
+	if x != nil {
+		return x.StartPoint
+	}
+	return nil
+}
+
+func (x *TripPublishRequest) GetEndPoint() *Point {
+	if x != nil {
+		return x.EndPoint
+	}
+	return nil
+}
+
+func (x *TripPublishRequest) GetDepartureTime() int64 {
+	if x != nil {
+		return x.DepartureTime
+	}
+	return 0
+}
+
 var File_order_proto protoreflect.FileDescriptor
 
 const file_order_proto_rawDesc = "" +
@@ -1126,7 +1317,24 @@ const file_order_proto_rawDesc = "" +
 	"\border_no\x18\x01 \x01(\tR\aorderNo\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\".\n" +
 	"\x13InitiatePaymentResp\x12\x17\n" +
-	"\apay_url\x18\x01 \x01(\tR\x06payUrl2\xc2\x04\n" +
+	"\apay_url\x18\x01 \x01(\tR\x06payUrl\"?\n" +
+	"\x05Point\x12\x12\n" +
+	"\x04desc\x18\x01 \x01(\tR\x04desc\x12\x10\n" +
+	"\x03lng\x18\x02 \x01(\x01R\x03lng\x12\x10\n" +
+	"\x03lat\x18\x03 \x01(\x01R\x03lat\"\xa4\x01\n" +
+	"\x0eCommonResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x123\n" +
+	"\x04data\x18\x03 \x03(\v2\x1f.order.CommonResponse.DataEntryR\x04data\x1a7\n" +
+	"\tDataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xae\x01\n" +
+	"\x12TripPublishRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12-\n" +
+	"\vstart_point\x18\x02 \x01(\v2\f.order.PointR\n" +
+	"startPoint\x12)\n" +
+	"\tend_point\x18\x03 \x01(\v2\f.order.PointR\bendPoint\x12%\n" +
+	"\x0edeparture_time\x18\x04 \x01(\x03R\rdepartureTime2\x83\x05\n" +
 	"\x05Order\x12N\n" +
 	"\x11OrderPassengerAdd\x12\x1b.order.OrderPassengerAddReq\x1a\x1c.order.OrderPassengerAddResp\x12B\n" +
 	"\rEstimatePrice\x12\x17.order.EstimatePriceReq\x1a\x18.order.EstimatePriceResp\x12<\n" +
@@ -1135,7 +1343,8 @@ const file_order_proto_rawDesc = "" +
 	"\vCancelOrder\x12\x15.order.CancelOrderReq\x1a\x16.order.CancelOrderResp\x12E\n" +
 	"\x0eGetOrderDetail\x12\x18.order.GetOrderDetailReq\x1a\x19.order.GetOrderDetailResp\x12K\n" +
 	"\x10GetHistoryOrders\x12\x1a.order.GetHistoryOrdersReq\x1a\x1b.order.GetHistoryOrdersResp\x12H\n" +
-	"\x0fInitiatePayment\x12\x19.order.InitiatePaymentReq\x1a\x1a.order.InitiatePaymentRespB\x04Z\x02./b\x06proto3"
+	"\x0fInitiatePayment\x12\x19.order.InitiatePaymentReq\x1a\x1a.order.InitiatePaymentResp\x12?\n" +
+	"\vTripPublish\x12\x19.order.TripPublishRequest\x1a\x15.order.CommonResponseB\x04Z\x02./b\x06proto3"
 
 var (
 	file_order_proto_rawDescOnce sync.Once
@@ -1149,7 +1358,7 @@ func file_order_proto_rawDescGZIP() []byte {
 	return file_order_proto_rawDescData
 }
 
-var file_order_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_order_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_order_proto_goTypes = []any{
 	(*OrderPassengerAddReq)(nil),  // 0: order.OrderPassengerAddReq
 	(*OrderPassengerAddResp)(nil), // 1: order.OrderPassengerAddResp
@@ -1168,32 +1377,41 @@ var file_order_proto_goTypes = []any{
 	(*GetHistoryOrdersResp)(nil),  // 14: order.GetHistoryOrdersResp
 	(*InitiatePaymentReq)(nil),    // 15: order.InitiatePaymentReq
 	(*InitiatePaymentResp)(nil),   // 16: order.InitiatePaymentResp
+	(*Point)(nil),                 // 17: order.Point
+	(*CommonResponse)(nil),        // 18: order.CommonResponse
+	(*TripPublishRequest)(nil),    // 19: order.TripPublishRequest
+	nil,                           // 20: order.CommonResponse.DataEntry
 }
 var file_order_proto_depIdxs = []int32{
 	2,  // 0: order.GetOngoingOrdersResp.orders:type_name -> order.OrderInfo
 	2,  // 1: order.GetOrderDetailResp.order:type_name -> order.OrderInfo
 	2,  // 2: order.GetHistoryOrdersResp.orders:type_name -> order.OrderInfo
-	0,  // 3: order.Order.OrderPassengerAdd:input_type -> order.OrderPassengerAddReq
-	3,  // 4: order.Order.EstimatePrice:input_type -> order.EstimatePriceReq
-	5,  // 5: order.Order.CreateOrder:input_type -> order.CreateOrderReq
-	7,  // 6: order.Order.GetOngoingOrders:input_type -> order.GetOngoingOrdersReq
-	9,  // 7: order.Order.CancelOrder:input_type -> order.CancelOrderReq
-	11, // 8: order.Order.GetOrderDetail:input_type -> order.GetOrderDetailReq
-	13, // 9: order.Order.GetHistoryOrders:input_type -> order.GetHistoryOrdersReq
-	15, // 10: order.Order.InitiatePayment:input_type -> order.InitiatePaymentReq
-	1,  // 11: order.Order.OrderPassengerAdd:output_type -> order.OrderPassengerAddResp
-	4,  // 12: order.Order.EstimatePrice:output_type -> order.EstimatePriceResp
-	6,  // 13: order.Order.CreateOrder:output_type -> order.CreateOrderResp
-	8,  // 14: order.Order.GetOngoingOrders:output_type -> order.GetOngoingOrdersResp
-	10, // 15: order.Order.CancelOrder:output_type -> order.CancelOrderResp
-	12, // 16: order.Order.GetOrderDetail:output_type -> order.GetOrderDetailResp
-	14, // 17: order.Order.GetHistoryOrders:output_type -> order.GetHistoryOrdersResp
-	16, // 18: order.Order.InitiatePayment:output_type -> order.InitiatePaymentResp
-	11, // [11:19] is the sub-list for method output_type
-	3,  // [3:11] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	20, // 3: order.CommonResponse.data:type_name -> order.CommonResponse.DataEntry
+	17, // 4: order.TripPublishRequest.start_point:type_name -> order.Point
+	17, // 5: order.TripPublishRequest.end_point:type_name -> order.Point
+	0,  // 6: order.Order.OrderPassengerAdd:input_type -> order.OrderPassengerAddReq
+	3,  // 7: order.Order.EstimatePrice:input_type -> order.EstimatePriceReq
+	5,  // 8: order.Order.CreateOrder:input_type -> order.CreateOrderReq
+	7,  // 9: order.Order.GetOngoingOrders:input_type -> order.GetOngoingOrdersReq
+	9,  // 10: order.Order.CancelOrder:input_type -> order.CancelOrderReq
+	11, // 11: order.Order.GetOrderDetail:input_type -> order.GetOrderDetailReq
+	13, // 12: order.Order.GetHistoryOrders:input_type -> order.GetHistoryOrdersReq
+	15, // 13: order.Order.InitiatePayment:input_type -> order.InitiatePaymentReq
+	19, // 14: order.Order.TripPublish:input_type -> order.TripPublishRequest
+	1,  // 15: order.Order.OrderPassengerAdd:output_type -> order.OrderPassengerAddResp
+	4,  // 16: order.Order.EstimatePrice:output_type -> order.EstimatePriceResp
+	6,  // 17: order.Order.CreateOrder:output_type -> order.CreateOrderResp
+	8,  // 18: order.Order.GetOngoingOrders:output_type -> order.GetOngoingOrdersResp
+	10, // 19: order.Order.CancelOrder:output_type -> order.CancelOrderResp
+	12, // 20: order.Order.GetOrderDetail:output_type -> order.GetOrderDetailResp
+	14, // 21: order.Order.GetHistoryOrders:output_type -> order.GetHistoryOrdersResp
+	16, // 22: order.Order.InitiatePayment:output_type -> order.InitiatePaymentResp
+	18, // 23: order.Order.TripPublish:output_type -> order.CommonResponse
+	15, // [15:24] is the sub-list for method output_type
+	6,  // [6:15] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_order_proto_init() }
@@ -1207,7 +1425,7 @@ func file_order_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_order_proto_rawDesc), len(file_order_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

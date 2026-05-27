@@ -6,33 +6,22 @@
   <component name="ChangeListManager">
     <list default="true" id="ea29da20-5972-4a66-a59e-1cbe7f03842d" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/constant/constants.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/bao/constants.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/init/grpc_user.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/grpc_user.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/nacos_utils/nacos_utils.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/nacos_utils/nacos_utils.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/srv_client/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/srv_client/init.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/driver_srv/service/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/driver_srv/service/driver.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/request/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/request/order.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
-  <component name="FileTemplateManagerImpl">
-    <option name="RECENT_TEMPLATES">
-      <list>
-        <option value="Go File" />
-      </list>
-    </option>
-  </component>
-  <component name="GOROOT" url="file://D:/GoWork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
+  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-386" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="ProjectColorInfo">{
-  &quot;customColor&quot;: &quot;&quot;,
-  &quot;associatedIndex&quot;: 4
+  &quot;associatedIndex&quot;: 2
 }</component>
-  <component name="ProjectId" id="3EFmN1w2l1fCiyHMJqQObs3Crfx" />
+  <component name="ProjectId" id="3EFAe3TFQAxQE0LgANKbVmoQ2bA" />
   <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
   </component>
@@ -42,7 +31,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "DefaultGoTemplateProperty": "Go File",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.GoLinterPluginOnboarding": "true",
     "RunOnceActivity.GoLinterPluginStorageMigration": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
@@ -50,14 +39,15 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "git-widget-placeholder": "dev__yi",
+    "git-widget-placeholder": "dev__zx",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
-    "last_opened_file_path": "C:/Users/26221",
+    "last_opened_file_path": "C:/Users/Lenovo",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "run.configurations.included.in.services": "true"
+    "run.configurations.included.in.services": "true",
+    "settings.editor.selected.configurable": "ssh.settings"
   }
 }]]></component>
   <component name="RunDashboard">
@@ -68,6 +58,14 @@
     </option>
   </component>
   <component name="RunManager" selected="Go 构建.go build taxi25k/api-gateway/cmd">
+    <configuration name="go build taxi25k/RabbitMQ/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
+      <module name="taxi25k" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="taxi25k/RabbitMQ/cmd" />
+      <directory value="$PROJECT_DIR$" />
+      <method v="2" />
+    </configuration>
     <configuration name="go build taxi25k/api-gateway/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
       <module name="taxi25k" />
       <working_directory value="$PROJECT_DIR$" />
@@ -145,16 +143,17 @@
     <attachedChunks>
       <set>
         <option value="bundled-gosdk-3b128438d3f6-07d2d2d66b1e-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-251.27812.54" />
+        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-GO-251.27812.54" />
       </set>
     </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="默认任务">
       <changelist id="ea29da20-5972-4a66-a59e-1cbe7f03842d" name="更改" comment="" />
-      <created>1779782650239</created>
+      <created>1779764036233</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1779782650239</updated>
+      <updated>1779764036233</updated>
     </task>
     <servers />
   </component>
