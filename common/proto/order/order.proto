@@ -20,6 +20,130 @@ message OrderPassengerAddResp {
   float estimatePrice = 4;
 }
 
+// ===================== 基础结构体：和数据库 Order 1:1 对应 =====================
+message OrderInfo {
+  int64 id = 1;
+  string order_no = 2;
+  int64 user_id = 3;
+  int64 car_id = 4;
+  string start_address = 5;
+  double start_lng = 6;
+  double start_lat = 7;
+  double estimate_price = 8;
+  double actual_price = 9;
+  int32 order_status = 10;    // 1待接单 2已接单 3已完成 4已取消
+  int32 pay_status = 11;      // 1待支付 2已支付
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+// 1. 预估价格
+message EstimatePriceReq {
+  string start_address = 1;
+  double start_lng = 2;
+  double start_lat = 3;
+  string end_address = 4;
+}
+message EstimatePriceResp {
+  double price = 1;
+}
+
+// 2. 创建订单
+message CreateOrderReq {
+  int64 user_id = 1;
+  int64 car_id = 2;
+  string start_address = 3;
+  double start_lng = 4;
+  double start_lat = 5;
+  double estimate_price = 6;
+}
+message CreateOrderResp {
+  string order_no = 1;
+  int32 order_status = 2;
+}
+
+// 3. 获取进行中订单
+message GetOngoingOrdersReq {
+  int64 user_id = 1;
+}
+message GetOngoingOrdersResp {
+  repeated OrderInfo orders = 1;
+}
+
+// 4. 取消订单
+message CancelOrderReq {
+  string order_no = 1;
+  int64 user_id = 2;
+}
+message CancelOrderResp {
+  bool success = 1;
+}
+
+// 5. 订单详情
+message GetOrderDetailReq {
+  string order_no = 1;
+}
+message GetOrderDetailResp {
+  OrderInfo order = 1;
+}
+
+// 6. 历史订单
+message GetHistoryOrdersReq {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+message GetHistoryOrdersResp {
+  repeated OrderInfo orders = 1;
+  int64 total = 2;
+}
+
+// 7. 支付
+message InitiatePaymentReq {
+  string order_no = 1;
+  int64 user_id = 2;
+}
+message InitiatePaymentResp {
+  string pay_url = 1;
+}
+// 位置点（起点/终点共用）
+message Point {
+  string desc = 1; // 地址描述
+  double lng  = 2; // 经度
+  double lat  = 3; // 纬度
+}
+
+// 通用返回
+message CommonResponse {
+  int32 code = 1;
+  string msg = 2;
+  map<string, string> data = 3;
+}
+
+// 发布行程请求
+message TripPublishRequest {
+  int64 user_id = 1;
+  Point start_point = 2;
+  Point end_point = 3;
+  int64 departure_time = 4; // 时间戳
+}
+
 service Order {
   rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
+  // 预估价格
+  rpc EstimatePrice (EstimatePriceReq) returns (EstimatePriceResp);
+  // 创建订单
+  rpc CreateOrder (CreateOrderReq) returns (CreateOrderResp);
+  // 获取进行中订单
+  rpc GetOngoingOrders (GetOngoingOrdersReq) returns (GetOngoingOrdersResp);
+  // 取消订单
+  rpc CancelOrder (CancelOrderReq) returns (CancelOrderResp);
+  // 获取订单详情
+  rpc GetOrderDetail (GetOrderDetailReq) returns (GetOrderDetailResp);
+  // 获取历史订单
+  rpc GetHistoryOrders (GetHistoryOrdersReq) returns (GetHistoryOrdersResp);
+  // 发起支付
+  rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
+  // 发布行程
+  rpc TripPublish(TripPublishRequest) returns (CommonResponse);
 }

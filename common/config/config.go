@@ -32,6 +32,16 @@ type QiNiuYun struct {
 	Bucket    string
 	Url       string
 }
+
+type BaiDuFace struct {
+	AppId     string
+	ApiKey    string
+	SecretKey string
+	BaseUrl   string
+	GroupId   string
+	Score     int
+}
+
 type Config struct {
 	Mysql
 	Redis
@@ -39,4 +49,5 @@ type Config struct {
 	Sms
 	Es
 	QiNiuYun
+	BaiDuFace
 }

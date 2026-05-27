@@ -1,8 +1,10 @@
 package middleware
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"strconv"
 	"taxi25k/common/pkg"
 )
 
@@ -31,5 +33,11 @@ func MiddleWare() gin.HandlerFunc {
 		c.Set("userId", gettoken["userId"])
 		c.Next()
 	}
+}
 
+func GetHeaderId(c *gin.Context) int {
+	userId := c.GetHeader("userId")
+	uid, _ := strconv.Atoi(userId)
+	fmt.Println("当前登录的uid:", uid)
+	return uid
 }

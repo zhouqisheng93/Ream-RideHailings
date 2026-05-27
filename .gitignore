@@ -18,10 +18,11 @@
 *.swp
 *.swo
 *.DS_Store
-*.idea
+
 .vscode/
 *.log
 
 # Build output
 build/
 bin/
+.idea/

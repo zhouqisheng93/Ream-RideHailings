@@ -3,10 +3,13 @@ package service
 import (
 	"context"
 	"errors"
-	"taxi25k/common/config"
-	"taxi25k/common/models"
-
-	pbd "taxi25k/common/proto/driver"
+	"fmt"
+	"taxi25k/common/config"           //项目配置包
+	"taxi25k/common/constant"         //常亮定义包
+	"taxi25k/common/models"           //数据模型包
+	"taxi25k/common/pkg"              //封装工具包
+	pbd "taxi25k/common/proto/driver" //proto包
+	"time"                            //时间处理包
 )
 
 // 定义空接口
@@ -16,6 +19,11 @@ type Service struct {
 
 // 司机注册
 func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.DriverAddResp, error) {
+	/*
+			Author:衣欣媛
+		    Time:5-26
+			Description:司机注册-驾龄判断+年龄判断
+	*/
 	var count int64
 	config.DB.Model(&models.Driver{}).Where("phone = ?", req.Phone).Count(&count)
 	if count > 0 {
@@ -26,6 +34,37 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 		return nil, errors.New("身份证已注册为司机")
 	}
 
+	//  驾龄校验（示例：必须驾龄≥3年，可根据业务调整）
+	// 假设 req.DriverLicenseIssueDate 为驾照初次领证日期（格式如：2006-01-02）
+	issueDate, err := time.Parse("2006-01-02", req.DriverLicense)
+	if err != nil {
+		return nil, errors.New("驾照初次领证日期格式错误，正确格式为：2006-01-02")
+	}
+	// 计算驾龄（当前年份 - 领证年份）
+	driverAge := time.Now().Year() - issueDate.Year()
+	// 如果当前日期还没到今年的领证日期，驾龄要减1
+	if time.Now().Before(issueDate.AddDate(driverAge, 0, 0)) {
+		driverAge--
+	}
+	// 业务规则：驾龄不足3年，不允许注册
+	if driverAge < 3 {
+		return nil, errors.New(fmt.Sprintf("驾龄不足，当前驾龄%d年，要求至少3年", driverAge))
+	}
+	birthdayStr, err := pkg.GetBirthdayFromIdCard(req.IdCard) //GetBirthdayFromIdCard-封装从18位身份证号提取出生日期
+	if err != nil {
+		return nil, err
+	}
+	birthday, err := time.Parse("2006-01-02", birthdayStr)
+	if err != nil {
+		return nil, errors.New("身份证出生日期解析失败")
+	}
+	age := time.Now().Year() - birthday.Year()
+	if time.Now().Before(birthday.AddDate(age, 0, 0)) {
+		age--
+	}
+	if age < constant.DriverMinAge {
+		return nil, fmt.Errorf("司机年龄不足%d周岁，当前年龄%d岁，不允许注册", constant.DriverMinAge, age)
+	}
 	// 2. 组装司机数据（和你结构体字段一一对应）
 	driver := &models.Driver{
 		UserId:        int(req.UserId),
@@ -58,22 +97,52 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 
 // 司机审核
 func (s *Service) DriverAudit(ctx context.Context, req *pbd.DriverAuditRequest) (*pbd.CommonResponse, error) {
-	var DriverModel models.Driver
-	// 1. 校验司机是否存在
-	err := DriverModel.FindById(config.DB, req.DriverId)
-	if err != nil {
-		return nil, errors.New("司机查询失败")
+	if req.DriverId <= 0 {
+		return nil, errors.New("无效的司机ID")
 	}
-	if DriverModel.ID == 0 {
+	if req.Status <= 0 {
+		return nil, errors.New("无效的审核状态")
+	}
+
+	var driverModel models.Driver
+
+	// 2. 开启数据库事务，保证查询+更新的原子性
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return nil, errors.New("开启事务失败: " + tx.Error.Error())
+	}
+	// 事务异常时自动回滚
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 3. 校验司机是否存在
+	err := driverModel.FindById(tx, req.DriverId)
+	if err != nil {
+		tx.Rollback()
+		return nil, errors.New("查询司机信息失败: " + err.Error())
+	}
+	if driverModel.ID == 0 {
+		tx.Rollback()
 		return nil, errors.New("司机不存在")
 	}
-	// 2. 更新司机状态
-	DriverModel.Status = int(req.Status)
-	err = DriverModel.UpdatedData(config.DB)
+
+	// 4. 更新司机审核状态
+	driverModel.Status = int(req.Status)
+	err = driverModel.UpdatedData(tx)
 	if err != nil {
-		return nil, errors.New("司机审核失败: " + err.Error())
+		tx.Rollback()
+		return nil, errors.New("更新司机状态失败: " + err.Error())
 	}
-	// 3. 返回成功
+
+	// 5. 提交事务
+	if err := tx.Commit().Error; err != nil {
+		return nil, errors.New("提交事务失败: " + err.Error())
+	}
+
+	//  返回成功
 	return &pbd.CommonResponse{
 		Code: 0,
 		Msg:  "司机审核成功",
@@ -82,26 +151,54 @@ func (s *Service) DriverAudit(ctx context.Context, req *pbd.DriverAuditRequest) 
 
 // 司机更新位置
 func (s *Service) DriverUpdateLocation(ctx context.Context, req *pbd.DriverUpdateLocationRequest) (*pbd.CommonResponse, error) {
-	var DriverModel models.Driver
-
-	// 1. 校验司机是否存在
-	err := DriverModel.FindById(config.DB, req.DriverId)
-	if err != nil {
-		return nil, errors.New("司机查询失败")
+	// 1. 前置参数校验（快速失败，避免无效DB操作）
+	if req.DriverId <= 0 {
+		return nil, errors.New("无效的司机ID")
 	}
-	if DriverModel.ID == 0 {
+	// 经纬度合法性校验（纬度：-90~90，经度：-180~180）
+	if req.CurrentLat < -90 || req.CurrentLat > 90 || req.CurrentLng < -180 || req.CurrentLng > 180 {
+		return nil, errors.New("无效的经纬度参数")
+	}
+	// 2. 开启数据库事务（保证查询+更新原子性）
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return nil, fmt.Errorf("开启事务失败: %w", tx.Error)
+	}
+	// 异常panic时自动回滚
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+	// 3. 校验司机是否存在（使用事务执行）
+	var driverModel models.Driver
+	err := driverModel.FindById(tx, req.DriverId)
+	if err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("查询司机信息失败: %w", err)
+	}
+	if driverModel.ID == 0 {
+		tx.Rollback()
 		return nil, errors.New("司机不存在")
 	}
-
-	// 2. 更新司机位置
-	DriverModel.CurrentLat = req.CurrentLat
-	DriverModel.CurrentLng = req.CurrentLng
-	err = DriverModel.UpdatedData(config.DB)
+	// 4. 增量更新位置（仅更新经纬度字段，减少锁竞争和数据写入量）
+	// 方式1：GORM 增量更新（推荐，仅更新指定字段）
+	err = tx.Model(&driverModel).
+		Where("id = ?", req.DriverId).
+		Updates(map[string]interface{}{
+			"current_lat": req.CurrentLat,
+			"current_lng": req.CurrentLng,
+			"updated_at":  time.Now(), // 同时更新修改时间
+		}).Error
 	if err != nil {
-		return nil, errors.New("位置更新失败: " + err.Error())
+		tx.Rollback()
+		return nil, fmt.Errorf("更新司机位置失败: %w", err)
+	}
+	// 5. 提交事务
+	if err = tx.Commit().Error; err != nil {
+		return nil, fmt.Errorf("提交事务失败: %w", err)
 	}
 
-	// 3. 返回成功
 	return &pbd.CommonResponse{
 		Code: 0,
 		Msg:  "司机位置更新成功",
