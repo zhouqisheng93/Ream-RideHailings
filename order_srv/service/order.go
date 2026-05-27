@@ -10,6 +10,7 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	pbs "taxi25k/common/proto/map"
 
 	"time"
 
@@ -19,7 +20,16 @@ import (
 // 定义空接口
 type Service struct {
 	pbo.UnimplementedOrderServer
-	Amap *pkg.AmapClient // 高德地图客户端
+	Amap      *pkg.AmapClient // 高德地图客户端
+	mapClient pbs.MapClient   // map-srv gRPC 客户端
+}
+
+// NewService 构造函数：注入 amap 和 mapClient
+func NewService(amap *pkg.AmapClient, mapClient pbs.MapClient) *Service {
+	return &Service{
+		Amap:      amap,
+		mapClient: mapClient,
+	}
 }
 
 // OrderPassengerAdd 乘客下单
@@ -91,18 +101,84 @@ func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*
 }
 
 // CreateOrder 创建订单
-//func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.CreateOrderResp, error) {
-//	// 生成订单号（示例）
-//	orderNo := fmt.Sprintf("ORD%d", time.Now().UnixNano())
-//
-//	// 省略订单保存逻辑
-//	// ...
-//
-//	return &pbo.CreateOrderResp{
-//		OrderNo: orderNo,
-//		Status:  "pending",
-//	}, nil
-//}
+func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.CreateOrderResp, error) {
+	if s.mapClient == nil {
+		return nil, errors.New("mapClient 未初始化")
+	}
+	if s.Amap == nil {
+		return nil, errors.New("amap 客户端未初始化")
+	}
+	// 1. 参数校验
+	if r.UserId == 0 || r.StartAddress == "" || r.EndAddress == "" {
+		return nil, errors.New("参数不全：userId、起点、终点不能为空")
+	}
+
+	// 2. 起点地址转经纬度（调用高德）
+	startLng, startLat, err := s.Amap.GeoCode(r.StartAddress, "")
+	if err != nil {
+		log.Printf("起点地址解析失败：%v", err)
+		return nil, fmt.Errorf("起点地址解析失败：%w", err)
+	}
+
+	// 3. 终点地址转经纬度（调用高德）
+	endLng, endLat, err := s.Amap.GeoCode(r.EndAddress, "")
+	if err != nil {
+		log.Printf("终点地址解析失败：%v", err)
+		return nil, fmt.Errorf("终点地址解析失败：%w", err)
+	}
+
+	// 4. 调用 map-srv 路线规划，获取距离/时长
+	routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
+		Origin:      fmt.Sprintf("%f,%f", startLng, startLat),
+		Destination: fmt.Sprintf("%f,%f", endLng, endLat),
+	})
+	if err != nil {
+		log.Printf("路线规划失败：%v", err)
+		return nil, fmt.Errorf("路线规划失败：%w", err)
+	}
+
+	distanceKM := float64(routeResp.Distance) / 1000.0 // 米转公里
+	durationMin := float64(routeResp.Duration) / 60.0  // 秒转分钟
+	// 5. 计价（调用封装好的函数）
+	cfg := pkg.FareConfig{
+		BasePrice: 10.0, // 起步价10元
+		BaseKM:    3.0,  // 前3公里
+		PerKM:     2.0,  // 每公里2元
+		MinPrice:  12.0, // 最低12元
+	}
+	price := pkg.CalcFare(distanceKM, cfg)
+
+	// 6. 生成订单号（时间戳+随机数）
+	orderNo := fmt.Sprintf("ORD%d%06d", time.Now().UnixNano(), 100000+time.Now().UnixNano()%900000)
+
+	data := models.Order{
+		OrderNo:       orderNo,
+		UserId:        int(r.UserId),
+		StatusAddress: r.StartAddress,
+		StartLng:      startLng,
+		StartLat:      startLat,
+		EngLng:        endLng,
+		EngLat:        endLat,
+		Distance:      int(distanceKM),
+		Duration:      int(durationMin),
+		EstimatePrice: price,
+		OrderStatus:   1, // 1=待接单
+
+	}
+	err = data.CreateOrder(config.DB)
+	if err != nil {
+		log.Printf("订单入库失败：%v", err)
+		return nil, fmt.Errorf("订单创建失败：%w", err)
+	}
+	// 8. 返回结果
+	return &pbo.CreateOrderResp{
+		OrderNo:  orderNo,
+		Distance: float32(distanceKM),
+		Duration: float32(durationMin),
+		Price:    float32(price),
+		Status:   1,
+	}, nil
+}
 
 // GetOngoingOrders 获取进行中订单
 func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersReq) (*pbo.GetOngoingOrdersResp, error) {
@@ -185,7 +261,7 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 // GetHistoryOrders 获取历史订单列表
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
 	/*
-	
+
 	 */
 	var list []models.Order
 	var total int64

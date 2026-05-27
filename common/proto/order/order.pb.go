@@ -430,12 +430,9 @@ func (x *EstimatePriceResp) GetPrice() float64 {
 // 2. 创建订单
 type CreateOrderReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	CarId         int64                  `protobuf:"varint,2,opt,name=car_id,json=carId,proto3" json:"car_id,omitempty"`
-	StartAddress  string                 `protobuf:"bytes,3,opt,name=start_address,json=startAddress,proto3" json:"start_address,omitempty"`
-	StartLng      float64                `protobuf:"fixed64,4,opt,name=start_lng,json=startLng,proto3" json:"start_lng,omitempty"`
-	StartLat      float64                `protobuf:"fixed64,5,opt,name=start_lat,json=startLat,proto3" json:"start_lat,omitempty"`
-	EstimatePrice float64                `protobuf:"fixed64,6,opt,name=estimate_price,json=estimatePrice,proto3" json:"estimate_price,omitempty"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=userId,proto3" json:"userId,omitempty"`
+	StartAddress  string                 `protobuf:"bytes,2,opt,name=startAddress,proto3" json:"startAddress,omitempty"`
+	EndAddress    string                 `protobuf:"bytes,3,opt,name=endAddress,proto3" json:"endAddress,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -477,13 +474,6 @@ func (x *CreateOrderReq) GetUserId() int64 {
 	return 0
 }
 
-func (x *CreateOrderReq) GetCarId() int64 {
-	if x != nil {
-		return x.CarId
-	}
-	return 0
-}
-
 func (x *CreateOrderReq) GetStartAddress() string {
 	if x != nil {
 		return x.StartAddress
@@ -491,31 +481,20 @@ func (x *CreateOrderReq) GetStartAddress() string {
 	return ""
 }
 
-func (x *CreateOrderReq) GetStartLng() float64 {
+func (x *CreateOrderReq) GetEndAddress() string {
 	if x != nil {
-		return x.StartLng
+		return x.EndAddress
 	}
-	return 0
-}
-
-func (x *CreateOrderReq) GetStartLat() float64 {
-	if x != nil {
-		return x.StartLat
-	}
-	return 0
-}
-
-func (x *CreateOrderReq) GetEstimatePrice() float64 {
-	if x != nil {
-		return x.EstimatePrice
-	}
-	return 0
+	return ""
 }
 
 type CreateOrderResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OrderNo       string                 `protobuf:"bytes,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	OrderStatus   int32                  `protobuf:"varint,2,opt,name=order_status,json=orderStatus,proto3" json:"order_status,omitempty"`
+	OrderNo       string                 `protobuf:"bytes,1,opt,name=orderNo,proto3" json:"orderNo,omitempty"`     // 订单号
+	Distance      float32                `protobuf:"fixed32,2,opt,name=distance,proto3" json:"distance,omitempty"` // 距离（公里）
+	Duration      float32                `protobuf:"fixed32,3,opt,name=duration,proto3" json:"duration,omitempty"` // 时长（分钟）
+	Price         float32                `protobuf:"fixed32,4,opt,name=price,proto3" json:"price,omitempty"`       // 订单价格
+	Status        int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`      // 订单状态（如：1=待接单）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -557,9 +536,30 @@ func (x *CreateOrderResp) GetOrderNo() string {
 	return ""
 }
 
-func (x *CreateOrderResp) GetOrderStatus() int32 {
+func (x *CreateOrderResp) GetDistance() float32 {
 	if x != nil {
-		return x.OrderStatus
+		return x.Distance
+	}
+	return 0
+}
+
+func (x *CreateOrderResp) GetDuration() float32 {
+	if x != nil {
+		return x.Duration
+	}
+	return 0
+}
+
+func (x *CreateOrderResp) GetPrice() float32 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *CreateOrderResp) GetStatus() int32 {
+	if x != nil {
+		return x.Status
 	}
 	return 0
 }
@@ -1282,17 +1282,19 @@ const file_order_proto_rawDesc = "" +
 	"\vend_address\x18\x04 \x01(\tR\n" +
 	"endAddress\")\n" +
 	"\x11EstimatePriceResp\x12\x14\n" +
-	"\x05price\x18\x01 \x01(\x01R\x05price\"\xc6\x01\n" +
-	"\x0eCreateOrderReq\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x15\n" +
-	"\x06car_id\x18\x02 \x01(\x03R\x05carId\x12#\n" +
-	"\rstart_address\x18\x03 \x01(\tR\fstartAddress\x12\x1b\n" +
-	"\tstart_lng\x18\x04 \x01(\x01R\bstartLng\x12\x1b\n" +
-	"\tstart_lat\x18\x05 \x01(\x01R\bstartLat\x12%\n" +
-	"\x0eestimate_price\x18\x06 \x01(\x01R\restimatePrice\"O\n" +
-	"\x0fCreateOrderResp\x12\x19\n" +
-	"\border_no\x18\x01 \x01(\tR\aorderNo\x12!\n" +
-	"\forder_status\x18\x02 \x01(\x05R\vorderStatus\".\n" +
+	"\x05price\x18\x01 \x01(\x01R\x05price\"l\n" +
+	"\x0eCreateOrderReq\x12\x16\n" +
+	"\x06userId\x18\x01 \x01(\x03R\x06userId\x12\"\n" +
+	"\fstartAddress\x18\x02 \x01(\tR\fstartAddress\x12\x1e\n" +
+	"\n" +
+	"endAddress\x18\x03 \x01(\tR\n" +
+	"endAddress\"\x91\x01\n" +
+	"\x0fCreateOrderResp\x12\x18\n" +
+	"\aorderNo\x18\x01 \x01(\tR\aorderNo\x12\x1a\n" +
+	"\bdistance\x18\x02 \x01(\x02R\bdistance\x12\x1a\n" +
+	"\bduration\x18\x03 \x01(\x02R\bduration\x12\x14\n" +
+	"\x05price\x18\x04 \x01(\x02R\x05price\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\x05R\x06status\".\n" +
 	"\x13GetOngoingOrdersReq\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\"@\n" +
 	"\x14GetOngoingOrdersResp\x12(\n" +
