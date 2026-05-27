@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package stream;
+
+option go_package = "./stream";
+
+message RoutePlanReq {
+  string origin      = 1; // 起点经纬度，格式："lng,lat"
+  string destination = 2; // 终点经纬度，格式："lng,lat"
+}
+
+message RoutePlanResp {
+  int32 distance = 1; // 距离，单位：米
+  int32 duration = 2; // 预计时间，单位：秒
+}
+service Map {
+  // 路线规划：输入起止点，返回距离和预计时间
+  rpc RoutePlan (RoutePlanReq) returns (RoutePlanResp);
+}
