@@ -37,7 +37,6 @@ func OrderPassengerAdd(c *gin.Context) {
 		return
 	}
 }
-<<<<<<< HEAD
 
 // EstimatePrice 预估价格
 func EstimatePrice(c *gin.Context) {
@@ -111,7 +110,15 @@ func GetOngoingOrders(c *gin.Context) {
 	r, err := config.OrderClient.GetOngoingOrders(c, &pbo.GetOngoingOrdersReq{
 		UserId: int64(uid),
 	})
-=======
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	} else {
+		pkg.SuccessResponse(c, r)
+	}
+
+}
+
 func TripPublish(c *gin.Context) {
 	var form request.TripPublishRequest
 
@@ -133,14 +140,11 @@ func TripPublish(c *gin.Context) {
 			Desc: form.EndAddress, // 终点地址文本
 		},
 	})
-
->>>>>>> master
 	if err != nil {
 		pkg.FailResponse(c, err.Error())
 		return
 	} else {
-<<<<<<< HEAD
-		pkg.SuccessResponse(c, r)
+		pkg.SuccessResponse(c, resp)
 		return
 	}
 }
@@ -244,9 +248,6 @@ func InitiatePayment(c *gin.Context) {
 		return
 	} else {
 		pkg.SuccessResponse(c, r)
-=======
-		pkg.SuccessResponse(c, resp)
->>>>>>> master
 		return
 	}
 }

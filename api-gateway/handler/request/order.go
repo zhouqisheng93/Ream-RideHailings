@@ -46,11 +46,10 @@ type GetHistoryOrdersRequest struct {
 
 type InitiatePaymentRequest struct {
 	OrderNo string `form:"order_no" json:"order_no" xml:"order_no"  binding:"required"`
-=======
+}
 type TripPublishRequest struct {
 	UserId        int    `json:"user_id" binding:"required"`
 	StartAddress  string `json:"start_address" binding:"required"`
 	EndAddress    string `json:"end_address" binding:"required"`
 	DepartureTime int64  `json:"departure_time" binding:"required"`
->>>>>>> master
 }
