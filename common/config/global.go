@@ -10,11 +10,13 @@ import (
 	pbu "taxi25k/common/proto/user"   //提供用户相关的gRPC接口
 )
 
-var ConfigData Config
-var DB *gorm.DB
-var RDB *redis.Client
-var Ctx = context.Background()
-var EsClient *elastic.Client
-var UserClient pbu.UserClient
-var DriverClient pbd.DriverClient
-var OrderClient pbo.OrderClient
+var (
+	ConfigData   Config
+	DB           *gorm.DB
+	RDB          *redis.Client
+	Ctx          = context.Background()
+	EsClient     *elastic.Client
+	UserClient   pbu.UserClient
+	DriverClient pbd.DriverClient
+	OrderClient  pbo.OrderClient
+)

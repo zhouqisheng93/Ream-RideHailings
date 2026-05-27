@@ -22,13 +22,16 @@ type Service struct {
 	Amap *pkg.AmapClient // 高德地图客户端
 }
 
-// OrderPassengerAdd 乘客下单
+// 孙瑶瑶 5-25
+// OrderPassengerAdd 乘客下单业务
+// Tags PassengerAdd
+// @summary 乘客下单
+// @parameter  乘客下单请求参数（包含用户ID、出发地、里程等）
+// @produce 下单成功响应（订单号、预估价格、订单状态）
+// @return error 业务错误信息（乘客下单失败/订单号生成失败/数据库事务失败）
 func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAddReq) (*pbo.OrderPassengerAddResp, error) {
 	/*
-		程序员:孙瑶瑶
-		时间:5-25
-		乘客下单接口：校验请求参数、生成订单号、计算预估价格、开启事务创建订单
-	*/
+	 */
 	if r.UserId <= 0 {
 		return nil, errors.New("用户ID不合法")
 	}
@@ -185,7 +188,7 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 // GetHistoryOrders 获取历史订单列表
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
 	/*
-	
+
 	 */
 	var list []models.Order
 	var total int64

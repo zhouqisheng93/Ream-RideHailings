@@ -17,12 +17,6 @@ func Router(r *gin.Engine) {
 	r.POST("/login", api.Login)       //用户登录
 	auth := r.Group("/auth").Use(middleware.MiddleWare())
 	{
-
-		auth.POST("/user/UserUp", api.UserUp)                   //用户内容更新
-		auth.POST("/user/UserSearch", api.UserSearch)           //用户列表
-		auth.POST("/driver/DriverAdd", api.DriverAdd)           //司机注册
-		auth.POST("/driver/audit", api.DriverAudit)             //司机审核
-		auth.GET("/list", api.DriverList)                       //司机列表
 		auth.POST("/update/location", api.DriverUpdateLocation) //司机更新位置
 
 		auth.POST("/order/passenger/add", api.OrderPassengerAdd)     //乘客下单
