@@ -8,7 +8,6 @@ type OrderPassengerAddRequest struct {
 	Distance      int     `form:"distance" json:"distance" xml:"distance"  binding:"required"`
 	Duration      int     `form:"duration" json:"duration" xml:"duration"  binding:"required"`
 }
-<<<<<<< HEAD
 
 type EstimatePriceRequest struct {
 	StatusAddress string  `form:"status_address" json:"status_address" xml:"status_address"  binding:"required"`
