@@ -29,3 +29,11 @@ QiNiuYun:
   SecretKey: "MnYqegecuyapQUe2IXG7QW1txDmpNCe2kPryr9UA"
   Bucket: "zhangxiang123456"
   Url: "http://t7aq67lgz.hn-bkt.clouddn.com/"
+
+BaiDuFace:
+  AppId: "123473457"
+  ApiKey: "FsODCcoJRT7ojF4BXWJ1w0CO"
+  SecretKey: "zF3ayulutAw335YuLsACSIEmqGyWxrcQ"
+  BaseUrl: "https://aip.baidubce.com"
+  GroupId: "taxi_25k"
+  Score: 80

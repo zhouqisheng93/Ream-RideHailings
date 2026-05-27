@@ -34,16 +34,11 @@ func Router(r *gin.Engine) {
 		//auth.POST("/order/get/history", api.GetHistoryOrders)        // 获取历史订单
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
 
-		auth.POST("/user/UserUp", api.UserUp)         //用户内容更新
-		auth.POST("/user/UserSearch", api.UserSearch) //用户列表
-		auth.POST("/driver/DriverAdd", api.DriverAdd) //司机注册
-		auth.POST("/driver/audit", api.DriverAudit)   //司机审核
-		auth.GET("/list", api.DriverList)
-		auth.POST("/update/location", api.DriverUpdateLocation)
-		auth.POST("/order/passenger/add", api.OrderPassengerAdd) //乘客下单
-		auth.POST("/user/weather", api.Weather)                  //天气预报
-		auth.POST("/user/seckill", api.Seckill)                  //秒杀
-		auth.POST("/order/TripPublish", api.TripPublish)         //行程发布
+		auth.POST("/user/weather", api.Weather)          //天气预报
+		auth.POST("/user/seckill", api.Seckill)          //秒杀
+		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
+		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
+
 	}
 
 }
