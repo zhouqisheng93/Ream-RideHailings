@@ -31,8 +31,8 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/get/ongoing/orders", api.GetOngoingOrders) // 获取进行中订单
 		auth.POST("/order/cancel", api.CancelOrder)                  // 取消订单
 		auth.POST("/order/get/detail", api.GetOrderDetail)           // 获取订单详情
-		auth.POST("/order/get/history", api.GetHistoryOrders)        // 获取历史订单
-		auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
+		//auth.POST("/order/get/history", api.GetHistoryOrders)        // 获取历史订单
+		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
 
 		auth.POST("/user/UserUp", api.UserUp)         //用户内容更新
 		auth.POST("/user/UserSearch", api.UserSearch) //用户列表

@@ -37,7 +37,6 @@ func OrderPassengerAdd(c *gin.Context) {
 		return
 	}
 }
-<<<<<<< HEAD
 
 // EstimatePrice 预估价格
 func EstimatePrice(c *gin.Context) {
@@ -111,57 +110,6 @@ func GetOngoingOrders(c *gin.Context) {
 	r, err := config.OrderClient.GetOngoingOrders(c, &pbo.GetOngoingOrdersReq{
 		UserId: int64(uid),
 	})
-=======
-func TripPublish(c *gin.Context) {
-	var form request.TripPublishRequest
-
-	// 1. 绑定请求参数
-	if err := c.ShouldBind(&form); err != nil {
-		pkg.FailResponse(c, "请求参数错误: "+err.Error())
-		return
-	}
-
-	// 2. 调用 order-srv 的 gRPC 接口
-	resp, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
-		UserId:        int64(form.UserId),
-		DepartureTime: form.DepartureTime,
-		// 修正：把地址字符串包装成 proto 的 *Point 结构体
-		StartPoint: &pbo.Point{
-			Desc: form.StartAddress, // 起点地址文本
-		},
-		EndPoint: &pbo.Point{
-			Desc: form.EndAddress, // 终点地址文本
-		},
-	})
-
->>>>>>> master
-	if err != nil {
-		pkg.FailResponse(c, err.Error())
-		return
-	} else {
-<<<<<<< HEAD
-		pkg.SuccessResponse(c, r)
-		return
-	}
-}
-
-// CancelOrder 取消订单
-func CancelOrder(c *gin.Context) {
-	var form request.CancelOrderRequest
-	// This will infer what binder to use depending on the content-type header.
-	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
-		return
-	}
-	uid := middleware.GetHeaderId(c)
-	r, err := config.OrderClient.CancelOrder(c, &pbo.CancelOrderReq{
-		OrderNo: form.OrderNo,
-		UserId:  int64(uid),
-	})
 	if err != nil {
 		pkg.FailResponse(c, err.Error())
 		return
@@ -195,24 +143,29 @@ func GetOrderDetail(c *gin.Context) {
 	}
 }
 
-// GetHistoryOrders 获取订单
-func GetHistoryOrders(c *gin.Context) {
-	var form request.GetHistoryOrdersRequest
-	// This will infer what binder to use depending on the content-type header.
+// TripPublish行程发布
+func TripPublish(c *gin.Context) {
+	var form request.TripPublishRequest
+
+	// 1. 绑定请求参数
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
 		return
 	}
-	uid := middleware.GetHeaderId(c)
-	r, err := config.OrderClient.GetHistoryOrders(c, &pbo.GetHistoryOrdersReq{
-		UserId:   int64(uid),
-		Page:     int32(form.Page),
-		PageSize: int32(form.PageSize),
+
+	// 2. 调用 order-srv 的 gRPC 接口
+	r, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
+		UserId:        int64(form.UserId),
+		DepartureTime: form.DepartureTime,
+		// 修正：把地址字符串包装成 proto 的 *Point 结构体
+		StartPoint: &pbo.Point{
+			Desc: form.StartAddress, // 起点地址文本
+		},
+		EndPoint: &pbo.Point{
+			Desc: form.EndAddress, // 终点地址文本
+		},
 	})
+
 	if err != nil {
 		pkg.FailResponse(c, err.Error())
 		return
@@ -222,9 +175,9 @@ func GetHistoryOrders(c *gin.Context) {
 	}
 }
 
-// InitiatePayment 发起支付
-func InitiatePayment(c *gin.Context) {
-	var form request.InitiatePaymentRequest
+// CancelOrder 取消订单
+func CancelOrder(c *gin.Context) {
+	var form request.CancelOrderRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
 		c.JSON(200, gin.H{
@@ -235,7 +188,7 @@ func InitiatePayment(c *gin.Context) {
 		return
 	}
 	uid := middleware.GetHeaderId(c)
-	r, err := config.OrderClient.InitiatePayment(c, &pbo.InitiatePaymentReq{
+	r, err := config.OrderClient.CancelOrder(c, &pbo.CancelOrderReq{
 		OrderNo: form.OrderNo,
 		UserId:  int64(uid),
 	})
@@ -244,9 +197,6 @@ func InitiatePayment(c *gin.Context) {
 		return
 	} else {
 		pkg.SuccessResponse(c, r)
-=======
-		pkg.SuccessResponse(c, resp)
->>>>>>> master
 		return
 	}
 }
