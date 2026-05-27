@@ -2,11 +2,14 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"gorm.io/gorm"
 	"log"
 	"strconv"
+	rabiitmq "taxi25k/RabbitMQ"
+	"taxi25k/RabbitMQ/RabbitMQ"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
@@ -74,6 +77,19 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 	}
 
 	log.Printf("乘客下单成功：orderNo=%v, userId=%d", orderNo, order.UserId)
+
+	orderCart := models.OrderCartDate{
+		OrderNo:       strconv.FormatInt(orderNo, 10),
+		UserId:        int(r.UserId),
+		StatusAddress: r.StatusAddress,
+		StartLng:      float64(r.StartLng),
+		StartLat:      float64(r.StartLat),
+		EstimatePrice: estimatePrice,
+	}
+	jsonDate, _ := json.Marshal(orderCart)
+	rabbitmq := rabiitmq.NewRabbitMQSimple(RabbitMQ.OrderPassengerAdd)
+	rabbitmq.PublishSimple(string(jsonDate))
+	fmt.Println("发送成功！")
 
 	return &pbo.OrderPassengerAddResp{
 		Msg:           "乘客下单成功",

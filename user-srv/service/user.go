@@ -135,6 +135,7 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 	}
 	return &pb.UserUpResp{Success: true}, nil
 }
+
 func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
 	list, err := s.getUserDAO().SearchUsers(r)
 	if err != nil {

@@ -21,6 +21,15 @@ type Order struct {
 	PayStatus     int     `gorm:"type:int;comment:支付宝状态 1-待支付 2-已支付 3-取消支付"`
 }
 
+type OrderCartDate struct {
+	OrderNo       string  `json:"order_no"`
+	UserId        int     `json:"user_id"`
+	StatusAddress string  `json:"status_address"`
+	StartLng      float64 `json:"start_lng"`
+	StartLat      float64 `json:"start_lat"`
+	EstimatePrice float64 `json:"estimate_price"`
+}
+
 func (o *Order) CreateOrder(db *gorm.DB) error {
 	return db.Debug().Create(o).Error
 }
