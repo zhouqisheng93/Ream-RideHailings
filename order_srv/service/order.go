@@ -83,7 +83,12 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 	}, nil
 }
 
-// EstimatePrice 预估价格
+// EstimatePrice 预估价格业务
+// Tags EstimatePrice
+// @summary 预估订单价格
+// @parameter 预估价格请求参数（包含出发地、目的地、里程等）
+// @produce 预估价格响应（预估金额）
+// @return error 业务错误信息（价格计算失败）
 func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*pbo.EstimatePriceResp, error) {
 
 	// 这里省略实际价格计算逻辑，直接返回示例价格
@@ -107,13 +112,13 @@ func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*
 //	}, nil
 //}
 
-// GetOngoingOrders 获取进行中订单
+// GetOngoingOrders 获取进行中订单业务
+// Tags GetOngoingOrders
+// @summary 获取用户进行中的订单列表
+// @parameter 获取进行中订单请求参数（包含用户ID）
+// @produce 进行中订单列表响应（订单信息数组）
+// @return error 业务错误信息（查询进行中订单失败/参数不合法）
 func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersReq) (*pbo.GetOngoingOrdersResp, error) {
-	/*
-		程序员:孙瑶瑶
-		时间:5-25
-		获取进行中订单的接口:根据用户id+订单状态查询
-	*/
 	var list []models.Order
 	err := config.DB.Where("user_id = ? AND order_status IN (1,2)", r.UserId).Find(&list).Error
 	if err != nil {
@@ -143,7 +148,12 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 	}, nil
 }
 
-// CancelOrder 乘客取消订单
+// CancelOrder 乘客取消订单业务
+// Tags CancelOrder
+// @summary 乘客取消指定订单
+// @parameter 取消订单请求参数（包含订单号、用户ID）
+// @produce 取消订单响应（取消结果）
+// @return error 业务错误信息（订单号不能为空/订单状态不允许取消/取消失败）
 func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
 	// 省略订单状态校验与更新逻辑
 	if r.OrderNo == "" {
@@ -158,7 +168,12 @@ func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.
 	}, nil
 }
 
-// GetOrderDetail 获取订单详情
+// GetOrderDetail 获取订单详情业务
+// Tags GetOrderDetail
+// @summary 根据订单号查询订单详细信息
+// @parameter 获取订单详情请求参数（包含订单号）
+// @produce 订单详情响应（完整订单信息）
+// @return error 业务错误信息（订单不存在/订单号为空/查询失败）
 func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
 	var order models.Order
 	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
@@ -185,11 +200,13 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	}, nil
 }
 
-// GetHistoryOrders 获取历史订单列表
+// GetHistoryOrders 获取历史订单列表业务
+// Tags GetHistoryOrders
+// @summary 分页查询用户历史订单列表（已完结/已取消订单）
+// @parameter 获取历史订单请求参数（包含用户ID、页码、每页数量）
+// @produce 历史订单列表响应（订单信息数组、总记录数）
+// @return error 业务错误信息（查询订单总数失败/查询历史订单失败/参数不合法）
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
-	/*
-
-	 */
 	var list []models.Order
 	var total int64
 
@@ -232,7 +249,12 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 	}, nil
 }
 
-// InitiatePayment 发起支付
+// InitiatePayment 发起支付业务
+// Tags InitiatePayment
+// @summary 用户发起订单支付并获取支付链接
+// @parameter 发起支付请求参数（包含订单号、用户ID）
+// @produce 支付响应（支付链接）
+// @return error 业务错误信息（订单不存在/订单状态不支持支付/支付链接生成失败）
 func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq) (*pbo.InitiatePaymentResp, error) {
 	var order models.Order
 	err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error
@@ -251,7 +273,12 @@ func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq
 	}, nil
 }
 
-// TripPublish 顺风车行程发布（整合地址解析）
+// TripPublish 顺风车行程发布业务（整合地址解析）
+// Tags TripPublish
+// @summary 发布顺风车行程（解析起终点地址、创建订单）
+// @parameter 行程发布请求参数（包含用户ID、起点描述、终点描述）
+// @produce 行程发布响应（发布结果、订单号）
+// @return error 业务错误信息（起点地址解析失败/终点地址解析失败/订单创建失败）
 func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
 	// 1. 解析起点地址为经纬度
 	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")

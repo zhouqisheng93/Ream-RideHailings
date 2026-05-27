@@ -30,7 +30,12 @@ func (s *Service) getUserDAO() *dao.UserDAO {
 	return s.userDAO
 }
 
-// 实现方法
+// Sms 发送短信验证码业务
+// Tags Sms
+// @summary 向指定手机号发送短信验证码（含频率限制）
+// @parameter 短信发送请求参数（包含手机号）
+// @produce 短信发送响应（验证码）
+// @return error 业务错误信息（系统繁忙/一分钟内发送超限/短信发送失败）
 func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
 	key := fmt.Sprintf("sms:%v", r.Phone)
 	keys := fmt.Sprintf("dx:%v", r.Phone)
@@ -56,6 +61,12 @@ func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
 		Code: strconv.Itoa(code),
 	}, nil
 }
+// Register 用户注册业务
+// Tags Register
+// @summary 用户手机号注册（校验验证码、创建用户）
+// @parameter 用户注册请求参数（包含手机号、验证码、密码）
+// @produce 用户注册响应（用户ID）
+// @return error 业务错误信息（系统繁忙/手机号已注册/短信验证码错误/用户注册失败）
 func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.RegisterResp, error) {
 	exists, err := s.getUserDAO().IsPhoneExists(r.Phone)
 	if err != nil {
@@ -84,6 +95,12 @@ func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.Register
 	}
 	return &pb.RegisterResp{Id: int64(data.ID)}, nil
 }
+// Login 用户登录业务
+// Tags Login
+// @summary 用户登录（支持密码登录/验证码登录）
+// @parameter 用户登录请求参数（包含手机号、登录类型、密码或验证码）
+// @produce 用户登录响应（用户ID）
+// @return error 业务错误信息（手机号查询失败/用户不存在/密码错误/短信验证码错误）
 func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, error) {
 	user, err := s.getUserDAO().FindUserByPhone(r.Phone)
 	if err != nil {
@@ -112,6 +129,12 @@ func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, err
 	}
 	return &pb.LoginResp{Id: int64(user.ID)}, nil
 }
+// UserUp 用户信息完善/更新业务
+// Tags UserUp
+// @summary 完善或更新用户个人信息（昵称、头像、身份证等）
+// @parameter 用户信息更新请求参数（包含用户ID、昵称、头像、身份证号、实名状态）
+// @produce 用户信息更新响应（更新结果）
+// @return error 业务错误信息（用户查询失败/用户不存在/用户完善信息失败）
 func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, error) {
 	user, err := s.getUserDAO().FindUserByID(r.Id)
 	if err != nil {
@@ -135,6 +158,12 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 	}
 	return &pb.UserUpResp{Success: true}, nil
 }
+// UserSearch 用户搜索/查询业务
+// Tags UserSearch
+// @summary 根据条件搜索查询用户列表
+// @parameter 用户搜索请求参数（包含搜索条件、分页参数）
+// @produce 用户搜索结果响应（用户信息列表）
+// @return error 业务错误信息（查询失败）
 func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
 	list, err := s.getUserDAO().SearchUsers(r)
 	if err != nil {
