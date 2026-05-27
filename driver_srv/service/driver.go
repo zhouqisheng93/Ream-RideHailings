@@ -17,13 +17,13 @@ type Service struct {
 	pbd.UnimplementedDriverServer
 }
 
-// 司机注册
+// DriverAdd 司机注册业务
+// Tags DriverAdd
+// @summary 司机注册（含手机号/身份证去重校验、驾龄判断、年龄判断）
+// @parameter 司机注册请求参数（包含用户ID、姓名、手机号、身份证、驾照信息、车辆信息）
+// @produce 司机注册响应（注册结果、司机ID）
+// @return error 业务错误信息（手机号已注册/身份证已注册/驾龄不足/年龄不足/注册失败）
 func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.DriverAddResp, error) {
-	/*
-			Author:衣欣媛
-		    Time:5-26
-			Description:司机注册-驾龄判断+年龄判断
-	*/
 	var count int64
 	config.DB.Model(&models.Driver{}).Where("phone = ?", req.Phone).Count(&count)
 	if count > 0 {
@@ -95,7 +95,12 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 	}, nil
 }
 
-// 司机审核
+// DriverAudit 司机审核业务
+// Tags DriverAudit
+// @summary 审核司机注册申请（更新司机审核状态）
+// @parameter 司机审核请求参数（包含司机ID、审核状态）
+// @produce 司机审核响应（审核结果）
+// @return error 业务错误信息（无效的司机ID/无效的审核状态/查询司机信息失败/司机不存在/更新司机状态失败/事务失败）
 func (s *Service) DriverAudit(ctx context.Context, req *pbd.DriverAuditRequest) (*pbd.CommonResponse, error) {
 	if req.DriverId <= 0 {
 		return nil, errors.New("无效的司机ID")
@@ -149,7 +154,12 @@ func (s *Service) DriverAudit(ctx context.Context, req *pbd.DriverAuditRequest) 
 	}, nil
 }
 
-// 司机更新位置
+// DriverUpdateLocation 司机更新位置业务
+// Tags DriverUpdateLocation
+// @summary 更新司机实时位置（经纬度校验、事务更新）
+// @parameter 司机更新位置请求参数（包含司机ID、当前纬度、当前经度）
+// @produce 司机更新位置响应（更新结果）
+// @return error 业务错误信息（无效的司机ID/无效的经纬度参数/司机不存在/更新位置失败/事务失败）
 func (s *Service) DriverUpdateLocation(ctx context.Context, req *pbd.DriverUpdateLocationRequest) (*pbd.CommonResponse, error) {
 	// 1. 前置参数校验（快速失败，避免无效DB操作）
 	if req.DriverId <= 0 {
@@ -205,7 +215,12 @@ func (s *Service) DriverUpdateLocation(ctx context.Context, req *pbd.DriverUpdat
 	}, nil
 }
 
-// 司机列表
+// DriverList 司机列表查询业务
+// Tags DriverList
+// @summary 分页查询司机列表（含搜索条件过滤）
+// @parameter 司机列表请求参数（包含分页参数、筛选条件）
+// @produce 司机列表响应（司机信息列表、总记录数）
+// @return error 业务错误信息（查询失败）
 func (s *Service) DriverList(ctx context.Context, req *pbd.DriverListRequest) (*pbd.DriverListResponse, error) {
 	var DriverModel models.Driver
 	var list []models.Driver
