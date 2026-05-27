@@ -9,14 +9,25 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	pb "taxi25k/common/proto/user"
+	"taxi25k/user-srv/dao"
 	"time"
 
-	pb "taxi25k/common/proto/user"
+	"gorm.io/gorm"
 )
 
 // 定义空接口
 type Service struct {
 	pb.UnimplementedUserServer
+	userDAO *dao.UserDAO
+}
+
+// getUserDAO 懒加载获取 UserDAO 实例
+func (s *Service) getUserDAO() *dao.UserDAO {
+	if s.userDAO == nil {
+		s.userDAO = dao.NewUserDAO(config.DB)
+	}
+	return s.userDAO
 }
 
 // 实现方法
@@ -46,9 +57,11 @@ func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
 	}, nil
 }
 func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.RegisterResp, error) {
-	var usermodel models.User
-	config.DB.Where("?=?", r.Where, r.Phone).Find(&usermodel)
-	if usermodel.ID > 0 {
+	exists, err := s.getUserDAO().IsPhoneExists(r.Phone)
+	if err != nil {
+		return nil, errors.New("系统繁忙,请稍后再试")
+	}
+	if exists {
 		return nil, errors.New("该手机号绑定的用户已经注册过了")
 	}
 	key := fmt.Sprintf("sms:%v", r.Phone)
@@ -65,24 +78,26 @@ func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.Register
 		IsName:   "",
 		Status:   1,
 	}
-	err := data.Creatadd(config.DB)
+	err = s.getUserDAO().CreateUser(&data)
 	if err != nil {
 		return nil, errors.New("用户注册失败")
 	}
 	return &pb.RegisterResp{Id: int64(data.ID)}, nil
 }
 func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, error) {
-	var usermodel models.User
-	err := usermodel.FIndphone(config.DB, r.Phone)
+	user, err := s.getUserDAO().FindUserByPhone(r.Phone)
 	if err != nil {
-		return nil, errors.New("手机号查询失败")
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			user = &models.User{}
+		} else {
+			return nil, errors.New("手机号查询失败")
+		}
 	}
 	if r.Type == 1 {
-
-		if usermodel.ID == 0 {
+		if user.ID == 0 {
 			return nil, errors.New("用户不存在")
 		}
-		if usermodel.Password != pkg.MD5(r.Password) {
+		if user.Password != pkg.MD5(r.Password) {
 			return nil, errors.New("密码错误")
 		}
 	} else {
@@ -91,37 +106,40 @@ func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, err
 		if code != r.Code {
 			return nil, errors.New("短信验证码错误")
 		}
-		if usermodel.Password != pkg.MD5(r.Password) {
+		if user.Password != pkg.MD5(r.Password) {
 			return nil, errors.New("密码错误")
 		}
 	}
-	return &pb.LoginResp{Id: int64(usermodel.ID)}, nil
-
+	return &pb.LoginResp{Id: int64(user.ID)}, nil
 }
 func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, error) {
-	var usermodel models.User
-	err := usermodel.FIndid(config.DB, r.Id)
+	user, err := s.getUserDAO().FindUserByID(r.Id)
 	if err != nil {
-		return nil, errors.New(
-			"用户查询失败")
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			user = &models.User{}
+		} else {
+			return nil, errors.New("用户查询失败")
+		}
 	}
-	if usermodel.ID == 0 {
+	if user.ID == 0 {
 		return nil, errors.New("用户不存在")
 	}
-	usermodel.NickName = r.NickName
-	usermodel.IsName = r.IsName
-	usermodel.Avatar = r.Avatar
-	usermodel.IdCard = r.IdCard
+	user.NickName = r.NickName
+	user.IsName = r.IsName
+	user.Avatar = r.Avatar
+	user.IdCard = r.IdCard
 
-	err = usermodel.Updates(config.DB)
+	err = s.getUserDAO().UpdateUser(user)
 	if err != nil {
 		return nil, errors.New("用户完善信息失败")
 	}
 	return &pb.UserUpResp{Success: true}, nil
 }
 func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
-	var usermodel models.User
-	list := usermodel.Search(config.DB, r)
+	list, err := s.getUserDAO().SearchUsers(r)
+	if err != nil {
+		return nil, errors.New("查询失败")
+	}
 	var userdata []*pb.UserSearchData
 	for _, v := range list {
 		data := &pb.UserSearchData{
