@@ -7,6 +7,7 @@
     <list default="true" id="522069fc-0663-4e4c-98bf-dc3aa5099ca6" name="更改" comment="">
       <change afterPath="$PROJECT_DIR$/common/pkg/consts/order.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+<<<<<<< HEAD
       <change beforePath="$PROJECT_DIR$/RabbitMQ/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/RabbitMQ/cmd/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/RabbitMQ/rabitmq.go" beforeDir="false" afterPath="$PROJECT_DIR$/RabbitMQ/rabitmq.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/order.go" afterDir="false" />
@@ -19,6 +20,14 @@
       <change beforePath="$PROJECT_DIR$/map_srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/map_srv/cmd/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/order_srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/cmd/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user-srv/service/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/service/user.go" afterDir="false" />
+=======
+      <change beforePath="$PROJECT_DIR$/common/models/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/driver.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/models/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/driver_srv/service/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/driver_srv/service/driver.go" afterDir="false" />
+>>>>>>> f44ad494b7df29b812cee55a2060ba2c8c1fd4b8
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,7 +41,11 @@
       </list>
     </option>
   </component>
+<<<<<<< HEAD
   <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-386" />
+=======
+  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
+>>>>>>> f44ad494b7df29b812cee55a2060ba2c8c1fd4b8
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -55,20 +68,33 @@
     "RunOnceActivity.GoLinterPluginOnboarding": "true",
     "RunOnceActivity.GoLinterPluginStorageMigration": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
+<<<<<<< HEAD
     "git-widget-placeholder": "dev__zx",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
     "last_opened_file_path": "C:/Users/Lenovo",
+=======
+    "git-widget-placeholder": "dev__yao",
+    "go.import.settings.migrated": "true",
+    "go.sdk.automatically.set": "true",
+    "last_opened_file_path": "C:/Users/孙瑶瑶",
+>>>>>>> f44ad494b7df29b812cee55a2060ba2c8c1fd4b8
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "settings.editor.selected.configurable": "preferences.pluginManager"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\孙瑶瑶\Desktop\car-six\taxi25k\RabbitMQ\RabbitMQ" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>

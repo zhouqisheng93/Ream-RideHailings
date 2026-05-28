@@ -251,3 +251,68 @@ func (s *Service) DriverList(ctx context.Context, req *pbd.DriverListRequest) (*
 		Total: total,
 	}, nil
 }
+
+// DriverAcceptsOrder 司机接单
+func (s *Service) DriverAcceptsOrder(ctx context.Context, req *pbd.DriverAcceptsOrderReq) (*pbd.DriverAcceptsOrderResp, error) {
+
+	//查询司机是否存在
+	var DriverModel models.Driver
+	err := DriverModel.FindDriverByID(config.DB, req.DriverId)
+	if err != nil {
+		return nil, errors.New("该司机查询失败")
+	}
+
+	if DriverModel.ID == 0 {
+		return nil, errors.New("该司机不存在")
+	}
+	//加redis分布式锁
+	lock := fmt.Sprintf("%d:%d", req.OrderId, req.DriverId)
+	locked, err := config.RDB.SetNX(config.Ctx, lock, 1, 5*time.Second).Result()
+	if err != nil || !locked {
+		return nil, errors.New("订单已被其他司机抢走")
+	}
+
+	defer config.RDB.Del(config.Ctx, lock)
+
+	if DriverModel.Status != 2 || DriverModel.OnlineStatus != 2 {
+		return nil, errors.New("司机当前状态必须正常+当前在线才允许接单")
+	}
+
+	var OrderModel models.Order
+	err = OrderModel.FindDateByOrderNo(config.DB, req.OrderId)
+	if err != nil {
+		return nil, errors.New("订单查询失败")
+	}
+
+	if OrderModel.OrderStatus != 1 {
+		return nil, errors.New("订单已被其他司机接走")
+	}
+
+	tx := config.DB.Begin()
+
+	OrderModel.OrderStatus = 2
+	err = OrderModel.UpdateOrderStatus(tx)
+	if err != nil {
+		tx.Rollback()
+		return nil, errors.New("订单状态修改失败")
+	}
+
+	DriverModel.CurrentLng = req.CurrentLng
+	DriverModel.CurrentLat = req.CurrentLat
+	DriverModel.Status = 3
+
+	err = DriverModel.UpdateDriverStatus(tx)
+	if err != nil {
+		tx.Rollback()
+		return nil, errors.New("司机状态以及位置更新失败")
+	}
+	tx.Commit()
+
+	return &pbd.DriverAcceptsOrderResp{
+		Code:            200,
+		Message:         "司机接单成功",
+		OrderId:         req.OrderId,
+		DriverId:        req.DriverId,
+		NewOnlineStatus: int32(DriverModel.OnlineStatus),
+	}, nil
+}

@@ -72,9 +72,26 @@ message DriverListResponse {
   int64 total = 4;
 }
 
+
+message DriverAcceptsOrderReq {
+  int64 order_id = 1;         // 订单ID
+  int64 driver_id = 2;        // 司机ID
+  double current_lng = 3;      // 司机当前经度
+  double current_lat = 4;      // 司机当前纬度
+}
+
+message DriverAcceptsOrderResp {
+  int32 code = 1;
+  string message = 2;
+  int64 order_id = 3;
+  int64 driver_id = 4;
+  int32 new_online_status = 5; // 3=接单中
+}
+
 service Driver {
   rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
   rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
   rpc DriverUpdateLocation(DriverUpdateLocationRequest) returns (CommonResponse);//司机位置更新
   rpc DriverList(DriverListRequest) returns (DriverListResponse); //司机列表
+  rpc DriverAcceptsOrder(DriverAcceptsOrderReq) returns (DriverAcceptsOrderResp);//司机接单
 }
