@@ -18,6 +18,8 @@ type Service struct {
 }
 
 // DriverAdd 司机注册业务
+// Author syy
+// Time 2026-05-25
 // Tags DriverAdd
 // @summary 司机注册（含手机号/身份证去重校验、驾龄判断、年龄判断）
 // @parameter 司机注册请求参数（包含用户ID、姓名、手机号、身份证、驾照信息、车辆信息）
