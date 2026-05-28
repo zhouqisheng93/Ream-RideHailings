@@ -5,8 +5,27 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="522069fc-0663-4e4c-98bf-dc3aa5099ca6" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/common/proto/msg/msg.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/map_srv/service/route.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/msg_srv/cmd/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/msg_srv/service/msg.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/request/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/request/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/init/mysql.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/mysql.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/gaode.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/gaode.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/map/map.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/map/map.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/map/map.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/map/map.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/map/map_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/map/map_grpc.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/order/order.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/order/order.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/map_srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/map_srv/cmd/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/map_srv/service/map.go" beforeDir="false" afterPath="$PROJECT_DIR$/map_srv/service/map.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/order_srv/service/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/order_srv/service/pay.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/pay.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user-srv/service/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/service/user.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,6 +35,7 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
+        <option value="Proto Template" />
         <option value="Go File" />
       </list>
     </option>
@@ -39,6 +59,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "DefaultGoTemplateProperty": "Go File",
+    "DefaultProtoTemplateProperty": "Proto Template",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.GoLinterPluginOnboarding": "true",
     "RunOnceActivity.GoLinterPluginStorageMigration": "true",
@@ -50,13 +71,18 @@
     "git-widget-placeholder": "dev__yi",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
-    "last_opened_file_path": "C:/Users/26221",
+    "last_opened_file_path": "C:/Users/26221/Desktop/car/taxi25k/msg_srv",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager"
+    "settings.editor.selected.configurable": "terminal"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\26221\Desktop\car\taxi25k\msg_srv" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -76,6 +102,17 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VgoProject">
     <settings-migrated>true</settings-migrated>

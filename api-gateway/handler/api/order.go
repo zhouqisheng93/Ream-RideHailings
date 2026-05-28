@@ -78,12 +78,8 @@ func CreateOrder(c *gin.Context) {
 		return
 	}
 	r, err := config.OrderClient.CreateOrder(c, &pbo.CreateOrderReq{
-		UserId:        int64(form.UserId),
-		CarId:         int64(form.CartId),
-		StartAddress:  form.StatusAddress,
-		StartLng:      form.StartLng,
-		StartLat:      form.StartLat,
-		EstimatePrice: 0,
+		UserId:       int64(form.UserId),
+		StartAddress: form.StatusAddress,
 	})
 	if err != nil {
 		pkg.FailResponse(c, err.Error())
@@ -216,6 +212,33 @@ func GetHistoryOrders(c *gin.Context) {
 		UserId:   int64(uid),
 		Page:     int32(form.Page),
 		PageSize: int32(form.PageSize),
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	} else {
+		pkg.SuccessResponse(c, r)
+		return
+	}
+}
+
+// CompleteOrder 行程结束结算
+func CompleteOrder(c *gin.Context) {
+	var form request.CompleteOrderRequest
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(200, gin.H{
+			"code": 500,
+			"msg":  "请求参数缺失",
+			"data": nil,
+		})
+		return
+	}
+	uid := middleware.GetHeaderId(c)
+	r, err := config.OrderClient.CompleteOrder(c, &pbo.CompleteOrderReq{
+		OrderNo:       form.OrderNo,
+		UserId:        int64(uid),
+		ActualMeters:  form.ActualMeters,
+		ActualSeconds: form.ActualSeconds,
 	})
 	if err != nil {
 		pkg.FailResponse(c, err.Error())

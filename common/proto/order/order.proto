@@ -107,6 +107,18 @@ message InitiatePaymentReq {
 message InitiatePaymentResp {
   string pay_url = 1;
 }
+// 行程结束结算
+message CompleteOrderReq {
+  string order_no = 1;
+  int64 user_id = 2;
+  int32 actual_meters = 3;  // 实际行驶距离(米)
+  int32 actual_seconds = 4; // 实际行驶时长(秒)
+}
+message CompleteOrderResp {
+  int32  code = 1;
+  string msg = 2;
+  map<string, string> payment = 3; // 支付详情
+}
 // 位置点（起点/终点共用）
 message Point {
   string desc = 1; // 地址描述
@@ -147,4 +159,6 @@ service Order {
   rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
   // 发布行程
   rpc TripPublish(TripPublishRequest) returns (CommonResponse);
+  // 行程结束结算
+  rpc CompleteOrder(CompleteOrderReq) returns (CompleteOrderResp);
 }

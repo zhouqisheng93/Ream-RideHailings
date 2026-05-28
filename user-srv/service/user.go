@@ -61,6 +61,7 @@ func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
 		Code: strconv.Itoa(code),
 	}, nil
 }
+
 // Register 用户注册业务
 // Tags Register
 // @summary 用户手机号注册（校验验证码、创建用户）
@@ -95,6 +96,7 @@ func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.Register
 	}
 	return &pb.RegisterResp{Id: int64(data.ID)}, nil
 }
+
 // Login 用户登录业务
 // Tags Login
 // @summary 用户登录（支持密码登录/验证码登录）
@@ -129,6 +131,7 @@ func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, err
 	}
 	return &pb.LoginResp{Id: int64(user.ID)}, nil
 }
+
 // UserUp 用户信息完善/更新业务
 // Tags UserUp
 // @summary 完善或更新用户个人信息（昵称、头像、身份证等）
@@ -158,16 +161,14 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 	}
 	return &pb.UserUpResp{Success: true}, nil
 }
-<<<<<<< HEAD
 
-=======
 // UserSearch 用户搜索/查询业务
 // Tags UserSearch
 // @summary 根据条件搜索查询用户列表
 // @parameter 用户搜索请求参数（包含搜索条件、分页参数）
 // @produce 用户搜索结果响应（用户信息列表）
 // @return error 业务错误信息（查询失败）
->>>>>>> master
+
 func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
 	list, err := s.getUserDAO().SearchUsers(r)
 	if err != nil {
