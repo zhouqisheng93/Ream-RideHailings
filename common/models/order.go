@@ -33,3 +33,11 @@ type OrderCartDate struct {
 func (o *Order) CreateOrder(db *gorm.DB) error {
 	return db.Debug().Create(o).Error
 }
+
+func (o *Order) FindDateByOrderNo(db *gorm.DB, id int64) error {
+	return db.Debug().Where("id = ?", id).Find(o).Error
+}
+
+func (o *Order) UpdateOrderStatus(tx *gorm.DB) error {
+	return tx.Updates(o).Error
+}
