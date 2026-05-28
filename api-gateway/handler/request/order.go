@@ -52,3 +52,8 @@ type TripPublishRequest struct {
 	EndAddress    string `json:"end_address" binding:"required"`
 	DepartureTime int64  `json:"departure_time" binding:"required"`
 }
+type CompleteOrderRequest struct {
+	OrderNo       string `form:"order_no" json:"order_no" xml:"order_no" binding:"required"`
+	ActualMeters  int32  `form:"actual_meters" json:"actual_meters" xml:"actual_meters" binding:"required"`
+	ActualSeconds int32  `form:"actual_seconds" json:"actual_seconds" xml:"actual_seconds" binding:"required"`
+}

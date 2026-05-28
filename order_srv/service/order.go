@@ -23,8 +23,9 @@ import (
 // 定义空接口
 type Service struct {
 	pbo.UnimplementedOrderServer
-	Amap      *pkg.AmapClient // 高德地图客户端
-	mapClient pbs.MapClient   // map-srv gRPC 客户端
+	Amap      *pkg.AmapClient  // 高德地图客户端
+	mapClient pbs.MapClient    // map-srv gRPC 客户端
+	Pay       *PaymentBusiness // 支付业务层
 }
 
 // NewService 构造函数：注入 amap 和 mapClient
@@ -32,6 +33,7 @@ func NewService(amap *pkg.AmapClient, mapClient pbs.MapClient) *Service {
 	return &Service{
 		Amap:      amap,
 		mapClient: mapClient,
+		Pay:       NewPaymentBusiness(),
 	}
 }
 
@@ -345,20 +347,32 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 // @produce 支付响应（支付链接）
 // @return error 业务错误信息（订单不存在/订单状态不支持支付/支付链接生成失败）
 func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq) (*pbo.InitiatePaymentResp, error) {
-	var order models.Order
-	err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error
+	// 委托给支付业务层处理（默认使用支付宝）
+	payURL, err := s.Pay.InitiatePayment(ctx, r.OrderNo, int32(r.UserId), 2)
 	if err != nil {
-		return nil, errors.New("订单不存在")
+		return nil, err
 	}
-	if order.PayStatus != 1 {
-		return nil, errors.New("订单状态不支持支付")
-	}
-	total := 9.9
-	// 示例：调用第三方支付接口获取支付链接
-	payUrl := pkg.Alipay(order.OrderNo, total)
 
 	return &pbo.InitiatePaymentResp{
-		PayUrl: payUrl,
+		PayUrl: payURL,
+	}, nil
+}
+
+// CompleteOrder 行程结束结算。
+// 司机确认到达目的地后调用，计算实际费用、创建支付记录。
+func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*pbo.CompleteOrderResp, error) {
+	payment, err := s.Pay.CompleteOrder(ctx, r.OrderNo, r.ActualMeters, r.ActualSeconds)
+	if err != nil {
+		return &pbo.CompleteOrderResp{
+			Code: 500,
+			Msg:  err.Error(),
+		}, nil
+	}
+
+	return &pbo.CompleteOrderResp{
+		Code:    0,
+		Msg:     "行程结算成功",
+		Payment: PaymentToProto(payment),
 	}, nil
 }
 
