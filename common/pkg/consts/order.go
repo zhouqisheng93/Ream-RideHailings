@@ -7,3 +7,7 @@ const (
 	MQURL    = "amqp://2310A:2310A@115.190.243.4:5672/2310A"
 	ADDORDER = "ADDRODER"
 )
+const (
+	RolePassenger = 1 // 乘客
+	RoleDriver    = 2 // 司机
+)

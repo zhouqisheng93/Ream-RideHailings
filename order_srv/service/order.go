@@ -13,6 +13,7 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
 
 	"time"
@@ -383,22 +384,47 @@ func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*
 // @produce 行程发布响应（发布结果、订单号）
 // @return error 业务错误信息（起点地址解析失败/终点地址解析失败/订单创建失败）
 func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
+	role, ok := ctx.Value("role").(int)
+	if !ok || role != consts.RolePassenger {
+		return nil, errors.New("只有乘客可以发布行程")
+	}
 	// 1. 解析起点地址为经纬度
 	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")
 	fmt.Println(startLng, startLat, err)
 	if err != nil {
-		return &pbo.CommonResponse{Code: 400, Msg: "起点地址解析失败"}, nil
+
+		return nil, errors.New("起点地址解析失败")
 	}
 
 	// 2. 解析终点地址为经纬度（这里的err已经声明过，不能再用 :=）
 	endLng, endLat, err := s.Amap.GeoCode(req.EndPoint.Desc, "")
 	fmt.Println(endLng, endLat)
 	if err != nil {
-		return &pbo.CommonResponse{Code: 400, Msg: "终点地址解析失败"}, nil
+
+		return nil, errors.New("终点地址解析失败")
 	}
 
 	// 3. 生成订单号（修正 fmt.Sprintf 语法）
+	routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
+		Origin:      fmt.Sprintf("%f,%f", startLng, startLat),
+		Destination: fmt.Sprintf("%f,%f", endLng, endLat),
+	})
+	if err != nil {
+		log.Printf("路线规划失败：%v", err)
+		return nil, fmt.Errorf("路线规划失败：%w", err)
+	}
 	orderNo := fmt.Sprintf("TRIP%d", time.Now().Unix())
+	// 4. 计价：算预估价格
+	distanceKM := float64(routeResp.Distance) / 1000.0 // 米转公里
+	durationMin := float64(routeResp.Duration) / 60.0  // 秒转分钟
+	// 5. 计价（调用封装好的函数）
+	fareCfg := pkg.FareConfig{
+		BasePrice: 10.0, // 起步价10元
+		BaseKM:    3.0,  // 前3公里
+		PerKM:     2.0,  // 每公里2元
+		MinPrice:  12.0, // 最低12元
+	}
+	estimatedPrice := pkg.CalcFare(distanceKM, fareCfg)
 
 	// 4. 保存订单到数据库（字段和你的 GORM 结构体完全对齐）
 	order := &models.Order{
@@ -411,6 +437,9 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		PayStatus:     1, // 待支付
 		EngLat:        endLat,
 		EngLng:        endLng,
+		Distance:      int(distanceKM),
+		Duration:      int(durationMin),
+		EstimatePrice: estimatedPrice,
 	}
 
 	if err := config.DB.Create(order).Error; err != nil {
