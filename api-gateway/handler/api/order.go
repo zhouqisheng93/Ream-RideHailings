@@ -78,12 +78,9 @@ func CreateOrder(c *gin.Context) {
 		return
 	}
 	r, err := config.OrderClient.CreateOrder(c, &pbo.CreateOrderReq{
-		UserId:        int64(form.UserId),
-		CarId:         int64(form.CartId),
-		StartAddress:  form.StatusAddress,
-		StartLng:      form.StartLng,
-		StartLat:      form.StartLat,
-		EstimatePrice: 0,
+		UserId:       int64(form.UserId),
+		StartAddress: form.StatusAddress,
+		EndAddress:   form.EndAddress,
 	})
 	if err != nil {
 		pkg.FailResponse(c, err.Error())

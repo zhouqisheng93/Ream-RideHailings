@@ -10,6 +10,7 @@ type Order struct {
 	CarId         int     `gorm:"type:int;comment:车辆Id" json:"car_id"`
 	StatusAddress string  `gorm:"type:varchar(255);comment:出发地" json:"status_address"`
 	StartLng      float64 `gorm:"type:decimal(10,6);comment:出发经度" json:"start_lng"`
+	EndAddress    string  `gorm:"type:varchar(255);comment:结束地方" json:"end_address"`
 	EngLng        float64 `gorm:"type:decimal(10,6);comment:结束经度" json:"eng_lng"`
 	EngLat        float64 `gorm:"type:decimal(10,6);comment:结束纬度"  json:"eng_lat"`
 	StartLat      float64 `gorm:"type:decimal(10,6);comment:出发纬度"  json:"start_lat"`

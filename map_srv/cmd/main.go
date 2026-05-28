@@ -6,6 +6,7 @@ import (
 	"net"
 	"strconv"
 	"taxi25k/common/pkg"
+	"taxi25k/common/pkg/consts"
 
 	"google.golang.org/grpc"
 
@@ -16,8 +17,8 @@ import (
 
 func main() {
 	// 1. 初始化高德地图客户端（替换为你的Key）
-	amapKey := "4544925b52f79f1a5171767870d4bdfd"
-	amapClient := pkg.NewAmapClient(amapKey)
+
+	amapClient := pkg.NewAmapClient(consts.AmapKey)
 
 	// 2. 初始化 MapService，注入高德客户端
 	mapService := service.NewMapService(amapClient)

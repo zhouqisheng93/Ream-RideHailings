@@ -2,14 +2,13 @@ package pkg
 
 import (
 	"fmt"
+	"taxi25k/common/pkg/consts"
 	"time"
 
 	"github.com/dgrijalva/jwt-go"
 )
 
-const (
-	APP_KEY = "e10adc3949ba59abbe56e057f20f883e"
-)
+const ()
 
 // TokenHandler是我们获取用户名和密码的处理程序，如果有效，则返回用于将来请求的令牌。
 func TokenHandler(userId string) (string, error) {
@@ -19,7 +18,7 @@ func TokenHandler(userId string) (string, error) {
 		"exp":    time.Now().Add(time.Hour * time.Duration(1)).Unix(),
 		"iat":    time.Now().Unix(),
 	})
-	tokenString, err := token.SignedString([]byte(APP_KEY))
+	tokenString, err := token.SignedString([]byte(consts.APP_KEY))
 	if err != nil {
 
 		return "", nil
@@ -28,7 +27,7 @@ func TokenHandler(userId string) (string, error) {
 }
 func GetToken(tokenString string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		return []byte(APP_KEY), nil
+		return []byte(consts.APP_KEY), nil
 	})
 
 	if token.Valid {
