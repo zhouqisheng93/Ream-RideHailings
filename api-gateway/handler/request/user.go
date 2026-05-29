@@ -21,6 +21,11 @@ type UpUserRequest struct {
 	NickName string `form:"NickName" json:"NickName" xml:"NickName"  binding:"required"`
 	Id       int    `form:"Id" json:"Id" xml:"Id"  binding:"required"`
 }
+type RealNameRegisterRequest struct {
+	UserId int    `form:"UserId" json:"UserId" xml:"UserId"  binding:"required"`
+	IsName string `form:"IsName" json:"IsName" xml:"IsName"  binding:"required"`
+	IdCard string `form:"IdCard" json:"IdCard" xml:"IdCard"  binding:"required"`
+}
 type WeatherRequest struct {
 	City string `form:"City" json:"City" xml:"City"  binding:"City"`
 }

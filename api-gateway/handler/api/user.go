@@ -126,6 +126,32 @@ func UserSearch(c *gin.Context) {
 	}
 }
 
+func RealNameRegister(c *gin.Context) {
+	var form request.RealNameRegisterRequest
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(200, gin.H{
+			"code": 500,
+			"msg":  "请求参数缺失",
+			"data": nil,
+		})
+		return
+	}
+	r, err := config.UserClient.RealNameRegister(c, &pbu.RealNameRegisterReq{
+		UserId: int64(form.UserId),
+		IsName: form.IsName,
+		IdCard: form.IdCard,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
+	}
+}
+
 func Weather(c *gin.Context) {
 	var form request.WeatherRequest
 	// This will infer what binder to use depending on the content-type header.

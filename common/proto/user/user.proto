@@ -61,10 +61,21 @@ message UserSearchData {
 
   int64 status=7;
 }
+message RealNameRegisterReq {
+  int64 user_id=1;
+  string is_name=2;
+  string id_card=3;
+}
+
+message RealNameRegisterResp {
+  bool success=1;
+  string message=2;
+}
 service User {
   rpc Sms(SmsReq) returns (SmsResp);
   rpc Register(RegisterReq) returns (RegisterResp);
   rpc Login(LoginReq) returns (LoginResp);
   rpc UserUp(UserUpReq) returns (UserUpResp);
   rpc UserSearch(UserSearchReq) returns (UserSearchResp);
+  rpc RealNameRegister(RealNameRegisterReq) returns (RealNameRegisterResp);
 }

@@ -37,3 +37,9 @@ BaiDuFace:
   BaseUrl: "https://aip.baidubce.com"
   GroupId: "taxi_25k"
   Score: 80
+
+RealName:
+  AppCode: ""
+  AppKey: ""
+  AppSec: ""
+  BaseURL: ""

@@ -162,6 +162,77 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 	return &pb.UserUpResp{Success: true}, nil
 }
 
+// RealNameRegister 用户实名注册业务
+// Tags RealNameRegister
+// @summary 用户实名注册（调用第三方接口校验姓名+身份证号、更新实名信息）
+// @parameter 实名注册请求参数（包含用户ID、真实姓名、身份证号）
+// @produce 实名注册响应（注册结果及消息）
+// @return error 业务错误信息（用户查询失败/用户不存在/姓名不能为空/身份证号格式错误/第三方认证失败/实名注册失败）
+func (s *Service) RealNameRegister(ctx context.Context, r *pb.RealNameRegisterReq) (*pb.RealNameRegisterResp, error) {
+	// 1. 校验真实姓名
+	if r.IsName == "" {
+		return &pb.RealNameRegisterResp{Success: false, Message: "真实姓名不能为空"}, nil
+	}
+	// 2. 校验身份证号格式（18位，末位可为X/x）
+	if !validateIdCard(r.IdCard) {
+		return &pb.RealNameRegisterResp{Success: false, Message: "身份证号格式错误，请输入18位有效身份证号"}, nil
+	}
+	// 3. 查找用户是否存在
+	user, err := s.getUserDAO().FindUserByID(r.UserId)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &pb.RealNameRegisterResp{Success: false, Message: "用户不存在"}, nil
+		}
+		return nil, errors.New("用户查询失败")
+	}
+	if user.ID == 0 {
+		return &pb.RealNameRegisterResp{Success: false, Message: "用户不存在"}, nil
+	}
+	// 4. 调用第三方实名认证接口校验姓名+身份证号
+	cfg := config.ConfigData.RealName
+	if cfg.AppCode != "" || cfg.AppKey != "" {
+		verifier := pkg.NewRealNameVerifier(pkg.RealNameConfig{
+			AppCode: cfg.AppCode,
+			AppKey:  cfg.AppKey,
+			AppSec:  cfg.AppSec,
+			BaseURL: cfg.BaseURL,
+		})
+		ok, err := verifier.Verify(r.IsName, r.IdCard)
+		if err != nil {
+			return nil, fmt.Errorf("实名认证服务调用失败: %w", err)
+		}
+		if !ok {
+			return &pb.RealNameRegisterResp{Success: false, Message: "身份信息校验失败，姓名与身份证号不匹配"}, nil
+		}
+	}
+	// 5. 更新实名信息
+	user.IsName = r.IsName
+	user.IdCard = r.IdCard
+
+	err = s.getUserDAO().UpdateUser(user)
+	if err != nil {
+		return nil, errors.New("实名注册失败")
+	}
+	return &pb.RealNameRegisterResp{Success: true, Message: "实名注册成功"}, nil
+}
+
+// validateIdCard 校验身份证号格式（简单校验：18位，末位可为X/x）
+func validateIdCard(idCard string) bool {
+	if len(idCard) != 18 {
+		return false
+	}
+	for i := 0; i < 17; i++ {
+		if idCard[i] < '0' || idCard[i] > '9' {
+			return false
+		}
+	}
+	last := idCard[17]
+	if (last >= '0' && last <= '9') || last == 'X' || last == 'x' {
+		return true
+	}
+	return false
+}
+
 // UserSearch 用户搜索/查询业务
 // Tags UserSearch
 // @summary 根据条件搜索查询用户列表
