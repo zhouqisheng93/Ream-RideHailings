@@ -24,6 +24,8 @@ const (
 	Driver_DriverUpdateLocation_FullMethodName = "/driver.Driver/DriverUpdateLocation"
 	Driver_DriverList_FullMethodName           = "/driver.Driver/DriverList"
 	Driver_DriverAcceptsOrder_FullMethodName   = "/driver.Driver/DriverAcceptsOrder"
+	Driver_DriverCompleteTrip_FullMethodName   = "/driver.Driver/DriverCompleteTrip"
+	Driver_DriverCancelOrder_FullMethodName    = "/driver.Driver/DriverCancelOrder"
 )
 
 // DriverClient is the client API for Driver service.
@@ -35,6 +37,8 @@ type DriverClient interface {
 	DriverUpdateLocation(ctx context.Context, in *DriverUpdateLocationRequest, opts ...grpc.CallOption) (*CommonResponse, error)
 	DriverList(ctx context.Context, in *DriverListRequest, opts ...grpc.CallOption) (*DriverListResponse, error)
 	DriverAcceptsOrder(ctx context.Context, in *DriverAcceptsOrderReq, opts ...grpc.CallOption) (*DriverAcceptsOrderResp, error)
+	DriverCompleteTrip(ctx context.Context, in *DriverCompleteTripReq, opts ...grpc.CallOption) (*DriverCompleteTripResp, error)
+	DriverCancelOrder(ctx context.Context, in *DriverCancelOrderReq, opts ...grpc.CallOption) (*DriverCancelOrderResp, error)
 }
 
 type driverClient struct {
@@ -95,6 +99,26 @@ func (c *driverClient) DriverAcceptsOrder(ctx context.Context, in *DriverAccepts
 	return out, nil
 }
 
+func (c *driverClient) DriverCompleteTrip(ctx context.Context, in *DriverCompleteTripReq, opts ...grpc.CallOption) (*DriverCompleteTripResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DriverCompleteTripResp)
+	err := c.cc.Invoke(ctx, Driver_DriverCompleteTrip_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *driverClient) DriverCancelOrder(ctx context.Context, in *DriverCancelOrderReq, opts ...grpc.CallOption) (*DriverCancelOrderResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DriverCancelOrderResp)
+	err := c.cc.Invoke(ctx, Driver_DriverCancelOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DriverServer is the server API for Driver service.
 // All implementations must embed UnimplementedDriverServer
 // for forward compatibility.
@@ -104,6 +128,8 @@ type DriverServer interface {
 	DriverUpdateLocation(context.Context, *DriverUpdateLocationRequest) (*CommonResponse, error)
 	DriverList(context.Context, *DriverListRequest) (*DriverListResponse, error)
 	DriverAcceptsOrder(context.Context, *DriverAcceptsOrderReq) (*DriverAcceptsOrderResp, error)
+	DriverCompleteTrip(context.Context, *DriverCompleteTripReq) (*DriverCompleteTripResp, error)
+	DriverCancelOrder(context.Context, *DriverCancelOrderReq) (*DriverCancelOrderResp, error)
 	mustEmbedUnimplementedDriverServer()
 }
 
@@ -128,6 +154,12 @@ func (UnimplementedDriverServer) DriverList(context.Context, *DriverListRequest)
 }
 func (UnimplementedDriverServer) DriverAcceptsOrder(context.Context, *DriverAcceptsOrderReq) (*DriverAcceptsOrderResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method DriverAcceptsOrder not implemented")
+}
+func (UnimplementedDriverServer) DriverCompleteTrip(context.Context, *DriverCompleteTripReq) (*DriverCompleteTripResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method DriverCompleteTrip not implemented")
+}
+func (UnimplementedDriverServer) DriverCancelOrder(context.Context, *DriverCancelOrderReq) (*DriverCancelOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method DriverCancelOrder not implemented")
 }
 func (UnimplementedDriverServer) mustEmbedUnimplementedDriverServer() {}
 func (UnimplementedDriverServer) testEmbeddedByValue()                {}
@@ -240,6 +272,42 @@ func _Driver_DriverAcceptsOrder_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Driver_DriverCompleteTrip_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DriverCompleteTripReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).DriverCompleteTrip(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_DriverCompleteTrip_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).DriverCompleteTrip(ctx, req.(*DriverCompleteTripReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Driver_DriverCancelOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DriverCancelOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).DriverCancelOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_DriverCancelOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).DriverCancelOrder(ctx, req.(*DriverCancelOrderReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Driver_ServiceDesc is the grpc.ServiceDesc for Driver service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +334,14 @@ var Driver_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DriverAcceptsOrder",
 			Handler:    _Driver_DriverAcceptsOrder_Handler,
+		},
+		{
+			MethodName: "DriverCompleteTrip",
+			Handler:    _Driver_DriverCompleteTrip_Handler,
+		},
+		{
+			MethodName: "DriverCancelOrder",
+			Handler:    _Driver_DriverCancelOrder_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -753,6 +753,334 @@ func (x *DriverAcceptsOrderResp) GetNewOnlineStatus() int32 {
 	return 0
 }
 
+type DriverCompleteTripReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       int64                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`    // 订单ID
+	DriverId      int64                  `protobuf:"varint,2,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"` // 司机ID
+	EndLng        float64                `protobuf:"fixed64,3,opt,name=end_lng,json=endLng,proto3" json:"end_lng,omitempty"`      // 行程结束经度
+	EndLat        float64                `protobuf:"fixed64,4,opt,name=end_lat,json=endLat,proto3" json:"end_lat,omitempty"`      // 行程结束纬度
+	Distance      int64                  `protobuf:"varint,5,opt,name=distance,proto3" json:"distance,omitempty"`                 // 实际里程（米）
+	Duration      int64                  `protobuf:"varint,6,opt,name=duration,proto3" json:"duration,omitempty"`                 // 实际时长（秒）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverCompleteTripReq) Reset() {
+	*x = DriverCompleteTripReq{}
+	mi := &file_driver_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverCompleteTripReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverCompleteTripReq) ProtoMessage() {}
+
+func (x *DriverCompleteTripReq) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverCompleteTripReq.ProtoReflect.Descriptor instead.
+func (*DriverCompleteTripReq) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *DriverCompleteTripReq) GetOrderId() int64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripReq) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripReq) GetEndLng() float64 {
+	if x != nil {
+		return x.EndLng
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripReq) GetEndLat() float64 {
+	if x != nil {
+		return x.EndLat
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripReq) GetDistance() int64 {
+	if x != nil {
+		return x.Distance
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripReq) GetDuration() int64 {
+	if x != nil {
+		return x.Duration
+	}
+	return 0
+}
+
+type DriverCompleteTripResp struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Code            int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message         string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	OrderId         int64                  `protobuf:"varint,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	DriverId        int64                  `protobuf:"varint,4,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"`
+	OrderStatus     int32                  `protobuf:"varint,5,opt,name=order_status,json=orderStatus,proto3" json:"order_status,omitempty"`
+	PayStatus       int32                  `protobuf:"varint,6,opt,name=pay_status,json=payStatus,proto3" json:"pay_status,omitempty"`
+	ActualPrice     float32                `protobuf:"fixed32,7,opt,name=actual_price,json=actualPrice,proto3" json:"actual_price,omitempty"`
+	NewOnlineStatus int32                  `protobuf:"varint,8,opt,name=new_online_status,json=newOnlineStatus,proto3" json:"new_online_status,omitempty"` // 2=在线
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *DriverCompleteTripResp) Reset() {
+	*x = DriverCompleteTripResp{}
+	mi := &file_driver_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverCompleteTripResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverCompleteTripResp) ProtoMessage() {}
+
+func (x *DriverCompleteTripResp) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverCompleteTripResp.ProtoReflect.Descriptor instead.
+func (*DriverCompleteTripResp) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *DriverCompleteTripResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *DriverCompleteTripResp) GetOrderId() int64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripResp) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripResp) GetOrderStatus() int32 {
+	if x != nil {
+		return x.OrderStatus
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripResp) GetPayStatus() int32 {
+	if x != nil {
+		return x.PayStatus
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripResp) GetActualPrice() float32 {
+	if x != nil {
+		return x.ActualPrice
+	}
+	return 0
+}
+
+func (x *DriverCompleteTripResp) GetNewOnlineStatus() int32 {
+	if x != nil {
+		return x.NewOnlineStatus
+	}
+	return 0
+}
+
+type DriverCancelOrderReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       int64                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`    // 订单ID
+	DriverId      int64                  `protobuf:"varint,2,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"` // 司机ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DriverCancelOrderReq) Reset() {
+	*x = DriverCancelOrderReq{}
+	mi := &file_driver_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverCancelOrderReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverCancelOrderReq) ProtoMessage() {}
+
+func (x *DriverCancelOrderReq) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverCancelOrderReq.ProtoReflect.Descriptor instead.
+func (*DriverCancelOrderReq) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DriverCancelOrderReq) GetOrderId() int64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+func (x *DriverCancelOrderReq) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+type DriverCancelOrderResp struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Code            int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message         string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	OrderId         int64                  `protobuf:"varint,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	DriverId        int64                  `protobuf:"varint,4,opt,name=driver_id,json=driverId,proto3" json:"driver_id,omitempty"`
+	OrderStatus     int32                  `protobuf:"varint,5,opt,name=order_status,json=orderStatus,proto3" json:"order_status,omitempty"`
+	PayStatus       int32                  `protobuf:"varint,6,opt,name=pay_status,json=payStatus,proto3" json:"pay_status,omitempty"`
+	NewOnlineStatus int32                  `protobuf:"varint,7,opt,name=new_online_status,json=newOnlineStatus,proto3" json:"new_online_status,omitempty"` // 2=在线
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *DriverCancelOrderResp) Reset() {
+	*x = DriverCancelOrderResp{}
+	mi := &file_driver_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DriverCancelOrderResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DriverCancelOrderResp) ProtoMessage() {}
+
+func (x *DriverCancelOrderResp) ProtoReflect() protoreflect.Message {
+	mi := &file_driver_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DriverCancelOrderResp.ProtoReflect.Descriptor instead.
+func (*DriverCancelOrderResp) Descriptor() ([]byte, []int) {
+	return file_driver_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *DriverCancelOrderResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DriverCancelOrderResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *DriverCancelOrderResp) GetOrderId() int64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+func (x *DriverCancelOrderResp) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *DriverCancelOrderResp) GetOrderStatus() int32 {
+	if x != nil {
+		return x.OrderStatus
+	}
+	return 0
+}
+
+func (x *DriverCancelOrderResp) GetPayStatus() int32 {
+	if x != nil {
+		return x.PayStatus
+	}
+	return 0
+}
+
+func (x *DriverCancelOrderResp) GetNewOnlineStatus() int32 {
+	if x != nil {
+		return x.NewOnlineStatus
+	}
+	return 0
+}
+
 var File_driver_proto protoreflect.FileDescriptor
 
 const file_driver_proto_rawDesc = "" +
@@ -820,14 +1148,45 @@ const file_driver_proto_rawDesc = "" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x19\n" +
 	"\border_id\x18\x03 \x01(\x03R\aorderId\x12\x1b\n" +
 	"\tdriver_id\x18\x04 \x01(\x03R\bdriverId\x12*\n" +
-	"\x11new_online_status\x18\x05 \x01(\x05R\x0fnewOnlineStatus2\xf4\x02\n" +
+	"\x11new_online_status\x18\x05 \x01(\x05R\x0fnewOnlineStatus\"\xb9\x01\n" +
+	"\x15DriverCompleteTripReq\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\x03R\aorderId\x12\x1b\n" +
+	"\tdriver_id\x18\x02 \x01(\x03R\bdriverId\x12\x17\n" +
+	"\aend_lng\x18\x03 \x01(\x01R\x06endLng\x12\x17\n" +
+	"\aend_lat\x18\x04 \x01(\x01R\x06endLat\x12\x1a\n" +
+	"\bdistance\x18\x05 \x01(\x03R\bdistance\x12\x1a\n" +
+	"\bduration\x18\x06 \x01(\x03R\bduration\"\x8f\x02\n" +
+	"\x16DriverCompleteTripResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x19\n" +
+	"\border_id\x18\x03 \x01(\x03R\aorderId\x12\x1b\n" +
+	"\tdriver_id\x18\x04 \x01(\x03R\bdriverId\x12!\n" +
+	"\forder_status\x18\x05 \x01(\x05R\vorderStatus\x12\x1d\n" +
+	"\n" +
+	"pay_status\x18\x06 \x01(\x05R\tpayStatus\x12!\n" +
+	"\factual_price\x18\a \x01(\x02R\vactualPrice\x12*\n" +
+	"\x11new_online_status\x18\b \x01(\x05R\x0fnewOnlineStatus\"N\n" +
+	"\x14DriverCancelOrderReq\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\x03R\aorderId\x12\x1b\n" +
+	"\tdriver_id\x18\x02 \x01(\x03R\bdriverId\"\xeb\x01\n" +
+	"\x15DriverCancelOrderResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x19\n" +
+	"\border_id\x18\x03 \x01(\x03R\aorderId\x12\x1b\n" +
+	"\tdriver_id\x18\x04 \x01(\x03R\bdriverId\x12!\n" +
+	"\forder_status\x18\x05 \x01(\x05R\vorderStatus\x12\x1d\n" +
+	"\n" +
+	"pay_status\x18\x06 \x01(\x05R\tpayStatus\x12*\n" +
+	"\x11new_online_status\x18\a \x01(\x05R\x0fnewOnlineStatus2\x9b\x04\n" +
 	"\x06Driver\x128\n" +
 	"\tDriverAdd\x12\x14.driver.DriverAddReq\x1a\x15.driver.DriverAddResp\x12A\n" +
 	"\vDriverAudit\x12\x1a.driver.DriverAuditRequest\x1a\x16.driver.CommonResponse\x12S\n" +
 	"\x14DriverUpdateLocation\x12#.driver.DriverUpdateLocationRequest\x1a\x16.driver.CommonResponse\x12C\n" +
 	"\n" +
 	"DriverList\x12\x19.driver.DriverListRequest\x1a\x1a.driver.DriverListResponse\x12S\n" +
-	"\x12DriverAcceptsOrder\x12\x1d.driver.DriverAcceptsOrderReq\x1a\x1e.driver.DriverAcceptsOrderRespB\x04Z\x02./b\x06proto3"
+	"\x12DriverAcceptsOrder\x12\x1d.driver.DriverAcceptsOrderReq\x1a\x1e.driver.DriverAcceptsOrderResp\x12S\n" +
+	"\x12DriverCompleteTrip\x12\x1d.driver.DriverCompleteTripReq\x1a\x1e.driver.DriverCompleteTripResp\x12P\n" +
+	"\x11DriverCancelOrder\x12\x1c.driver.DriverCancelOrderReq\x1a\x1d.driver.DriverCancelOrderRespB\x04Z\x02./b\x06proto3"
 
 var (
 	file_driver_proto_rawDescOnce sync.Once
@@ -841,7 +1200,7 @@ func file_driver_proto_rawDescGZIP() []byte {
 	return file_driver_proto_rawDescData
 }
 
-var file_driver_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_driver_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_driver_proto_goTypes = []any{
 	(*DriverAddReq)(nil),                // 0: driver.DriverAddReq
 	(*DriverAddResp)(nil),               // 1: driver.DriverAddResp
@@ -853,24 +1212,32 @@ var file_driver_proto_goTypes = []any{
 	(*DriverListResponse)(nil),          // 7: driver.DriverListResponse
 	(*DriverAcceptsOrderReq)(nil),       // 8: driver.DriverAcceptsOrderReq
 	(*DriverAcceptsOrderResp)(nil),      // 9: driver.DriverAcceptsOrderResp
+	(*DriverCompleteTripReq)(nil),       // 10: driver.DriverCompleteTripReq
+	(*DriverCompleteTripResp)(nil),      // 11: driver.DriverCompleteTripResp
+	(*DriverCancelOrderReq)(nil),        // 12: driver.DriverCancelOrderReq
+	(*DriverCancelOrderResp)(nil),       // 13: driver.DriverCancelOrderResp
 }
 var file_driver_proto_depIdxs = []int32{
-	6, // 0: driver.DriverListResponse.list:type_name -> driver.DriverInfo
-	0, // 1: driver.Driver.DriverAdd:input_type -> driver.DriverAddReq
-	2, // 2: driver.Driver.DriverAudit:input_type -> driver.DriverAuditRequest
-	4, // 3: driver.Driver.DriverUpdateLocation:input_type -> driver.DriverUpdateLocationRequest
-	5, // 4: driver.Driver.DriverList:input_type -> driver.DriverListRequest
-	8, // 5: driver.Driver.DriverAcceptsOrder:input_type -> driver.DriverAcceptsOrderReq
-	1, // 6: driver.Driver.DriverAdd:output_type -> driver.DriverAddResp
-	3, // 7: driver.Driver.DriverAudit:output_type -> driver.CommonResponse
-	3, // 8: driver.Driver.DriverUpdateLocation:output_type -> driver.CommonResponse
-	7, // 9: driver.Driver.DriverList:output_type -> driver.DriverListResponse
-	9, // 10: driver.Driver.DriverAcceptsOrder:output_type -> driver.DriverAcceptsOrderResp
-	6, // [6:11] is the sub-list for method output_type
-	1, // [1:6] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	6,  // 0: driver.DriverListResponse.list:type_name -> driver.DriverInfo
+	0,  // 1: driver.Driver.DriverAdd:input_type -> driver.DriverAddReq
+	2,  // 2: driver.Driver.DriverAudit:input_type -> driver.DriverAuditRequest
+	4,  // 3: driver.Driver.DriverUpdateLocation:input_type -> driver.DriverUpdateLocationRequest
+	5,  // 4: driver.Driver.DriverList:input_type -> driver.DriverListRequest
+	8,  // 5: driver.Driver.DriverAcceptsOrder:input_type -> driver.DriverAcceptsOrderReq
+	10, // 6: driver.Driver.DriverCompleteTrip:input_type -> driver.DriverCompleteTripReq
+	12, // 7: driver.Driver.DriverCancelOrder:input_type -> driver.DriverCancelOrderReq
+	1,  // 8: driver.Driver.DriverAdd:output_type -> driver.DriverAddResp
+	3,  // 9: driver.Driver.DriverAudit:output_type -> driver.CommonResponse
+	3,  // 10: driver.Driver.DriverUpdateLocation:output_type -> driver.CommonResponse
+	7,  // 11: driver.Driver.DriverList:output_type -> driver.DriverListResponse
+	9,  // 12: driver.Driver.DriverAcceptsOrder:output_type -> driver.DriverAcceptsOrderResp
+	11, // 13: driver.Driver.DriverCompleteTrip:output_type -> driver.DriverCompleteTripResp
+	13, // 14: driver.Driver.DriverCancelOrder:output_type -> driver.DriverCancelOrderResp
+	8,  // [8:15] is the sub-list for method output_type
+	1,  // [1:8] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_driver_proto_init() }
@@ -884,7 +1251,7 @@ func file_driver_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_driver_proto_rawDesc), len(file_driver_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

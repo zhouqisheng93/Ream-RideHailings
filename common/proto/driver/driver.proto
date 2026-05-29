@@ -88,10 +88,47 @@ message DriverAcceptsOrderResp {
   int32 new_online_status = 5; // 3=接单中
 }
 
+message DriverCompleteTripReq {
+  int64 order_id = 1;          // 订单ID
+  int64 driver_id = 2;         // 司机ID
+  double end_lng = 3;          // 行程结束经度
+  double end_lat = 4;          // 行程结束纬度
+  int64 distance = 5;          // 实际里程（米）
+  int64 duration = 6;          // 实际时长（秒）
+}
+
+message DriverCompleteTripResp {
+  int32 code = 1;
+  string message = 2;
+  int64 order_id = 3;
+  int64 driver_id = 4;
+  int32 order_status = 5;
+  int32 pay_status = 6;
+  float actual_price = 7;
+  int32 new_online_status = 8; // 2=在线
+}
+
+message DriverCancelOrderReq {
+  int64 order_id = 1;          // 订单ID
+  int64 driver_id = 2;         // 司机ID
+}
+
+message DriverCancelOrderResp {
+  int32 code = 1;
+  string message = 2;
+  int64 order_id = 3;
+  int64 driver_id = 4;
+  int32 order_status = 5;
+  int32 pay_status = 6;
+  int32 new_online_status = 7; // 2=在线
+}
+
 service Driver {
   rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
   rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
   rpc DriverUpdateLocation(DriverUpdateLocationRequest) returns (CommonResponse);//司机位置更新
   rpc DriverList(DriverListRequest) returns (DriverListResponse); //司机列表
   rpc DriverAcceptsOrder(DriverAcceptsOrderReq) returns (DriverAcceptsOrderResp);//司机接单
+  rpc DriverCompleteTrip(DriverCompleteTripReq) returns (DriverCompleteTripResp);//司机完成行程-订单结算
+  rpc DriverCancelOrder(DriverCancelOrderReq) returns (DriverCancelOrderResp);//司机取消订单
 }

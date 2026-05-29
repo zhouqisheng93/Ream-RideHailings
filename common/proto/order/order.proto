@@ -129,6 +129,53 @@ message TripPublishRequest {
   int64 departure_time = 4; // 时间戳
 }
 
+
+message OrderSettleReq {
+  int64 orderId = 1;
+  int64 driverId = 2;
+  double endLng = 3;
+  double endLat = 4;
+  int64 distance = 5;
+  int64 duration = 6;
+}
+
+message OrderSettleResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+  float actualPrice = 6;
+}
+
+message OrderPayReq {
+  int64 orderId = 1;
+  int64 userId = 2;
+}
+
+message OrderPayResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+  float actualPrice = 6;
+}
+
+message OrderCancelReq {
+  int64 orderId = 1;
+  int64 userId = 2;
+}
+
+message OrderCancelResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+}
+
+
 service Order {
   rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
   // 预估价格
@@ -147,4 +194,8 @@ service Order {
   rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
   // 发布行程
   rpc TripPublish(TripPublishRequest) returns (CommonResponse);
+
+  rpc OrderSettle(OrderSettleReq) returns (OrderSettleResp);
+  rpc OrderPay(OrderPayReq) returns (OrderPayResp);
+  rpc OrderCancel(OrderCancelReq) returns (OrderCancelResp);
 }
