@@ -32,7 +32,7 @@ func MysqlInit() {
 		&models.Comment{}, //评价表
 		&models.Driver{},  //司机表
 		&models.Payment{}, //支付表
-		&models.Message{}, //消息表
+		//&models.Message{}, //消息表
 	)
 	if err != nil {
 		panic(err)

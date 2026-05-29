@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"google.golang.org/grpc"
 	"taxi25k/common/config"
+	pbs "taxi25k/common/proto/map"
 
 	pbd "taxi25k/common/proto/driver"
 
@@ -16,6 +17,7 @@ func GrpcInit() {
 	userGrpcInit()   //用户服务端
 	driverGrpcInit() //司机服务端
 	orderGrpcInit()  //订单服务端
+	mapGrpcInit()
 
 }
 
@@ -53,5 +55,16 @@ func orderGrpcInit() {
 
 	// 2. 实例化gRPC客户端
 	config.OrderClient = pbo.NewOrderClient(conn)
+
+} // 订单服务端
+func mapGrpcInit() {
+
+	conn, err := grpc.Dial("127.0.0.1:50059", grpc.WithInsecure())
+	if err != nil {
+		fmt.Printf("连接异常： %s\n", err)
+	}
+
+	// 2. 实例化gRPC客户端
+	config.MapClient = pbs.NewMapClient(conn)
 
 }

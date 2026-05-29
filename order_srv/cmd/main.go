@@ -7,6 +7,7 @@ import (
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
+	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
 
 	"taxi25k/common/pkg" // 你的高德客户端包路径
@@ -17,8 +18,8 @@ import (
 
 func main() {
 	// 1. 初始化高德客户端
-	amapKey := "4544925b52f79f1a5171767870d4bdfd"
-	amapClient := pkg.NewAmapClient(amapKey)
+
+	amapClient := pkg.NewAmapClient(consts.AmapKey)
 
 	// 2. 连接 map-srv gRPC 服务
 	mapSrvAddr := "127.0.0.1:50059" // 你的 map-srv 端口

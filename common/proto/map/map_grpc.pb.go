@@ -19,15 +19,21 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Map_RoutePlan_FullMethodName = "/stream.Map/RoutePlan"
+	Map_RoutePlan_FullMethodName       = "/stream.Map/RoutePlan"
+	Map_DistanceMeasure_FullMethodName = "/stream.Map/DistanceMeasure"
+	Map_AroundSearch_FullMethodName    = "/stream.Map/AroundSearch"
 )
 
 // MapClient is the client API for Map service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MapClient interface {
-	// 路线规划：输入起止点，返回距离和预计时间
+	// 路线规划（打车场景主入口，返回多策略路线）
 	RoutePlan(ctx context.Context, in *RoutePlanReq, opts ...grpc.CallOption) (*RoutePlanResp, error)
+	// 批量距离测量（匹配附近司机时使用）
+	DistanceMeasure(ctx context.Context, in *DistanceMeasureReq, opts ...grpc.CallOption) (*DistanceMeasureResp, error)
+	// 周边POI搜索（查看附近地标）
+	AroundSearch(ctx context.Context, in *AroundSearchReq, opts ...grpc.CallOption) (*AroundSearchResp, error)
 }
 
 type mapClient struct {
@@ -48,12 +54,36 @@ func (c *mapClient) RoutePlan(ctx context.Context, in *RoutePlanReq, opts ...grp
 	return out, nil
 }
 
+func (c *mapClient) DistanceMeasure(ctx context.Context, in *DistanceMeasureReq, opts ...grpc.CallOption) (*DistanceMeasureResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DistanceMeasureResp)
+	err := c.cc.Invoke(ctx, Map_DistanceMeasure_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mapClient) AroundSearch(ctx context.Context, in *AroundSearchReq, opts ...grpc.CallOption) (*AroundSearchResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AroundSearchResp)
+	err := c.cc.Invoke(ctx, Map_AroundSearch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MapServer is the server API for Map service.
 // All implementations must embed UnimplementedMapServer
 // for forward compatibility.
 type MapServer interface {
-	// 路线规划：输入起止点，返回距离和预计时间
+	// 路线规划（打车场景主入口，返回多策略路线）
 	RoutePlan(context.Context, *RoutePlanReq) (*RoutePlanResp, error)
+	// 批量距离测量（匹配附近司机时使用）
+	DistanceMeasure(context.Context, *DistanceMeasureReq) (*DistanceMeasureResp, error)
+	// 周边POI搜索（查看附近地标）
+	AroundSearch(context.Context, *AroundSearchReq) (*AroundSearchResp, error)
 	mustEmbedUnimplementedMapServer()
 }
 
@@ -66,6 +96,12 @@ type UnimplementedMapServer struct{}
 
 func (UnimplementedMapServer) RoutePlan(context.Context, *RoutePlanReq) (*RoutePlanResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method RoutePlan not implemented")
+}
+func (UnimplementedMapServer) DistanceMeasure(context.Context, *DistanceMeasureReq) (*DistanceMeasureResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method DistanceMeasure not implemented")
+}
+func (UnimplementedMapServer) AroundSearch(context.Context, *AroundSearchReq) (*AroundSearchResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method AroundSearch not implemented")
 }
 func (UnimplementedMapServer) mustEmbedUnimplementedMapServer() {}
 func (UnimplementedMapServer) testEmbeddedByValue()             {}
@@ -106,6 +142,42 @@ func _Map_RoutePlan_Handler(srv interface{}, ctx context.Context, dec func(inter
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Map_DistanceMeasure_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DistanceMeasureReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MapServer).DistanceMeasure(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Map_DistanceMeasure_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MapServer).DistanceMeasure(ctx, req.(*DistanceMeasureReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Map_AroundSearch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AroundSearchReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MapServer).AroundSearch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Map_AroundSearch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MapServer).AroundSearch(ctx, req.(*AroundSearchReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Map_ServiceDesc is the grpc.ServiceDesc for Map service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -116,6 +188,14 @@ var Map_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RoutePlan",
 			Handler:    _Map_RoutePlan_Handler,
+		},
+		{
+			MethodName: "DistanceMeasure",
+			Handler:    _Map_DistanceMeasure_Handler,
+		},
+		{
+			MethodName: "AroundSearch",
+			Handler:    _Map_AroundSearch_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
