@@ -206,13 +206,13 @@ service Order {
   rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
   // 发布行程
   rpc TripPublish(TripPublishRequest) returns (CommonResponse);
-<<<<<<< HEAD
+
 
   rpc OrderSettle(OrderSettleReq) returns (OrderSettleResp);
   rpc OrderPay(OrderPayReq) returns (OrderPayResp);
   rpc OrderCancel(OrderCancelReq) returns (OrderCancelResp);
-=======
+
   // 行程结束结算
   rpc CompleteOrder(CompleteOrderReq) returns (CompleteOrderResp);
->>>>>>> master
+
 }

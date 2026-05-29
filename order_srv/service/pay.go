@@ -22,12 +22,16 @@ package service
 import (
 	"context"
 	"errors"
-<<<<<<< HEAD
-
+	"fmt"
+	"gorm.io/gorm"
+	"log"
+	"math"
+	"strings"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
-
+	"taxi25k/common/pkg"
 	pbo "taxi25k/common/proto/order"
+	"time"
 )
 
 // OrderSettle 司机完成行程后结算订单金额
@@ -192,18 +196,8 @@ func (s *Service) OrderCancel(ctx context.Context, r *pbo.OrderCancelReq) (*pbo.
 
 func validLngLat(lng, lat float64) bool {
 	return lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
-=======
-	"fmt"
-	"gorm.io/gorm"
-	"log"
-	"math"
-	"strings"
-	"time"
 
-	"taxi25k/common/config"
-	"taxi25k/common/models"
-	"taxi25k/common/pkg"
-)
+}
 
 // ===== 常量 =====
 
@@ -697,5 +691,4 @@ func PaymentToProto(p *models.Payment) map[string]string {
 		"platform_fee":  fmt.Sprintf("%.2f", p.PlatformFee),
 		"driver_income": fmt.Sprintf("%.2f", p.DriverIncome),
 	}
->>>>>>> master
 }
