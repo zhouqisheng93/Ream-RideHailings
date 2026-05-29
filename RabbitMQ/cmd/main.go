@@ -1,7 +1,7 @@
 package main
 
 import (
-	"shop-lister/RabbitMQ"
+	"taxi25k/RabbitMQ"
 	//_ "shop-lister/comment/init"
 )
 

@@ -2,14 +2,19 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"gorm.io/gorm"
 	"log"
 	"strconv"
+	rabiitmq "taxi25k/RabbitMQ"
+	"taxi25k/RabbitMQ/RabbitMQ"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	"taxi25k/common/pkg/consts"
+	pbs "taxi25k/common/proto/map"
 
 	"time"
 
@@ -19,7 +24,18 @@ import (
 // 定义空接口
 type Service struct {
 	pbo.UnimplementedOrderServer
-	Amap *pkg.AmapClient // 高德地图客户端
+	Amap      *pkg.AmapClient  // 高德地图客户端
+	mapClient pbs.MapClient    // map-srv gRPC 客户端
+	Pay       *PaymentBusiness // 支付业务层
+}
+
+// NewService 构造函数：注入 amap 和 mapClient
+func NewService(amap *pkg.AmapClient, mapClient pbs.MapClient) *Service {
+	return &Service{
+		Amap:      amap,
+		mapClient: mapClient,
+		Pay:       NewPaymentBusiness(),
+	}
 }
 
 // OrderPassengerAdd 乘客下单
@@ -72,6 +88,19 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 
 	log.Printf("乘客下单成功：orderNo=%v, userId=%d", orderNo, order.UserId)
 
+	orderCart := models.OrderCartDate{
+		OrderNo:       strconv.FormatInt(orderNo, 10),
+		UserId:        int(r.UserId),
+		StatusAddress: r.StatusAddress,
+		StartLng:      float64(r.StartLng),
+		StartLat:      float64(r.StartLat),
+		EstimatePrice: estimatePrice,
+	}
+	jsonDate, _ := json.Marshal(orderCart)
+	rabbitmq := rabiitmq.NewRabbitMQSimple(RabbitMQ.OrderPassengerAdd)
+	rabbitmq.PublishSimple(string(jsonDate))
+	fmt.Println("发送成功！")
+
 	return &pbo.OrderPassengerAddResp{
 		Msg:           "乘客下单成功",
 		OrderNo:       strconv.FormatInt(orderNo, 10),
@@ -80,7 +109,12 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 	}, nil
 }
 
-// EstimatePrice 预估价格
+// EstimatePrice 预估价格业务
+// Tags EstimatePrice
+// @summary 预估订单价格
+// @parameter 预估价格请求参数（包含出发地、目的地、里程等）
+// @produce 预估价格响应（预估金额）
+// @return error 业务错误信息（价格计算失败）
 func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*pbo.EstimatePriceResp, error) {
 
 	// 这里省略实际价格计算逻辑，直接返回示例价格
@@ -91,26 +125,92 @@ func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*
 }
 
 // CreateOrder 创建订单
-//func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.CreateOrderResp, error) {
-//	// 生成订单号（示例）
-//	orderNo := fmt.Sprintf("ORD%d", time.Now().UnixNano())
-//
-//	// 省略订单保存逻辑
-//	// ...
-//
-//	return &pbo.CreateOrderResp{
-//		OrderNo: orderNo,
-//		Status:  "pending",
-//	}, nil
-//}
+func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.CreateOrderResp, error) {
+	if s.mapClient == nil {
+		return nil, errors.New("mapClient 未初始化")
+	}
+	if s.Amap == nil {
+		return nil, errors.New("amap 客户端未初始化")
+	}
+	// 1. 参数校验
+	if r.UserId == 0 || r.StartAddress == "" || r.EndAddress == "" {
+		return nil, errors.New("参数不全：userId、起点、终点不能为空")
+	}
 
-// GetOngoingOrders 获取进行中订单
+	// 2. 起点地址转经纬度（调用高德）
+	startLng, startLat, err := s.Amap.GeoCode(r.StartAddress, "")
+	if err != nil {
+		log.Printf("起点地址解析失败：%v", err)
+		return nil, fmt.Errorf("起点地址解析失败：%w", err)
+	}
+
+	// 3. 终点地址转经纬度（调用高德）
+	endLng, endLat, err := s.Amap.GeoCode(r.EndAddress, "")
+	if err != nil {
+		log.Printf("终点地址解析失败：%v", err)
+		return nil, fmt.Errorf("终点地址解析失败：%w", err)
+	}
+
+	// 4. 调用 map-srv 路线规划，获取距离/时长
+	routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
+		Origin:      fmt.Sprintf("%f,%f", startLng, startLat),
+		Destination: fmt.Sprintf("%f,%f", endLng, endLat),
+	})
+	if err != nil {
+		log.Printf("路线规划失败：%v", err)
+		return nil, fmt.Errorf("路线规划失败：%w", err)
+	}
+
+	distanceKM := float64(routeResp.Distance) / 1000.0 // 米转公里
+	durationMin := float64(routeResp.Duration) / 60.0  // 秒转分钟
+	// 5. 计价（调用封装好的函数）
+	cfg := pkg.FareConfig{
+		BasePrice: 10.0, // 起步价10元
+		BaseKM:    3.0,  // 前3公里
+		PerKM:     2.0,  // 每公里2元
+		MinPrice:  12.0, // 最低12元
+	}
+	price := pkg.CalcFare(distanceKM, cfg)
+
+	// 6. 生成订单号（时间戳+随机数）
+	orderNo := fmt.Sprintf("ORD%d%06d", time.Now().UnixNano(), 100000+time.Now().UnixNano()%900000)
+
+	data := models.Order{
+		OrderNo:       orderNo,
+		UserId:        int(r.UserId),
+		StatusAddress: r.StartAddress,
+		StartLng:      startLng,
+		StartLat:      startLat,
+		EngLng:        endLng,
+		EngLat:        endLat,
+		Distance:      int(distanceKM),
+		Duration:      int(durationMin),
+		EstimatePrice: price,
+		OrderStatus:   1, // 1=待接单
+
+	}
+	err = data.CreateOrder(config.DB)
+	if err != nil {
+		log.Printf("订单入库失败：%v", err)
+		return nil, fmt.Errorf("订单创建失败：%w", err)
+	}
+	// 8. 返回结果
+	return &pbo.CreateOrderResp{
+		OrderNo:  orderNo,
+		Distance: float32(distanceKM),
+		Duration: float32(durationMin),
+		Price:    float32(price),
+		Status:   1,
+	}, nil
+}
+
+// GetOngoingOrders 获取进行中订单业务
+// Tags GetOngoingOrders
+// @summary 获取用户进行中的订单列表
+// @parameter 获取进行中订单请求参数（包含用户ID）
+// @produce 进行中订单列表响应（订单信息数组）
+// @return error 业务错误信息（查询进行中订单失败/参数不合法）
 func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersReq) (*pbo.GetOngoingOrdersResp, error) {
-	/*
-		程序员:孙瑶瑶
-		时间:5-25
-		获取进行中订单的接口:根据用户id+订单状态查询
-	*/
 	var list []models.Order
 	err := config.DB.Where("user_id = ? AND order_status IN (1,2)", r.UserId).Find(&list).Error
 	if err != nil {
@@ -140,7 +240,12 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 	}, nil
 }
 
-// CancelOrder 乘客取消订单
+// CancelOrder 乘客取消订单业务
+// Tags CancelOrder
+// @summary 乘客取消指定订单
+// @parameter 取消订单请求参数（包含订单号、用户ID）
+// @produce 取消订单响应（取消结果）
+// @return error 业务错误信息（订单号不能为空/订单状态不允许取消/取消失败）
 func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
 	// 省略订单状态校验与更新逻辑
 	if r.OrderNo == "" {
@@ -155,7 +260,12 @@ func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.
 	}, nil
 }
 
-// GetOrderDetail 获取订单详情
+// GetOrderDetail 获取订单详情业务
+// Tags GetOrderDetail
+// @summary 根据订单号查询订单详细信息
+// @parameter 获取订单详情请求参数（包含订单号）
+// @produce 订单详情响应（完整订单信息）
+// @return error 业务错误信息（订单不存在/订单号为空/查询失败）
 func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
 	var order models.Order
 	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
@@ -182,11 +292,13 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	}, nil
 }
 
-// GetHistoryOrders 获取历史订单列表
+// GetHistoryOrders 获取历史订单列表业务
+// Tags GetHistoryOrders
+// @summary 分页查询用户历史订单列表（已完结/已取消订单）
+// @parameter 获取历史订单请求参数（包含用户ID、页码、每页数量）
+// @produce 历史订单列表响应（订单信息数组、总记录数）
+// @return error 业务错误信息（查询订单总数失败/查询历史订单失败/参数不合法）
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
-	/*
-	
-	 */
 	var list []models.Order
 	var total int64
 
@@ -229,43 +341,90 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 	}, nil
 }
 
-// InitiatePayment 发起支付
+// InitiatePayment 发起支付业务
+// Tags InitiatePayment
+// @summary 用户发起订单支付并获取支付链接
+// @parameter 发起支付请求参数（包含订单号、用户ID）
+// @produce 支付响应（支付链接）
+// @return error 业务错误信息（订单不存在/订单状态不支持支付/支付链接生成失败）
 func (s *Service) InitiatePayment(ctx context.Context, r *pbo.InitiatePaymentReq) (*pbo.InitiatePaymentResp, error) {
-	var order models.Order
-	err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error
+	// 委托给支付业务层处理（默认使用支付宝）
+	payURL, err := s.Pay.InitiatePayment(ctx, r.OrderNo, int32(r.UserId), 2)
 	if err != nil {
-		return nil, errors.New("订单不存在")
+		return nil, err
 	}
-	if order.PayStatus != 1 {
-		return nil, errors.New("订单状态不支持支付")
-	}
-	total := 9.9
-	// 示例：调用第三方支付接口获取支付链接
-	payUrl := pkg.Alipay(order.OrderNo, total)
 
 	return &pbo.InitiatePaymentResp{
-		PayUrl: payUrl,
+		PayUrl: payURL,
 	}, nil
 }
 
-// TripPublish 顺风车行程发布（整合地址解析）
+// CompleteOrder 行程结束结算。
+// 司机确认到达目的地后调用，计算实际费用、创建支付记录。
+func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*pbo.CompleteOrderResp, error) {
+	payment, err := s.Pay.CompleteOrder(ctx, r.OrderNo, r.ActualMeters, r.ActualSeconds)
+	if err != nil {
+		return &pbo.CompleteOrderResp{
+			Code: 500,
+			Msg:  err.Error(),
+		}, nil
+	}
+
+	return &pbo.CompleteOrderResp{
+		Code:    0,
+		Msg:     "行程结算成功",
+		Payment: PaymentToProto(payment),
+	}, nil
+}
+
+// TripPublish 顺风车行程发布业务（整合地址解析）
+// Tags TripPublish
+// @summary 发布顺风车行程（解析起终点地址、创建订单）
+// @parameter 行程发布请求参数（包含用户ID、起点描述、终点描述）
+// @produce 行程发布响应（发布结果、订单号）
+// @return error 业务错误信息（起点地址解析失败/终点地址解析失败/订单创建失败）
 func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
+	role, ok := ctx.Value("role").(int)
+	if !ok || role != consts.RolePassenger {
+		return nil, errors.New("只有乘客可以发布行程")
+	}
 	// 1. 解析起点地址为经纬度
 	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")
 	fmt.Println(startLng, startLat, err)
 	if err != nil {
-		return &pbo.CommonResponse{Code: 400, Msg: "起点地址解析失败"}, nil
+
+		return nil, errors.New("起点地址解析失败")
 	}
 
 	// 2. 解析终点地址为经纬度（这里的err已经声明过，不能再用 :=）
 	endLng, endLat, err := s.Amap.GeoCode(req.EndPoint.Desc, "")
 	fmt.Println(endLng, endLat)
 	if err != nil {
-		return &pbo.CommonResponse{Code: 400, Msg: "终点地址解析失败"}, nil
+
+		return nil, errors.New("终点地址解析失败")
 	}
 
 	// 3. 生成订单号（修正 fmt.Sprintf 语法）
+	routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
+		Origin:      fmt.Sprintf("%f,%f", startLng, startLat),
+		Destination: fmt.Sprintf("%f,%f", endLng, endLat),
+	})
+	if err != nil {
+		log.Printf("路线规划失败：%v", err)
+		return nil, fmt.Errorf("路线规划失败：%w", err)
+	}
 	orderNo := fmt.Sprintf("TRIP%d", time.Now().Unix())
+	// 4. 计价：算预估价格
+	distanceKM := float64(routeResp.Distance) / 1000.0 // 米转公里
+	durationMin := float64(routeResp.Duration) / 60.0  // 秒转分钟
+	// 5. 计价（调用封装好的函数）
+	fareCfg := pkg.FareConfig{
+		BasePrice: 10.0, // 起步价10元
+		BaseKM:    3.0,  // 前3公里
+		PerKM:     2.0,  // 每公里2元
+		MinPrice:  12.0, // 最低12元
+	}
+	estimatedPrice := pkg.CalcFare(distanceKM, fareCfg)
 
 	// 4. 保存订单到数据库（字段和你的 GORM 结构体完全对齐）
 	order := &models.Order{
@@ -278,6 +437,9 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		PayStatus:     1, // 待支付
 		EngLat:        endLat,
 		EngLng:        endLng,
+		Distance:      int(distanceKM),
+		Duration:      int(durationMin),
+		EstimatePrice: estimatedPrice,
 	}
 
 	if err := config.DB.Create(order).Error; err != nil {

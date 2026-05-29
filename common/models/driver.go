@@ -48,3 +48,11 @@ func (d *Driver) FindByList(db *gorm.DB, req *pbd.DriverListRequest) ([]Driver, 
 	tx.Count(&total).Scopes(pkg.Paginate(int(req.Page), int(req.PageSize))).Find(&list)
 	return list, total
 }
+
+func (d *Driver) FindDriverByID(db *gorm.DB, id int64) error {
+	return db.Debug().Where("id = ?", id).Find(d).Error
+}
+
+func (d *Driver) UpdateDriverStatus(tx *gorm.DB) error {
+	return tx.Updates(d).Error
+}

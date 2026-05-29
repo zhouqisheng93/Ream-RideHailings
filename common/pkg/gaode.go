@@ -1,43 +1,144 @@
 package pkg
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"time"
 )
 
 const (
 	// 高德地图 API 地址
-	GeoCodeURL     = "https://restapi.amap.com/v3/geocode/geo"   // 地理编码
-	ReGeoCodeURL   = "https://restapi.amap.com/v3/geocode/regeo" // 逆地理编码
-	PlaceSearchURL = "https://restapi.amap.com/v3/place/around"  // 周边搜索
-	PlaceTextURL   = "https://restapi.amap.com/v3/place/text"    // 关键字搜索
+	GeoCodeURL         = "https://restapi.amap.com/v3/geocode/geo"       // 地理编码
+	ReGeoCodeURL       = "https://restapi.amap.com/v3/geocode/regeo"     // 逆地理编码
+	PlaceSearchURL     = "https://restapi.amap.com/v3/place/around"      // 周边搜索
+	PlaceTextURL       = "https://restapi.amap.com/v3/place/text"        // 关键字搜索
+	DrivingRouteURL    = "https://restapi.amap.com/v3/direction/driving" // 驾车路线规划
+	DistanceMeasureURL = "https://restapi.amap.com/v3/distance"          // 距离测量
 )
 
-// 封装的高德客户端
-type AmapClient struct {
-	key        string       // 你的高德地图 Web 服务 API Key
-	httpClient *http.Client // HTTP 客户端
+// ========== 高德 API 响应结构体 ==========
+
+// 驾车路线规划响应
+type DrivingRouteResponse struct {
+	Status string `json:"status"`
+	Info   string `json:"info"`
+	Route  struct {
+		Origin      string        `json:"origin"`
+		Destination string        `json:"destination"`
+		TaxiCost    string        `json:"taxi_cost"`
+		Paths       []DrivingPath `json:"paths"`
+	} `json:"route"`
 }
 
-// NewAmapClient 创建高德地图客户端
+// 驾车路线方案
+type DrivingPath struct {
+	Distance      string        `json:"distance"`       // 距离(米)
+	Duration      string        `json:"duration"`       // 时长(秒)
+	Strategy      string        `json:"strategy"`       // 策略说明
+	Tolls         []string      `json:"tolls"`          // 过路费(分)
+	TollDistance  string        `json:"toll_distance"`  // 收费路段长度(米)
+	TrafficLights string        `json:"traffic_lights"` // 红绿灯数
+	Restriction   string        `json:"restriction"`    // 限行
+	Steps         []DrivingStep `json:"steps"`
+}
+
+type FlexStringArray []string
+
+func (f *FlexStringArray) UnmarshalJSON(data []byte) error {
+	var s string
+	if err := json.Unmarshal(data, &s); err != nil {
+		if s == "" {
+			*f = []string{}
+		} else {
+			*f = []string{}
+		}
+		return nil
+	}
+	var arr []string
+	if err := json.Unmarshal(data, &arr); err != nil {
+		*f = arr
+		return nil
+	}
+	*f = []string{}
+	return nil
+}
+
+// 驾车路线分段
+type DrivingStep struct {
+	Instruction     string          `json:"instruction"`      // 导航指示
+	Road            string          `json:"road"`             // 道路名称
+	RoadNumber      string          `json:"road_number"`      // 道路编号
+	Distance        string          `json:"distance"`         // 此段距离(米)
+	Duration        string          `json:"duration"`         // 此段耗时(秒)
+	Polyline        string          `json:"polyline"`         // 坐标点串
+	Action          string          `json:"action"`           // 到达动作
+	AssistantAction string          `json:"assistant_action"` // 辅助动作
+	Orientation     string          `json:"orientation"`      // 方向
+	Tolls           string          `json:"tolls"`            // 过路费
+	TollRoad        FlexStringArray `json:"toll_road"`        // 收费路段名称
+}
+
+// 距离测量响应
+type DistanceResponse struct {
+	Status  string           `json:"status"`
+	Info    string           `json:"info"`
+	Results []DistanceResult `json:"results"`
+}
+
+type DistanceResult struct {
+	OriginID string `json:"origin_id"`
+	DestID   string `json:"dest_id"`
+	Distance string `json:"distance"` // 距离(米)
+	Duration string `json:"duration"` // 驾车耗时(秒)
+}
+
+// 周边搜索响应
+type AroundSearchResponse struct {
+	Status string      `json:"status"`
+	Info   string      `json:"info"`
+	Count  string      `json:"count"`
+	POIs   []AroundPOI `json:"pois"`
+}
+
+type AroundPOI struct {
+	Name     string `json:"name"`
+	Address  string `json:"address"`
+	Location string `json:"location"`
+	Distance string `json:"distance"`
+	TypeDesc string `json:"type"` // POI类型
+}
+
+// ========== 封装的高德客户端 ==========
+
+type AmapClient struct {
+	key        string
+	httpClient *http.Client
+}
+
 func NewAmapClient(apiKey string) *AmapClient {
 	return &AmapClient{
 		key: apiKey,
 		httpClient: &http.Client{
-			Timeout: 10 * time.Second, // 超时 10 秒
+			Timeout: 10 * time.Second,
 		},
 	}
 }
 
+// ---------- 地理编码 ----------
+
+type GeoCodeResult struct {
+	Location string // "lng,lat"
+}
+
 // GeoCode 地理编码：地址 → 经纬度
-// address: 地址文本（如 "北京市朝阳区XX大街"）
-// city: 城市（可选，提高解析准确率，不传则填 ""）
 func (c *AmapClient) GeoCode(address, city string) (float64, float64, error) {
-	// 1. 拼接请求参数
 	params := url.Values{}
 	params.Add("key", c.key)
 	params.Add("address", address)
@@ -46,40 +147,32 @@ func (c *AmapClient) GeoCode(address, city string) (float64, float64, error) {
 	}
 	params.Add("output", "json")
 
-	// 2. 构造请求 URL
 	reqURL := fmt.Sprintf("https://restapi.amap.com/v3/geocode/geo?%s", params.Encode())
 
-	// 3. 发送 HTTP 请求
 	resp, err := c.httpClient.Get(reqURL)
 	if err != nil {
 		return 0, 0, fmt.Errorf("请求高德地图失败: %w", err)
 	}
 	defer resp.Body.Close()
 
-	// 4. 读取响应内容
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return 0, 0, fmt.Errorf("读取响应失败: %w", err)
 	}
 
-	// 5. 解析 JSON 响应
 	var result struct {
-		Status   string `json:"status"`
-		Info     string `json:"info"`
-		Geocodes []struct {
-			Location string `json:"location"` // 格式: "经度,纬度"
-		} `json:"geocodes"`
+		Status   string          `json:"status"`
+		Info     string          `json:"info"`
+		Geocodes []GeoCodeResult `json:"geocodes"`
 	}
 	if err := json.Unmarshal(body, &result); err != nil {
 		return 0, 0, fmt.Errorf("解析响应失败: %w", err)
 	}
 
-	// 6. 检查响应状态
 	if result.Status != "1" || len(result.Geocodes) == 0 {
-		return 0, 0, fmt.Errorf("高德地图 API 错误: %s, 响应内容: %s", result.Info, string(body))
+		return 0, 0, fmt.Errorf("高德地图 API 错误: %s", result.Info)
 	}
 
-	// 7. 解析经纬度（"116.403874,39.914885" → 拆成 lng 和 lat）
 	var lng, lat float64
 	_, err = fmt.Sscanf(result.Geocodes[0].Location, "%f,%f", &lng, &lat)
 	if err != nil {
@@ -89,287 +182,251 @@ func (c *AmapClient) GeoCode(address, city string) (float64, float64, error) {
 	return lng, lat, nil
 }
 
-//// Client 高德地图客户端
-//type Client struct {
-//	Key        string // 高德地图 API Key
-//	HttpClient *http.Client
-//}
-//
-//// NewClient 创建高德地图客户端
-//// key: 高德开放平台申请的 API Key
-//func NewClient(key string) *Client {
-//	return &Client{
-//		Key: key,
-//		HttpClient: &http.Client{
-//			Timeout: 10 * time.Second,
-//		},
-//	}
-//}
-//
-//// GeoCodeRequest 地理编码请求
-//type GeoCodeRequest struct {
-//	Address string // 地址（如：北京市朝阳区阜通东大街6号）
-//	City    string // 城市（如：北京）
-//}
-//
-//// GeoCodeResponse 地理编码响应
-//type GeoCodeResponse struct {
-//	Status   string    `json:"status"`
-//	Info     string    `json:"info"`
-//	Count    int       `json:"count"`
-//	Geocodes []Geocode `json:"geocodes"`
-//}
-//
-//// Geocode 地理编码结果
-//type Geocode struct {
-//	Province string `json:"province"` // 省
-//	City     string `json:"city"`     // 城市
-//	District string `json:"district"` // 区县
-//	Street   string `json:"street"`   // 街道
-//	Number   string `json:"number"`   // 门牌号
-//	Location string `json:"location"` // 经纬度（格式：经度,纬度）
-//}
-//
-//// GetLocation 解析经纬度
-//// 返回：经度, 纬度, 错误
-//func (g *Geocode) GetLocation() (float64, float64, error) {
-//	var lng, lat float64
-//	_, err := fmt.Sscanf(g.Location, "%f,%f", &lng, &lat)
-//	return lng, lat, err
-//}
-//
-//// GeoCode 地理编码：将地址转换为经纬度
-//// address: 地址，如"北京市朝阳区阜通东大街6号"
-//// city: 城市，如"北京"
-//func (c *Client) GeoCode(address, city string) (*GeoCodeResponse, error) {
-//	params := url.Values{}
-//	params.Add("key", c.Key)
-//	params.Add("address", address)
-//	params.Add("city", city)
-//	params.Add("output", "json")
-//
-//	resp, err := c.HttpClient.Get(GeoCodeURL + "?" + params.Encode())
-//	if err != nil {
-//		return nil, err
-//	}
-//	defer resp.Body.Close()
-//
-//	body, err := io.ReadAll(resp.Body)
-//	if err != nil {
-//		return nil, err
-//	}
-//
-//	var result GeoCodeResponse
-//	if err := json.Unmarshal(body, &result); err != nil {
-//		return nil, err
-//	}
-//
-//	if result.Status != "1" {
-//		return nil, fmt.Errorf("高德API错误: %s", result.Info)
-//	}
-//
-//	return &result, nil
-//}
-//
-//// ReGeoCodeRequest 逆地理编码请求
-//type ReGeoCodeRequest struct {
-//	Location string // 经纬度（格式：经度,纬度）
-//	Radius   int    // 半径（米），默认1000
-//	Output   string // 输出格式，默认为JSON
-//}
-//
-//// ReGeoCodeResponse 逆地理编码响应
-//type ReGeoCodeResponse struct {
-//	Status    string    `json:"status"`
-//	InfoCode  string    `json:"infocode"`
-//	Province  string    `json:"province"` // 省份
-//	City      string    `json:"city"`     // 城市
-//	District  string    `json:"district"` // 区县
-//	Street    string    `json:"street"`   // 街道
-//	Number    string    `json:"number"`   // 门牌号
-//	POIs      string    `json:"pois"`     // 附近POI信息
-//	Regeocode Regeocode `json:"regeocode"`
-//}
-//
-//// Regeocode 逆地理编码结果
-//type Regeocode struct {
-//	AddressComponent AddressComponent `json:"addressComponent"`
-//	FormattedAddress string           `json:"formatted_address"`
-//}
-//
-//// AddressComponent 地址组成
-//type AddressComponent struct {
-//	Province string `json:"province"`
-//	City     string `json:"city"`
-//	District string `json:"district"`
-//	Street   string `json:"street"`
-//	Number   string `json:"number"`
-//}
-//
-//// ReGeoCode 逆地理编码：将经纬度转换为地址
-//// location: 经纬度，格式"经度,纬度"，如"116.473988,39.990145"
-//func (c *Client) ReGeoCode(location string) (*ReGeoCodeResponse, error) {
-//	params := url.Values{}
-//	params.Add("key", c.Key)
-//	params.Add("location", location)
-//	params.Add("radius", "1000")
-//	params.Add("output", "json")
-//
-//	resp, err := c.HttpClient.Get(ReGeoCodeURL + "?" + params.Encode())
-//	if err != nil {
-//		return nil, err
-//	}
-//	defer resp.Body.Close()
-//
-//	body, err := io.ReadAll(resp.Body)
-//	if err != nil {
-//		return nil, err
-//	}
-//
-//	var result ReGeoCodeResponse
-//	if err := json.Unmarshal(body, &result); err != nil {
-//		return nil, err
-//	}
-//
-//	if result.Status != "1" {
-//		return nil, fmt.Errorf("高德API错误: %s", result.InfoCode)
-//	}
-//
-//	return &result, nil
-//}
-//
-//// PlaceSearchRequest 地点搜索请求
-//type PlaceSearchRequest struct {
-//	Keywords  string // 关键字
-//	Types     string // 类型（如：商务住宅|写字楼的数字）
-//	City      string // 城市
-//	CityLimit bool   // 是否仅返回指定城市数据
-//	Radius    int    // 搜索半径（米）
-//	Page      int    // 页码
-//	Offset    int    // 每页数量
-//}
-//
-//// PlaceSearchResponse 地点搜索响应
-//type PlaceSearchResponse struct {
-//	Status     string      `json:"status"`
-//	Info       string      `json:"info"`
-//	Count      string      `json:"count"` // 改成 string
-//	POIs       []POI       `json:"pois"`
-//	Suggestion *Suggestion `json:"suggestion"`
-//}
-//
-//// POI 地点信息
-//type POI struct {
-//	ID       string      `json:"id"`       // POI唯一标识
-//	Name     string      `json:"name"`     // 名称
-//	Type     string      `json:"type"`     // 类型
-//	TypeCode string      `json:"typecode"` // 类型编码
-//	Address  string      `json:"address"`  // 地址
-//	Location string      `json:"location"` // 经纬度
-//	Distance interface{} `json:"distance"` // 距离（可能是字符串或数字）
-//	District string      `json:"district"` // 所在区域
-//}
-//
-//// Suggestion 搜索建议
-//type Suggestion struct {
-//	Keywords []string `json:"keywords"`
-//	Cities   []City   `json:"cities"`
-//}
-//
-//// City 城市信息
-//type City struct {
-//	Name     string `json:"name"`
-//	Num      string `json:"num"`
-//	CityCode string `json:"citycode"`
-//	AdCode   string `json:"adcode"`
-//}
-//
-//// PlaceSearch 关键字搜索
-//// keywords: 搜索关键字，如"餐厅""酒店""写字楼"
-//func (c *Client) PlaceSearch(req *PlaceSearchRequest) (*PlaceSearchResponse, error) {
-//	params := url.Values{}
-//	params.Add("key", c.Key)
-//	params.Add("keywords", req.Keywords)
-//	params.Add("city", req.City)
-//	params.Add("citylimit", fmt.Sprintf("%t", req.CityLimit))
-//
-//	if req.Types != "" {
-//		params.Add("types", req.Types)
-//	}
-//	if req.Radius > 0 {
-//		params.Add("radius", fmt.Sprintf("%d", req.Radius))
-//	}
-//	if req.Page > 0 {
-//		params.Add("page", fmt.Sprintf("%d", req.Page))
-//	}
-//	if req.Offset > 0 {
-//		params.Add("offset", fmt.Sprintf("%d", req.Offset))
-//	} else {
-//		params.Add("offset", "20")
-//	}
-//
-//	params.Add("output", "json")
-//
-//	resp, err := c.HttpClient.Get(PlaceTextURL + "?" + params.Encode())
-//	if err != nil {
-//		return nil, err
-//	}
-//	defer resp.Body.Close()
-//
-//	body, err := io.ReadAll(resp.Body)
-//	if err != nil {
-//		return nil, err
-//	}
-//
-//	var result PlaceSearchResponse
-//	if err := json.Unmarshal(body, &result); err != nil {
-//		return nil, err
-//	}
-//
-//	if result.Status != "1" {
-//		return nil, fmt.Errorf("高德API错误: %s", result.Info)
-//	}
-//
-//	return &result, nil
-//}
-//
-//// AroundSearch 周边搜索
-//// location: 中心点经纬度，格式"经度,纬度"
-//func (c *Client) AroundSearch(keywords, location, city string, radius int) (*PlaceSearchResponse, error) {
-//	params := url.Values{}
-//	params.Add("key", c.Key)
-//	params.Add("keywords", keywords)
-//	params.Add("location", location)
-//	params.Add("city", city)
-//
-//	if radius > 0 {
-//		params.Add("radius", fmt.Sprintf("%d", radius))
-//	} else {
-//		params.Add("radius", "3000") // 默认3公里
-//	}
-//
-//	params.Add("offset", "20")
-//	params.Add("output", "json")
-//
-//	resp, err := c.HttpClient.Get(PlaceSearchURL + "?" + params.Encode())
-//	if err != nil {
-//		return nil, err
-//	}
-//	defer resp.Body.Close()
-//
-//	body, err := io.ReadAll(resp.Body)
-//	if err != nil {
-//		return nil, err
-//	}
-//
-//	var result PlaceSearchResponse
-//	if err := json.Unmarshal(body, &result); err != nil {
-//		return nil, err
-//	}
-//
-//	if result.Status != "1" {
-//		return nil, fmt.Errorf("高德API错误: %s", result.Info)
-//	}
-//
-//	return &result, nil
-//}
+// ---------- 驾车路线规划（基础版，向后兼容） ----------
+
+// RoutePlan 基础路线规划，返回距离(米)、时间(秒)
+func (c *AmapClient) RoutePlan(ctx context.Context, origin, destination string) (int, int, error) {
+	resp, err := c.RoutePlanV2(ctx, origin, destination, "", 0, "base")
+	if err != nil {
+		return 0, 0, err
+	}
+	return resp.DistanceMeters, resp.DurationSeconds, nil
+}
+
+// ---------- 驾车路线规划（完整版，打车场景使用） ----------
+
+type RoutePlanDetail struct {
+	Origin          string            // 起点
+	Destination     string            // 终点
+	TaxiCost        string            // 打车预估费用
+	DistanceMeters  int               // 推荐路线距离(米)
+	DurationSeconds int               // 推荐路线时长(秒)
+	Paths           []RoutePathDetail // 所有路线方案
+}
+
+type RoutePathDetail struct {
+	Distance      int
+	Duration      int
+	Strategy      string
+	Tolls         int64  // 过路费(分)
+	TollDistance  int    // 收费路段长度(米)
+	TrafficLights int    // 红绿灯数
+	Restriction   int    // 限行
+	Polyline      string // 整条路线坐标点串
+	Steps         []RouteStepDetail
+}
+
+type RouteStepDetail struct {
+	Instruction     string
+	RoadName        string
+	RoadNumber      string
+	Distance        int
+	Duration        int
+	Polyline        string
+	Action          string
+	AssistantAction string
+	Orientation     string
+	Tolls           string
+	TollRoad        string
+}
+
+// RoutePlanV2 完整路线规划（打车场景核心）
+//   - origin/destination: "lng,lat"
+//   - waypoints: "lng1,lat1;lng2,lat2" (空字符串表示无)
+//   - strategy: 0-速度优先 1-费用优先 2-距离优先 3-避开拥堵 4-多策略
+//   - extensions: "base"仅基本 "all"含导航步骤/路况
+func (c *AmapClient) RoutePlanV2(ctx context.Context, origin, destination, waypoints string, strategy int, extensions string) (*RoutePlanDetail, error) {
+	params := url.Values{}
+	params.Add("key", c.key)
+	params.Add("origin", origin)
+	params.Add("destination", destination)
+	params.Add("strategy", strconv.Itoa(strategy))
+	params.Add("output", "json")
+	params.Add("extensions", extensions)
+	if waypoints != "" {
+		params.Add("waypoints", waypoints)
+	}
+
+	reqURL := fmt.Sprintf("%s?%s", DrivingRouteURL, params.Encode())
+
+	req, err := http.NewRequestWithContext(ctx, "GET", reqURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("创建请求失败: %w", err)
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("请求高德失败: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var raw DrivingRouteResponse
+	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
+		return nil, fmt.Errorf("解析响应失败: %w", err)
+	}
+
+	if raw.Status != "1" || len(raw.Route.Paths) == 0 {
+		return nil, fmt.Errorf("高德路线规划API错误: %s", raw.Info)
+	}
+
+	// 组装结果为结构化数据
+	detail := &RoutePlanDetail{
+		Origin:      raw.Route.Origin,
+		Destination: raw.Route.Destination,
+		TaxiCost:    raw.Route.TaxiCost,
+	}
+
+	for _, p := range raw.Route.Paths {
+		path := pathFromDrivingPath(p)
+		detail.Paths = append(detail.Paths, path)
+	}
+
+	// 推荐路线取第一条
+	if len(detail.Paths) > 0 {
+		detail.DistanceMeters = detail.Paths[0].Distance
+		detail.DurationSeconds = detail.Paths[0].Duration
+	}
+
+	return detail, nil
+}
+
+func pathFromDrivingPath(p DrivingPath) RoutePathDetail {
+	distance, _ := strconv.Atoi(p.Distance)
+	duration, _ := strconv.Atoi(p.Duration)
+	tolls, _ := strconv.ParseInt(strings.Join(p.Tolls, ";"), 10, 64)
+	tollDist, _ := strconv.Atoi(p.TollDistance)
+	trafficLights, _ := strconv.Atoi(p.TrafficLights)
+	restriction, _ := strconv.Atoi(p.Restriction)
+
+	path := RoutePathDetail{
+		Distance:      distance,
+		Duration:      duration,
+		Strategy:      p.Strategy,
+		Tolls:         tolls,
+		TollDistance:  tollDist,
+		TrafficLights: trafficLights,
+		Restriction:   restriction,
+	}
+
+	// 合并 steps 的 polyline 为整条路线 polyline
+	var polys []string
+	for _, s := range p.Steps {
+		step := stepFromDrivingStep(s)
+		path.Steps = append(path.Steps, step)
+		if s.Polyline != "" {
+			polys = append(polys, s.Polyline)
+		}
+	}
+	path.Polyline = strings.Join(polys, ";")
+
+	return path
+}
+
+func stepFromDrivingStep(s DrivingStep) RouteStepDetail {
+	distance, _ := strconv.Atoi(s.Distance)
+	duration, _ := strconv.Atoi(s.Duration)
+	return RouteStepDetail{
+		Instruction:     s.Instruction,
+		RoadName:        s.Road,
+		RoadNumber:      s.RoadNumber,
+		Distance:        distance,
+		Duration:        duration,
+		Polyline:        s.Polyline,
+		Action:          s.Action,
+		AssistantAction: s.AssistantAction,
+		Orientation:     s.Orientation,
+		Tolls:           s.Tolls,
+		TollRoad:        strings.Join(s.TollRoad, ";"),
+	}
+	
+}
+
+// ---------- 批量距离测量（司机接驾距离匹配） ----------
+
+// DistanceMeasure 测量多个点到目标点的距离
+//   - origins: "lng1,lat1|lng2,lat2|..." 最多支持100个
+//   - dest: "lng,lat"
+//   - measureType: 0-直线距离 1-驾车导航距离
+func (c *AmapClient) DistanceMeasure(ctx context.Context, origins, dest string, measureType int) ([]DistanceResult, error) {
+	params := url.Values{}
+	params.Add("key", c.key)
+	params.Add("origins", origins)
+	params.Add("destination", dest)
+	params.Add("type", strconv.Itoa(measureType))
+	params.Add("output", "json")
+
+	reqURL := fmt.Sprintf("%s?%s", DistanceMeasureURL, params.Encode())
+
+	req, err := http.NewRequestWithContext(ctx, "GET", reqURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("创建请求失败: %w", err)
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("请求高德失败: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var raw DistanceResponse
+	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
+		return nil, fmt.Errorf("解析响应失败: %w", err)
+	}
+
+	if raw.Status != "1" {
+		return nil, fmt.Errorf("高德距离测量API错误: %s", raw.Info)
+	}
+
+	return raw.Results, nil
+}
+
+// ---------- 周边POI搜索 ----------
+
+// AroundSearch 周边POI搜索（用于地标确认等）
+func (c *AmapClient) AroundSearch(ctx context.Context, location string, radius int, keywords string, page, pageSize int) (*AroundSearchResponse, error) {
+	params := url.Values{}
+	params.Add("key", c.key)
+	params.Add("location", location)
+	params.Add("radius", strconv.Itoa(radius))
+	params.Add("keywords", keywords)
+	params.Add("offset", strconv.Itoa(pageSize))
+	params.Add("page", strconv.Itoa(page))
+	params.Add("extensions", "base")
+
+	reqURL := fmt.Sprintf("%s?%s", PlaceSearchURL, params.Encode())
+
+	req, err := http.NewRequestWithContext(ctx, "GET", reqURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("创建请求失败: %w", err)
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("请求高德失败: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var raw AroundSearchResponse
+	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
+		return nil, fmt.Errorf("解析响应失败: %w", err)
+	}
+
+	return &raw, nil
+}
+
+// ---------- 工具函数 ----------
+
+// CalcStraightDistance 计算两点间直线距离(Haversine公式)
+func CalcStraightDistance(lng1, lat1, lng2, lat2 float64) float64 {
+	R := 6371000.0 // 地球半径(米)
+
+	dLat := (lat2 - lat1) * math.Pi / 180.0
+	dLng := (lng2 - lng1) * math.Pi / 180.0
+
+	a := math.Sin(dLat/2)*math.Sin(dLat/2) +
+		math.Cos(lat1*math.Pi/180.0)*math.Cos(lat2*math.Pi/180.0)*
+			math.Sin(dLng/2)*math.Sin(dLng/2)
+
+	c := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
+	return R * c
+}

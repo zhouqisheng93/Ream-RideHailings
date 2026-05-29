@@ -1,6 +1,29 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"errors"
+	"fmt"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+	"math"
+)
+
+const (
+	OrderStatusWaitingAccept = 1 // 待接单
+	OrderStatusInTrip        = 2 // 行程中
+	OrderStatusFinished      = 3 // 已完成，待支付或已支付看 PayStatus
+	OrderStatusCanceled      = 4 // 已取消
+
+	PayStatusWaiting  = 1 // 待支付
+	PayStatusPaid     = 2 // 已支付
+	PayStatusCanceled = 3 // 取消支付
+)
+
+const (
+	orderBaseFare       = 8.0
+	orderPricePerKM     = 2.5
+	orderPricePerMinute = 0.5
+)
 
 type Order struct {
 	gorm.Model
@@ -10,6 +33,7 @@ type Order struct {
 	CarId         int     `gorm:"type:int;comment:车辆Id" json:"car_id"`
 	StatusAddress string  `gorm:"type:varchar(255);comment:出发地" json:"status_address"`
 	StartLng      float64 `gorm:"type:decimal(10,6);comment:出发经度" json:"start_lng"`
+	EndAddress    string  `gorm:"type:varchar(255);comment:结束地方" json:"end_address"`
 	EngLng        float64 `gorm:"type:decimal(10,6);comment:结束经度" json:"eng_lng"`
 	EngLat        float64 `gorm:"type:decimal(10,6);comment:结束纬度"  json:"eng_lat"`
 	StartLat      float64 `gorm:"type:decimal(10,6);comment:出发纬度"  json:"start_lat"`
@@ -21,6 +45,161 @@ type Order struct {
 	PayStatus     int     `gorm:"type:int;comment:支付宝状态 1-待支付 2-已支付 3-取消支付"`
 }
 
+type OrderCartDate struct {
+	OrderNo       string  `json:"order_no"`
+	UserId        int     `json:"user_id"`
+	StatusAddress string  `json:"status_address"`
+	StartLng      float64 `json:"start_lng"`
+	StartLat      float64 `json:"start_lat"`
+	EstimatePrice float64 `json:"estimate_price"`
+}
+
 func (o *Order) CreateOrder(db *gorm.DB) error {
 	return db.Debug().Create(o).Error
+}
+
+func (o *Order) FindDateByOrderNo(db *gorm.DB, id int64) error {
+	return db.Debug().Where("id = ?", id).Find(o).Error
+}
+
+func (o *Order) UpdateOrderStatus(tx *gorm.DB) error {
+	return tx.Updates(o).Error
+}
+
+func CalculateOrderPrice(distanceMeter, durationSecond int) float64 {
+	if distanceMeter < 0 {
+		distanceMeter = 0
+	}
+	if durationSecond < 0 {
+		durationSecond = 0
+	}
+
+	distanceFee := float64(distanceMeter) / 1000 * orderPricePerKM
+	durationFee := float64(durationSecond) / 60 * orderPricePerMinute
+	price := orderBaseFare + distanceFee + durationFee
+	return math.Round(price*100) / 100
+}
+
+func (o *Order) FindByID(db *gorm.DB, id int64) error {
+	return db.Debug().Where("id = ?", id).First(o).Error
+}
+
+func (o *Order) FindByIDForUpdate(tx *gorm.DB, id int64) error {
+	return tx.Debug().Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", id).First(o).Error
+}
+
+func (o *Order) AcceptByDriver(tx *gorm.DB, driverID, carID int) error {
+	if o.ID == 0 {
+		return errors.New("订单不存在")
+	}
+	if driverID <= 0 {
+		return errors.New("司机ID不合法")
+	}
+	if o.OrderStatus != OrderStatusWaitingAccept {
+		return fmt.Errorf("订单当前状态为%d，不允许接单", o.OrderStatus)
+	}
+
+	err := o.updateColumns(tx, map[string]interface{}{
+		"driver_id":    driverID,
+		"car_id":       carID,
+		"order_status": OrderStatusInTrip,
+		"pay_status":   PayStatusWaiting,
+	})
+	if err != nil {
+		return err
+	}
+
+	o.DriverId = driverID
+	o.CarId = carID
+	o.OrderStatus = OrderStatusInTrip
+	o.PayStatus = PayStatusWaiting
+	return nil
+}
+
+func (o *Order) FinishTrip(tx *gorm.DB, endLng, endLat float64, distanceMeter, durationSecond int) (float64, error) {
+	if o.ID == 0 {
+		return 0, errors.New("订单不存在")
+	}
+	if o.OrderStatus != OrderStatusInTrip {
+		return 0, fmt.Errorf("订单当前状态为%d，不允许完成行程", o.OrderStatus)
+	}
+	if distanceMeter <= 0 || durationSecond <= 0 {
+		return 0, errors.New("行程里程或时长不合法")
+	}
+
+	actualPrice := CalculateOrderPrice(distanceMeter, durationSecond)
+	err := o.updateColumns(tx, map[string]interface{}{
+		"eng_lng":      endLng,
+		"eng_lat":      endLat,
+		"distance":     distanceMeter,
+		"duration":     durationSecond,
+		"actual_price": actualPrice,
+		"order_status": OrderStatusFinished,
+		"pay_status":   PayStatusWaiting,
+	})
+	if err != nil {
+		return 0, err
+	}
+
+	o.EngLng = endLng
+	o.EngLat = endLat
+	o.Distance = distanceMeter
+	o.Duration = durationSecond
+	o.ActualPrice = actualPrice
+	o.OrderStatus = OrderStatusFinished
+	o.PayStatus = PayStatusWaiting
+	return actualPrice, nil
+}
+
+func (o *Order) Pay(tx *gorm.DB) error {
+	if o.ID == 0 {
+		return errors.New("订单不存在")
+	}
+	if o.OrderStatus != OrderStatusFinished {
+		return fmt.Errorf("订单当前状态为%d，不允许支付", o.OrderStatus)
+	}
+	if o.PayStatus != PayStatusWaiting {
+		return fmt.Errorf("订单支付状态为%d，不允许重复支付", o.PayStatus)
+	}
+
+	err := o.updateColumns(tx, map[string]interface{}{
+		"pay_status": PayStatusPaid,
+	})
+	if err != nil {
+		return err
+	}
+
+	o.PayStatus = PayStatusPaid
+	return nil
+}
+
+func (o *Order) Cancel(tx *gorm.DB) error {
+	if o.ID == 0 {
+		return errors.New("订单不存在")
+	}
+	if o.OrderStatus == OrderStatusFinished || o.PayStatus == PayStatusPaid {
+		return errors.New("已完成或已支付订单不允许取消")
+	}
+	if o.OrderStatus == OrderStatusCanceled {
+		return errors.New("订单已取消")
+	}
+
+	err := o.updateColumns(tx, map[string]interface{}{
+		"order_status": OrderStatusCanceled,
+		"pay_status":   PayStatusCanceled,
+	})
+	if err != nil {
+		return err
+	}
+
+	o.OrderStatus = OrderStatusCanceled
+	o.PayStatus = PayStatusCanceled
+	return nil
+}
+
+func (o *Order) updateColumns(tx *gorm.DB, columns map[string]interface{}) error {
+	if o.ID == 0 {
+		return errors.New("订单不存在")
+	}
+	return tx.Debug().Model(&Order{}).Where("id = ?", o.ID).Updates(columns).Error
 }

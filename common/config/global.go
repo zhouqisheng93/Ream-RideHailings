@@ -6,15 +6,19 @@ import (
 	"github.com/olivere/elastic/v7"   //Elastic客户端V7版本,用于日志.数据的全文检索和存储
 	"gorm.io/gorm"                    //Gorm ORM库,用于数据库操作
 	pbd "taxi25k/common/proto/driver" //Driver服务的Proto生成代码,提供司机端相关的gRPC接口
-	pbo "taxi25k/common/proto/order"  //提供订单相关的gRPC接口
-	pbu "taxi25k/common/proto/user"   //提供用户相关的gRPC接口
+	pbs "taxi25k/common/proto/map"
+	pbo "taxi25k/common/proto/order" //提供订单相关的gRPC接口
+	pbu "taxi25k/common/proto/user"  //提供用户相关的gRPC接口
 )
 
-var ConfigData Config
-var DB *gorm.DB
-var RDB *redis.Client
-var Ctx = context.Background()
-var EsClient *elastic.Client
-var UserClient pbu.UserClient
-var DriverClient pbd.DriverClient
-var OrderClient pbo.OrderClient
+var (
+	ConfigData   Config
+	DB           *gorm.DB
+	RDB          *redis.Client
+	Ctx          = context.Background()
+	EsClient     *elastic.Client
+	UserClient   pbu.UserClient
+	DriverClient pbd.DriverClient
+	OrderClient  pbo.OrderClient
+	MapClient    pbs.MapClient
+)

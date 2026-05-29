@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"taxi25k/common/bao"              //常亮定义包
 	"taxi25k/common/config"           //项目配置包
-	"taxi25k/common/constant"         //常亮定义包
 	"taxi25k/common/models"           //数据模型包
 	"taxi25k/common/pkg"              //封装工具包
 	pbd "taxi25k/common/proto/driver" //proto包
@@ -17,13 +17,15 @@ type Service struct {
 	pbd.UnimplementedDriverServer
 }
 
-// 司机注册
+// DriverAdd 司机注册业务
+// Author syy
+// Time 2026-05-25
+// Tags DriverAdd
+// @summary 司机注册（含手机号/身份证去重校验、驾龄判断、年龄判断）
+// @parameter 司机注册请求参数（包含用户ID、姓名、手机号、身份证、驾照信息、车辆信息）
+// @produce 司机注册响应（注册结果、司机ID）
+// @return error 业务错误信息（手机号已注册/身份证已注册/驾龄不足/年龄不足/注册失败）
 func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.DriverAddResp, error) {
-	/*
-			Author:衣欣媛
-		    Time:5-26
-			Description:司机注册-驾龄判断+年龄判断
-	*/
 	var count int64
 	config.DB.Model(&models.Driver{}).Where("phone = ?", req.Phone).Count(&count)
 	if count > 0 {
@@ -62,8 +64,8 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 	if time.Now().Before(birthday.AddDate(age, 0, 0)) {
 		age--
 	}
-	if age < constant.DriverMinAge {
-		return nil, fmt.Errorf("司机年龄不足%d周岁，当前年龄%d岁，不允许注册", constant.DriverMinAge, age)
+	if age < bao.DriverMinAge {
+		return nil, fmt.Errorf("司机年龄不足%d周岁，当前年龄%d岁，不允许注册", bao.DriverMinAge, age)
 	}
 	// 2. 组装司机数据（和你结构体字段一一对应）
 	driver := &models.Driver{
@@ -95,7 +97,12 @@ func (s *Service) DriverAdd(ctx context.Context, req *pbd.DriverAddReq) (*pbd.Dr
 	}, nil
 }
 
-// 司机审核
+// DriverAudit 司机审核业务
+// Tags DriverAudit
+// @summary 审核司机注册申请（更新司机审核状态）
+// @parameter 司机审核请求参数（包含司机ID、审核状态）
+// @produce 司机审核响应（审核结果）
+// @return error 业务错误信息（无效的司机ID/无效的审核状态/查询司机信息失败/司机不存在/更新司机状态失败/事务失败）
 func (s *Service) DriverAudit(ctx context.Context, req *pbd.DriverAuditRequest) (*pbd.CommonResponse, error) {
 	if req.DriverId <= 0 {
 		return nil, errors.New("无效的司机ID")
@@ -149,7 +156,12 @@ func (s *Service) DriverAudit(ctx context.Context, req *pbd.DriverAuditRequest) 
 	}, nil
 }
 
-// 司机更新位置
+// DriverUpdateLocation 司机更新位置业务
+// Tags DriverUpdateLocation
+// @summary 更新司机实时位置（经纬度校验、事务更新）
+// @parameter 司机更新位置请求参数（包含司机ID、当前纬度、当前经度）
+// @produce 司机更新位置响应（更新结果）
+// @return error 业务错误信息（无效的司机ID/无效的经纬度参数/司机不存在/更新位置失败/事务失败）
 func (s *Service) DriverUpdateLocation(ctx context.Context, req *pbd.DriverUpdateLocationRequest) (*pbd.CommonResponse, error) {
 	// 1. 前置参数校验（快速失败，避免无效DB操作）
 	if req.DriverId <= 0 {
@@ -205,7 +217,12 @@ func (s *Service) DriverUpdateLocation(ctx context.Context, req *pbd.DriverUpdat
 	}, nil
 }
 
-// 司机列表
+// DriverList 司机列表查询业务
+// Tags DriverList
+// @summary 分页查询司机列表（含搜索条件过滤）
+// @parameter 司机列表请求参数（包含分页参数、筛选条件）
+// @produce 司机列表响应（司机信息列表、总记录数）
+// @return error 业务错误信息（查询失败）
 func (s *Service) DriverList(ctx context.Context, req *pbd.DriverListRequest) (*pbd.DriverListResponse, error) {
 	var DriverModel models.Driver
 	var list []models.Driver
@@ -235,4 +252,204 @@ func (s *Service) DriverList(ctx context.Context, req *pbd.DriverListRequest) (*
 		List:  respList,
 		Total: total,
 	}, nil
+}
+
+// DriverAcceptsOrder 司机接单
+func (s *Service) DriverAcceptsOrder(ctx context.Context, req *pbd.DriverAcceptsOrderReq) (*pbd.DriverAcceptsOrderResp, error) {
+
+	//查询司机是否存在
+	var DriverModel models.Driver
+	err := DriverModel.FindDriverByID(config.DB, req.DriverId)
+	if err != nil {
+		return nil, errors.New("该司机查询失败")
+	}
+
+	if DriverModel.ID == 0 {
+		return nil, errors.New("该司机不存在")
+	}
+	//加redis分布式锁
+	lock := fmt.Sprintf("%d:%d", req.OrderId, req.DriverId)
+	locked, err := config.RDB.SetNX(config.Ctx, lock, 1, 5*time.Second).Result()
+	if err != nil || !locked {
+		return nil, errors.New("订单已被其他司机抢走")
+	}
+
+	defer config.RDB.Del(config.Ctx, lock)
+
+	if DriverModel.Status != 2 || DriverModel.OnlineStatus != 2 {
+		return nil, errors.New("司机当前状态必须正常+当前在线才允许接单")
+	}
+
+	var OrderModel models.Order
+	err = OrderModel.FindDateByOrderNo(config.DB, req.OrderId)
+	if err != nil {
+		return nil, errors.New("订单查询失败")
+	}
+
+	if OrderModel.OrderStatus != 1 {
+		return nil, errors.New("订单已被其他司机接走")
+	}
+
+	tx := config.DB.Begin()
+
+	OrderModel.OrderStatus = 2
+	err = OrderModel.UpdateOrderStatus(tx)
+	if err != nil {
+		tx.Rollback()
+		return nil, errors.New("订单状态修改失败")
+	}
+
+	DriverModel.CurrentLng = req.CurrentLng
+	DriverModel.CurrentLat = req.CurrentLat
+	DriverModel.Status = 3
+
+	err = DriverModel.UpdateDriverStatus(tx)
+	if err != nil {
+		tx.Rollback()
+		return nil, errors.New("司机状态以及位置更新失败")
+	}
+	tx.Commit()
+
+	return &pbd.DriverAcceptsOrderResp{
+		Code:            200,
+		Message:         "司机接单成功",
+		OrderId:         req.OrderId,
+		DriverId:        req.DriverId,
+		NewOnlineStatus: int32(DriverModel.OnlineStatus),
+	}, nil
+}
+
+// DriverCompleteTrip 司机完成行程并触发订单结算
+func (s *Service) DriverCompleteTrip(ctx context.Context, req *pbd.DriverCompleteTripReq) (*pbd.DriverCompleteTripResp, error) {
+	if req.OrderId <= 0 {
+		return nil, errors.New("订单ID不合法")
+	}
+	if req.DriverId <= 0 {
+		return nil, errors.New("司机ID不合法")
+	}
+	if !validLngLat(req.EndLng, req.EndLat) {
+		return nil, errors.New("结束经纬度不合法")
+	}
+	if req.Distance <= 0 || req.Duration <= 0 {
+		return nil, errors.New("行程里程或时长不合法")
+	}
+
+	var DriverModel models.Driver
+	err := DriverModel.FindDriverByID(config.DB, req.DriverId)
+	if err != nil {
+		return nil, errors.New("该司机查询失败")
+	}
+	if DriverModel.ID == 0 {
+		return nil, errors.New("该司机不存在")
+	}
+	if DriverModel.Status != 2 || DriverModel.OnlineStatus != 3 {
+		return nil, errors.New("司机当前状态必须正常+接单中才允许完成行程")
+	}
+
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return nil, errors.New("订单事务开启失败")
+	}
+
+	var OrderModel models.Order
+	if err = OrderModel.FindByIDForUpdate(tx, req.OrderId); err != nil {
+		tx.Rollback()
+		return nil, errors.New("订单查询失败")
+	}
+	if OrderModel.DriverId != int(req.DriverId) {
+		tx.Rollback()
+		return nil, errors.New("司机与订单不匹配")
+	}
+
+	actualPrice, err := OrderModel.FinishTrip(tx, req.EndLng, req.EndLat, int(req.Distance), int(req.Duration))
+	if err != nil {
+		tx.Rollback()
+		return nil, err
+	}
+
+	DriverModel.CurrentLng = req.EndLng
+	DriverModel.CurrentLat = req.EndLat
+	DriverModel.OnlineStatus = 2
+	if err = DriverModel.UpdateDriverStatus(tx); err != nil {
+		tx.Rollback()
+		return nil, errors.New("司机状态以及位置更新失败")
+	}
+	if err := tx.Commit().Error; err != nil {
+		return nil, errors.New("订单结算事务提交失败")
+	}
+
+	return &pbd.DriverCompleteTripResp{
+		Code:            200,
+		Message:         "行程完成，订单结算成功",
+		OrderId:         req.OrderId,
+		DriverId:        req.DriverId,
+		OrderStatus:     int32(OrderModel.OrderStatus),
+		PayStatus:       int32(OrderModel.PayStatus),
+		ActualPrice:     float32(actualPrice),
+		NewOnlineStatus: int32(DriverModel.OnlineStatus),
+	}, nil
+}
+
+// DriverCancelOrder 司机取消未完成订单
+func (s *Service) DriverCancelOrder(ctx context.Context, req *pbd.DriverCancelOrderReq) (*pbd.DriverCancelOrderResp, error) {
+	if req.OrderId <= 0 {
+		return nil, errors.New("订单ID不合法")
+	}
+	if req.DriverId <= 0 {
+		return nil, errors.New("司机ID不合法")
+	}
+
+	var DriverModel models.Driver
+	err := DriverModel.FindDriverByID(config.DB, req.DriverId)
+	if err != nil {
+		return nil, errors.New("该司机查询失败")
+	}
+	if DriverModel.ID == 0 {
+		return nil, errors.New("该司机不存在")
+	}
+	if DriverModel.Status != 2 {
+		return nil, errors.New("司机当前状态异常")
+	}
+
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return nil, errors.New("订单事务开启失败")
+	}
+
+	var OrderModel models.Order
+	if err = OrderModel.FindByIDForUpdate(tx, req.OrderId); err != nil {
+		tx.Rollback()
+		return nil, errors.New("订单查询失败")
+	}
+	if OrderModel.DriverId != int(req.DriverId) {
+		tx.Rollback()
+		return nil, errors.New("司机与订单不匹配")
+	}
+	if err = OrderModel.Cancel(tx); err != nil {
+		tx.Rollback()
+		return nil, err
+	}
+
+	DriverModel.OnlineStatus = 2
+	if err = DriverModel.UpdateDriverStatus(tx); err != nil {
+		tx.Rollback()
+		return nil, errors.New("司机状态更新失败")
+	}
+	if err := tx.Commit().Error; err != nil {
+		return nil, errors.New("订单取消事务提交失败")
+	}
+
+	return &pbd.DriverCancelOrderResp{
+		Code:            200,
+		Message:         "订单取消成功",
+		OrderId:         req.OrderId,
+		DriverId:        req.DriverId,
+		OrderStatus:     int32(OrderModel.OrderStatus),
+		PayStatus:       int32(OrderModel.PayStatus),
+		NewOnlineStatus: int32(DriverModel.OnlineStatus),
+	}, nil
+}
+
+func validLngLat(lng, lat float64) bool {
+	return lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
 }

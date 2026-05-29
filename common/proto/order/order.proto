@@ -50,16 +50,17 @@ message EstimatePriceResp {
 
 // 2. 创建订单
 message CreateOrderReq {
-  int64 user_id = 1;
-  int64 car_id = 2;
-  string start_address = 3;
-  double start_lng = 4;
-  double start_lat = 5;
-  double estimate_price = 6;
+  int64  userId        = 1;
+  string startAddress  = 2;
+  string endAddress    = 3;
 }
+
 message CreateOrderResp {
-  string order_no = 1;
-  int32 order_status = 2;
+  string orderNo  = 1;   // 订单号
+  float  distance = 2;   // 距离（公里）
+  float  duration = 3;   // 时长（分钟）
+  float  price    = 4;   // 订单价格
+  int32  status   = 5;   // 订单状态（如：1=待接单）
 }
 
 // 3. 获取进行中订单
@@ -106,6 +107,18 @@ message InitiatePaymentReq {
 message InitiatePaymentResp {
   string pay_url = 1;
 }
+// 行程结束结算
+message CompleteOrderReq {
+  string order_no = 1;
+  int64 user_id = 2;
+  int32 actual_meters = 3;  // 实际行驶距离(米)
+  int32 actual_seconds = 4; // 实际行驶时长(秒)
+}
+message CompleteOrderResp {
+  int32  code = 1;
+  string msg = 2;
+  map<string, string> payment = 3; // 支付详情
+}
 // 位置点（起点/终点共用）
 message Point {
   string desc = 1; // 地址描述
@@ -128,6 +141,53 @@ message TripPublishRequest {
   int64 departure_time = 4; // 时间戳
 }
 
+
+message OrderSettleReq {
+  int64 orderId = 1;
+  int64 driverId = 2;
+  double endLng = 3;
+  double endLat = 4;
+  int64 distance = 5;
+  int64 duration = 6;
+}
+
+message OrderSettleResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+  float actualPrice = 6;
+}
+
+message OrderPayReq {
+  int64 orderId = 1;
+  int64 userId = 2;
+}
+
+message OrderPayResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+  float actualPrice = 6;
+}
+
+message OrderCancelReq {
+  int64 orderId = 1;
+  int64 userId = 2;
+}
+
+message OrderCancelResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+}
+
+
 service Order {
   rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
   // 预估价格
@@ -146,4 +206,13 @@ service Order {
   rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
   // 发布行程
   rpc TripPublish(TripPublishRequest) returns (CommonResponse);
+
+
+  rpc OrderSettle(OrderSettleReq) returns (OrderSettleResp);
+  rpc OrderPay(OrderPayReq) returns (OrderPayResp);
+  rpc OrderCancel(OrderCancelReq) returns (OrderCancelResp);
+
+  // 行程结束结算
+  rpc CompleteOrder(CompleteOrderReq) returns (CompleteOrderResp);
+
 }

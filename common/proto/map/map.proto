@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package stream;
+
+option go_package = "./stream";
+
+// ========== 打车路线规划 ==========
+
+// 打车场景路线规划请求
+message RoutePlanReq {
+  string origin      = 1; // 起点经纬度，格式："lng,lat"
+  string destination = 2; // 终点经纬度，格式："lng,lat"
+  string waypoints   = 3; // 途经点(可选)，格式："lng1,lat1;lng2,lat2"
+  int32  strategy    = 4; // 导航策略: 0-速度优先 1-费用优先 2-距离优先 3-避开拥堵
+  int32  ride_type   = 5; // 出行方式: 0-默认 1-快车 2-专车 3-顺风车 4-出租车
+  string extensions  = 6; // 返回扩展: "base"仅基本 "all"含导航步骤/路况
+}
+
+// 打车场景路线规划响应
+message RoutePlanResp {
+  int32  distance    = 1;  // 推荐路线距离(米)
+  int32  duration    = 2;  // 推荐路线时长(秒)
+  string polyline    = 3;  // 推荐路线坐标点串
+  repeated RoutePath paths = 4; // 所有路线方案
+  int64  tolls       = 5;  // 总过路费(分)
+  string taxi_cost   = 6;  // 打车预估费用(元)
+}
+
+// 单条路线方案
+message RoutePath {
+  int32  distance       = 1; // 距离(米)
+  int32  duration       = 2; // 时长(秒)
+  string strategy       = 3; // 策略说明
+  int64  tolls          = 4; // 过路费(分)
+  int32  toll_distance  = 5; // 收费路段长度(米)
+  int32  traffic_lights = 6; // 红绿灯数
+  int32  restriction    = 7; // 限行影响(0-无 1-部分受限)
+  string polyline       = 8; // 路线坐标点串
+  repeated RouteStep steps = 9; // 分路段导航
+}
+
+// 导航分路段
+message RouteStep {
+  string instruction      = 1; // 导航指示文字
+  string road_name        = 2; // 道路名称
+  string road_number      = 3; // 道路编号
+  int32  distance         = 4; // 此段距离(米)
+  int32  duration         = 5; // 此段耗时(秒)
+  string polyline         = 6; // 此段坐标点串
+  string action           = 7; // 到达动作
+  string assistant_action = 8; // 辅助动作
+  string orientation      = 9; // 方向
+  string tolls            = 10; // 过路费
+  string toll_road        = 11; // 收费路段名称
+}
+
+// ========== 司机-乘客距离测量 ==========
+
+message DistanceMeasureReq {
+  string origins = 1; // 多个起点，用"|"分隔
+  string dest    = 2; // 目标点 "lng,lat"
+  int32  type    = 3; // 0-直线 1-驾车
+}
+
+message DistResult {
+  int32  distance = 1; // 距离(米)
+  int32  duration = 2; // 驾车耗时(秒)
+  string origin   = 3; // 对应起点
+}
+
+message DistanceMeasureResp {
+  repeated DistResult results = 1;
+}
+
+// ========== 周边查询（司机接驾场景） ==========
+
+message AroundSearchReq {
+  string location = 1; // 中心点 "lng,lat"
+  int32  radius   = 2; // 搜索半径(米)
+  string keywords = 3; // 关键词
+  int32  page     = 4; // 页码
+  int32  pageSize = 5; // 每页数量
+}
+
+message AroundSearchResp {
+  int32  total = 1;
+  repeated PoiInfo pois = 2;
+}
+
+message PoiInfo {
+  string name      = 1;
+  string address   = 2;
+  string location  = 3;
+  string distance  = 4;
+  string type_desc = 5;
+}
+
+// ========== 服务定义 ==========
+
+service Map {
+  // 路线规划（打车场景主入口，返回多策略路线）
+  rpc RoutePlan (RoutePlanReq) returns (RoutePlanResp);
+
+  // 批量距离测量（匹配附近司机时使用）
+  rpc DistanceMeasure (DistanceMeasureReq) returns (DistanceMeasureResp);
+
+  // 周边POI搜索（查看附近地标）
+  rpc AroundSearch (AroundSearchReq) returns (AroundSearchResp);
+}

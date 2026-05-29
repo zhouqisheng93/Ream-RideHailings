@@ -3,6 +3,7 @@ package nacos_utils
 import (
 	"encoding/json"
 	"fmt"
+	"taxi25k/common/bao"
 
 	"github.com/nacos-group/nacos-sdk-go/v2/clients"
 	"github.com/nacos-group/nacos-sdk-go/v2/clients/naming_client"
@@ -10,26 +11,18 @@ import (
 	"github.com/nacos-group/nacos-sdk-go/v2/vo"
 )
 
-const (
-	NACOS_HOST              = "115.190.236.195"
-	NACOS_PORT              = 8848
-	NACOS_NAMESPACE_ID      = "public"
-	NACOS_GROUP             = "DEFAULT_GROUP"
-	NACOS_GRPC_SERVCIE_NAME = "grpc_service_nacos_user"
-)
-
 var namingClient naming_client.INamingClient
 
 func NacosInit() {
 	serverConfigs := []constant.ServerConfig{
 		{
-			IpAddr: NACOS_HOST,
-			Port:   NACOS_PORT,
+			IpAddr: bao.NACOS_HOST,
+			Port:   bao.NACOS_PORT,
 		},
 	}
 	// 客户端配置
 	clientConfig := constant.ClientConfig{
-		NamespaceId:         NACOS_NAMESPACE_ID, // 如果不需要命名空间，可以留空
+		NamespaceId:         bao.NACOS_NAMESPACE_ID, // 如果不需要命名空间，可以留空
 		TimeoutMs:           5000,
 		NotLoadCacheAtStart: true,
 		LogDir:              "/tmp/nacos/log",
@@ -55,7 +48,7 @@ func RegisterServiceNacos(serviceName string, ip string, port int) {
 		Ip:          ip,
 		Port:        uint64(port),
 		ServiceName: serviceName,
-		GroupName:   NACOS_GROUP, // 默认值DEFAULT_GROUP
+		GroupName:   bao.NACOS_GROUP, // 默认值DEFAULT_GROUP
 	})
 	if err != nil || !success {
 		fmt.Printf("nacos 服务注册失败：%v", err)
@@ -67,7 +60,7 @@ func RegisterServiceNacos(serviceName string, ip string, port int) {
 func GetServiceNacos(serviceName string) (string, int) {
 	services, err := namingClient.GetService(vo.GetServiceParam{
 		ServiceName: serviceName,
-		GroupName:   NACOS_GROUP, // 默认值DEFAULT_GROUP
+		GroupName:   bao.NACOS_GROUP, // 默认值DEFAULT_GROUP
 	})
 	if err != nil {
 		fmt.Printf("nacos 服务获取失败:%v", err)
