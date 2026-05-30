@@ -31,6 +31,10 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
 		auth.POST("/user/baidu/face", api.BaiDuFace)         //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
+		// 证件管理
+		auth.POST("/driver/document/upload", api.DriverUploadDocument)   // 司机上传证件文件
+		auth.POST("/driver/document/list", api.DriverGetDocuments)       // 查询司机证件
+		auth.POST("/driver/document/audit", api.DriverAuditDocument)     // 审核司机证件
 	}
 
 }

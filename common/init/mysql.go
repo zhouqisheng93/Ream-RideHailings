@@ -26,12 +26,13 @@ func MysqlInit() {
 	})
 	fmt.Println("数据库连接成功")
 	err = config.DB.AutoMigrate(
-		&models.User{},    //用户表
-		&models.Car{},     //汽车表
-		&models.Order{},   //订单/下单表
-		&models.Comment{}, //评价表
-		&models.Driver{},  //司机表
-		&models.Payment{}, //支付表
+		&models.User{},           //用户表
+		&models.Car{},            //汽车表
+		&models.Order{},          //订单/下单表
+		&models.Comment{},        //评价表
+		&models.Driver{},         //司机表
+		&models.Payment{},        //支付表
+		&models.DriverDocument{}, //司机证件表
 		//&models.Message{}, //消息表
 	)
 	if err != nil {
