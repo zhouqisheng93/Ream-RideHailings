@@ -914,6 +914,126 @@ func (x *BatchUpdateStatusResp) GetUpdatedCount() int64 {
 	return 0
 }
 
+type DispatcherLoginReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Username      string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DispatcherLoginReq) Reset() {
+	*x = DispatcherLoginReq{}
+	mi := &file_personnel_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DispatcherLoginReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DispatcherLoginReq) ProtoMessage() {}
+
+func (x *DispatcherLoginReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DispatcherLoginReq.ProtoReflect.Descriptor instead.
+func (*DispatcherLoginReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *DispatcherLoginReq) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *DispatcherLoginReq) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type DispatcherLoginResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Token         string                 `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
+	UserId        int64                  `protobuf:"varint,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DispatcherLoginResp) Reset() {
+	*x = DispatcherLoginResp{}
+	mi := &file_personnel_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DispatcherLoginResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DispatcherLoginResp) ProtoMessage() {}
+
+func (x *DispatcherLoginResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DispatcherLoginResp.ProtoReflect.Descriptor instead.
+func (*DispatcherLoginResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DispatcherLoginResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DispatcherLoginResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *DispatcherLoginResp) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *DispatcherLoginResp) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
 var File_personnel_proto protoreflect.FileDescriptor
 
 const file_personnel_proto_rawDesc = "" +
@@ -990,12 +1110,21 @@ const file_personnel_proto_rawDesc = "" +
 	"\x15BatchUpdateStatusResp\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
-	"\rupdated_count\x18\x03 \x01(\x03R\fupdatedCount2\xba\x02\n" +
+	"\rupdated_count\x18\x03 \x01(\x03R\fupdatedCount\"L\n" +
+	"\x12DispatcherLoginReq\x12\x1a\n" +
+	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"r\n" +
+	"\x13DispatcherLoginResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x14\n" +
+	"\x05token\x18\x03 \x01(\tR\x05token\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\x03R\x06userId2\x8c\x03\n" +
 	"\tPersonnel\x124\n" +
 	"\x05Greet\x12\x14.personnel.StreamReq\x1a\x15.personnel.StreamResp\x12D\n" +
 	"\vListDrivers\x12\x19.personnel.ListDriversReq\x1a\x1a.personnel.ListDriversResp\x12Y\n" +
 	"\x12GetPersonnelDetail\x12 .personnel.GetPersonnelDetailReq\x1a!.personnel.GetPersonnelDetailResp\x12V\n" +
-	"\x11BatchUpdateStatus\x12\x1f.personnel.BatchUpdateStatusReq\x1a .personnel.BatchUpdateStatusRespB\x13Z\x11./proto/personnelb\x06proto3"
+	"\x11BatchUpdateStatus\x12\x1f.personnel.BatchUpdateStatusReq\x1a .personnel.BatchUpdateStatusResp\x12P\n" +
+	"\x0fDispatcherLogin\x12\x1d.personnel.DispatcherLoginReq\x1a\x1e.personnel.DispatcherLoginRespB\x13Z\x11./proto/personnelb\x06proto3"
 
 var (
 	file_personnel_proto_rawDescOnce sync.Once
@@ -1009,7 +1138,7 @@ func file_personnel_proto_rawDescGZIP() []byte {
 	return file_personnel_proto_rawDescData
 }
 
-var file_personnel_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_personnel_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_personnel_proto_goTypes = []any{
 	(*StreamReq)(nil),              // 0: personnel.StreamReq
 	(*StreamResp)(nil),             // 1: personnel.StreamResp
@@ -1024,6 +1153,8 @@ var file_personnel_proto_goTypes = []any{
 	(*GetPersonnelDetailResp)(nil), // 10: personnel.GetPersonnelDetailResp
 	(*BatchUpdateStatusReq)(nil),   // 11: personnel.BatchUpdateStatusReq
 	(*BatchUpdateStatusResp)(nil),  // 12: personnel.BatchUpdateStatusResp
+	(*DispatcherLoginReq)(nil),     // 13: personnel.DispatcherLoginReq
+	(*DispatcherLoginResp)(nil),    // 14: personnel.DispatcherLoginResp
 }
 var file_personnel_proto_depIdxs = []int32{
 	8,  // 0: personnel.ListDriversResp.list:type_name -> personnel.DriverItem
@@ -1033,12 +1164,14 @@ var file_personnel_proto_depIdxs = []int32{
 	6,  // 4: personnel.Personnel.ListDrivers:input_type -> personnel.ListDriversReq
 	9,  // 5: personnel.Personnel.GetPersonnelDetail:input_type -> personnel.GetPersonnelDetailReq
 	11, // 6: personnel.Personnel.BatchUpdateStatus:input_type -> personnel.BatchUpdateStatusReq
-	1,  // 7: personnel.Personnel.Greet:output_type -> personnel.StreamResp
-	7,  // 8: personnel.Personnel.ListDrivers:output_type -> personnel.ListDriversResp
-	10, // 9: personnel.Personnel.GetPersonnelDetail:output_type -> personnel.GetPersonnelDetailResp
-	12, // 10: personnel.Personnel.BatchUpdateStatus:output_type -> personnel.BatchUpdateStatusResp
-	7,  // [7:11] is the sub-list for method output_type
-	3,  // [3:7] is the sub-list for method input_type
+	13, // 7: personnel.Personnel.DispatcherLogin:input_type -> personnel.DispatcherLoginReq
+	1,  // 8: personnel.Personnel.Greet:output_type -> personnel.StreamResp
+	7,  // 9: personnel.Personnel.ListDrivers:output_type -> personnel.ListDriversResp
+	10, // 10: personnel.Personnel.GetPersonnelDetail:output_type -> personnel.GetPersonnelDetailResp
+	12, // 11: personnel.Personnel.BatchUpdateStatus:output_type -> personnel.BatchUpdateStatusResp
+	14, // 12: personnel.Personnel.DispatcherLogin:output_type -> personnel.DispatcherLoginResp
+	8,  // [8:13] is the sub-list for method output_type
+	3,  // [3:8] is the sub-list for method input_type
 	3,  // [3:3] is the sub-list for extension type_name
 	3,  // [3:3] is the sub-list for extension extendee
 	0,  // [0:3] is the sub-list for field type_name
@@ -1055,7 +1188,7 @@ func file_personnel_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_personnel_proto_rawDesc), len(file_personnel_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
