@@ -14,6 +14,7 @@ type User struct {
 	IdCard   string `gorm:"type:varchar(50);comment:身份证号" json:"id_card"`
 	IsName   string `gorm:"type:varchar(50);comment:真实姓名" json:"is_name"`
 	Status   int    `gorm:"type:int;comment:状态 1 禁用 2 正常" `
+	Role     int    `gorm:"type:int;default:1;comment:角色 1-乘客 2-司机 3-管理员"`
 }
 
 func (u *User) Creatadd(db *gorm.DB) error {

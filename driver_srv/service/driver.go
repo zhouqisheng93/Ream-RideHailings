@@ -4,7 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"taxi25k/common/bao"              //常亮定义包
+	"strings"
+	"taxi25k/common/bao"              //常量定义包
 	"taxi25k/common/config"           //项目配置包
 	"taxi25k/common/models"           //数据模型包
 	"taxi25k/common/pkg"              //封装工具包
@@ -519,4 +520,359 @@ func (s *Service) CarRegister(ctx context.Context, req *pbd.CarRegisterReq) (*pb
 		Msg:   "车辆信息备案成功，待审核",
 		CarId: int64(car.ID),
 	}, nil
+}
+
+// 合规审核需要的基础证件类型列表
+var requiredDocTypes = []string{
+	models.DocTypeDriverLicense,
+	models.DocTypeVehicleLicense,
+	models.DocTypeIDCardFront,
+	models.DocTypeIDCardBack,
+}
+
+// ComplianceAudit 统一合规审核
+// 状态流转图：
+//   待审(1) --提交审核(1)--> 待审(1) [校验材料完整性]
+//   待审(1) --审核通过(2)--> 正常(2) [同时自动通过车辆和证件]
+//   待审(1) --审核驳回(3)--> 待审(1) [记录驳回原因，驳回车辆和证件]
+func (s *Service) ComplianceAudit(ctx context.Context, req *pbd.ComplianceAuditReq) (*pbd.ComplianceAuditResp, error) {
+	// 1. 参数校验
+	if req.DriverId <= 0 {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "司机ID不能为空"}, nil
+	}
+	if req.AuditAction < bao.AuditActionSubmit || req.AuditAction > bao.AuditActionReject {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "无效的审核动作（1-提交 2-通过 3-驳回）"}, nil
+	}
+	if req.AuditAction == bao.AuditActionReject && req.RejectReason == "" {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "审核驳回时必须填写驳回原因"}, nil
+	}
+
+	// 2. 查询司机是否存在
+	var driverModel models.Driver
+	if err := config.DB.First(&driverModel, req.DriverId).Error; err != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "司机不存在"}, nil
+	}
+
+	// 3. 校验司机状态：只有待审状态才能进行合规审核操作
+	if driverModel.Status != bao.DriverStatusPending {
+		return &pbd.ComplianceAuditResp{
+			Code:         500,
+			Msg:          fmt.Sprintf("司机当前状态不允许操作，当前状态: %d (仅待审状态可操作)", driverModel.Status),
+			DriverStatus: int32(driverModel.Status),
+		}, nil
+	}
+
+	// 4. 根据审核动作执行状态流转
+	switch req.AuditAction {
+	case bao.AuditActionSubmit:
+		return s.handleComplianceSubmit(driverModel, req)
+	case bao.AuditActionPass:
+		return s.handleCompliancePass(driverModel, req)
+	case bao.AuditActionReject:
+		return s.handleComplianceReject(driverModel, req)
+	default:
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "未知的审核动作"}, nil
+	}
+}
+
+// handleComplianceSubmit 提交审核：校验材料并标记提交
+func (s *Service) handleComplianceSubmit(driver models.Driver, req *pbd.ComplianceAuditReq) (*pbd.ComplianceAuditResp, error) {
+	// 查询司机上传的证件情况
+	var docCount int64
+	config.DB.Model(&models.DriverDocument{}).Where("driver_id = ?", driver.ID).Count(&docCount)
+	if docCount == 0 {
+		return &pbd.ComplianceAuditResp{
+			Code: 500,
+			Msg:  "请先上传基础证件（驾驶证、行驶证、身份证正反面）",
+		}, nil
+	}
+
+	// 查询每种必传证件是否都已至少有一份
+	var existingTypes []string
+	config.DB.Model(&models.DriverDocument{}).
+		Where("driver_id = ?", driver.ID).
+		Where("doc_type IN ?", requiredDocTypes).
+		Select("DISTINCT doc_type").
+		Find(&existingTypes)
+
+	missingTypes := make([]string, 0)
+	for _, t := range requiredDocTypes {
+		found := false
+		for _, et := range existingTypes {
+			if et == t {
+				found = true
+				break
+			}
+		}
+		if !found {
+			missingTypes = append(missingTypes, t)
+		}
+	}
+	if len(missingTypes) > 0 {
+		missingNames := make([]string, 0, len(missingTypes))
+		for _, t := range missingTypes {
+			name := docTypeToName(t)
+			missingNames = append(missingNames, name)
+		}
+		return &pbd.ComplianceAuditResp{
+			Code: 500,
+			Msg:  fmt.Sprintf("缺少必要证件: %s", strings.Join(missingNames, "、")),
+		}, nil
+	}
+
+	// 更新司机提交时间
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "开启事务失败"}, nil
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 清除旧驳回原因
+	if err := tx.Model(&driver).Where("id = ?", driver.ID).
+		Update("reject_reason", "").Error; err != nil {
+		tx.Rollback()
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新失败"}, nil
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "提交事务失败"}, nil
+	}
+
+	// 统计证件事项
+	approved, total := s.countDocuments(driver.ID)
+
+	return &pbd.ComplianceAuditResp{
+		Code:             200,
+		Msg:              "合规材料已提交，等待审核",
+		DriverStatus:     bao.DriverStatusPending,
+		CarStatus:        0,
+		DocumentApproved: int32(approved),
+		DocumentTotal:    int32(total),
+	}, nil
+}
+
+// handleCompliancePass 审核通过：司机状态→正常，车辆→通过，证件→通过
+func (s *Service) handleCompliancePass(driver models.Driver, req *pbd.ComplianceAuditReq) (*pbd.ComplianceAuditResp, error) {
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "开启事务失败"}, nil
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 5.1 更新司机状态为正常（审核通过）
+	if err := tx.Model(&models.Driver{}).Where("id = ?", driver.ID).
+		Updates(map[string]interface{}{
+			"status":        bao.DriverStatusApproved,
+			"reject_reason": "",
+			"updated_at":    time.Now(),
+		}).Error; err != nil {
+		tx.Rollback()
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新司机状态失败"}, nil
+	}
+
+	// 5.2 更新车辆状态为通过（如果有且为待审核状态）
+	if driver.CarId > 0 {
+		if err := tx.Model(&models.Car{}).Where("id = ? AND status = ?", driver.CarId, bao.CarStatusPending).
+			Update("status", bao.CarStatusApproved).Error; err != nil {
+			tx.Rollback()
+			return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新车辆状态失败"}, nil
+		}
+	}
+
+	// 5.3 更新所有待审核证件为通过
+	if err := tx.Model(&models.DriverDocument{}).
+		Where("driver_id = ? AND status = ?", driver.ID, models.DocStatusPending).
+		Updates(map[string]interface{}{
+			"status":     models.DocStatusApproved,
+			"updated_at": time.Now(),
+		}).Error; err != nil {
+		tx.Rollback()
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新证件状态失败"}, nil
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "提交事务失败"}, nil
+	}
+
+	// 查询最终车辆状态
+	carStatus := int32(0)
+	if driver.CarId > 0 {
+		var car models.Car
+		config.DB.First(&car, driver.CarId)
+		carStatus = int32(car.Status)
+	}
+
+	approved, total := s.countDocuments(driver.ID)
+
+	return &pbd.ComplianceAuditResp{
+		Code:             200,
+		Msg:              "合规审核通过，司机状态已更新为正常",
+		DriverStatus:     bao.DriverStatusApproved,
+		CarStatus:        carStatus,
+		DocumentApproved: int32(approved),
+		DocumentTotal:    int32(total),
+	}, nil
+}
+
+// handleComplianceReject 审核驳回：记录驳回原因，驳回车辆和证件
+func (s *Service) handleComplianceReject(driver models.Driver, req *pbd.ComplianceAuditReq) (*pbd.ComplianceAuditResp, error) {
+	tx := config.DB.Begin()
+	if tx.Error != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "开启事务失败"}, nil
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 6.1 更新司机驳回原因（状态保持待审，可重新提交）
+	if err := tx.Model(&models.Driver{}).Where("id = ?", driver.ID).
+		Updates(map[string]interface{}{
+			"reject_reason": req.RejectReason,
+			"updated_at":    time.Now(),
+		}).Error; err != nil {
+		tx.Rollback()
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新驳回原因失败"}, nil
+	}
+
+	// 6.2 驳回待审核的车辆
+	if driver.CarId > 0 {
+		if err := tx.Model(&models.Car{}).Where("id = ? AND status = ?", driver.CarId, bao.CarStatusPending).
+			Updates(map[string]interface{}{
+				"status": bao.CarStatusRejected,
+			}).Error; err != nil {
+			tx.Rollback()
+			return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新车辆状态失败"}, nil
+		}
+	}
+
+	// 6.3 驳回所有待审核证件
+	if err := tx.Model(&models.DriverDocument{}).
+		Where("driver_id = ? AND status = ?", driver.ID, models.DocStatusPending).
+		Updates(map[string]interface{}{
+			"status":        models.DocStatusRejected,
+			"reject_reason": req.RejectReason,
+			"updated_at":    time.Now(),
+		}).Error; err != nil {
+		tx.Rollback()
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "更新证件状态失败"}, nil
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return &pbd.ComplianceAuditResp{Code: 500, Msg: "提交事务失败"}, nil
+	}
+
+	// 查询车辆当前状态
+	carStatus := int32(0)
+	if driver.CarId > 0 {
+		var car models.Car
+		config.DB.First(&car, driver.CarId)
+		carStatus = int32(car.Status)
+	}
+
+	approved, total := s.countDocuments(driver.ID)
+
+	return &pbd.ComplianceAuditResp{
+		Code:             200,
+		Msg:              "合规审核驳回",
+		DriverStatus:     bao.DriverStatusPending,
+		CarStatus:        carStatus,
+		DocumentApproved: int32(approved),
+		DocumentTotal:    int32(total),
+	}, nil
+}
+
+// ComplianceStatus 查询合规审核状态
+func (s *Service) ComplianceStatus(ctx context.Context, req *pbd.ComplianceStatusReq) (*pbd.ComplianceStatusResp, error) {
+	if req.DriverId <= 0 {
+		return &pbd.ComplianceStatusResp{Code: 500, Msg: "司机ID不能为空"}, nil
+	}
+
+	// 查询司机
+	var driver models.Driver
+	if err := config.DB.First(&driver, req.DriverId).Error; err != nil {
+		return &pbd.ComplianceStatusResp{Code: 500, Msg: "司机不存在"}, nil
+	}
+
+	// 查询车辆信息
+	carStatus := int32(0)
+	plateNo := ""
+	carBrand := ""
+	carModel := ""
+	if driver.CarId > 0 {
+		var car models.Car
+		if err := config.DB.First(&car, driver.CarId).Error; err == nil {
+			carStatus = int32(car.Status)
+			plateNo = car.PlateNo
+			carBrand = car.CarBrand
+			carModel = car.CarModel
+		}
+	}
+
+	// 查询证件统计
+	approved, pending := s.countDocumentsWithPending(driver.ID)
+	total := len(requiredDocTypes)
+
+	return &pbd.ComplianceStatusResp{
+		Code:              200,
+		Msg:               "查询成功",
+		DriverStatus:      int32(driver.Status),
+		CarStatus:         carStatus,
+		PlateNo:           plateNo,
+		CarBrand:          carBrand,
+		CarModel:          carModel,
+		DocumentApproved:  int32(approved),
+		DocumentPending:   int32(pending),
+		DocumentTotal:     int32(total),
+		RejectReason:      driver.RejectReason,
+	}, nil
+}
+
+// countDocuments 统计已通过证件数和必要证件总数
+func (s *Service) countDocuments(driverID uint) (approved int64, total int) {
+	var approvedCount int64
+	config.DB.Model(&models.DriverDocument{}).
+		Where("driver_id = ? AND status = ?", driverID, models.DocStatusApproved).
+		Count(&approvedCount)
+	return approvedCount, len(requiredDocTypes)
+}
+
+// countDocumentsWithPending 统计已通过、待审核的证件数
+func (s *Service) countDocumentsWithPending(driverID uint) (approved int64, pending int64) {
+	config.DB.Model(&models.DriverDocument{}).
+		Where("driver_id = ? AND status = ?", driverID, models.DocStatusApproved).
+		Count(&approved)
+	config.DB.Model(&models.DriverDocument{}).
+		Where("driver_id = ? AND status = ?", driverID, models.DocStatusPending).
+		Count(&pending)
+	return
+}
+
+// docTypeToName 证件类型转中文名
+func docTypeToName(docType string) string {
+	switch docType {
+	case models.DocTypeDriverLicense:
+		return "驾驶证"
+	case models.DocTypeVehicleLicense:
+		return "行驶证"
+	case models.DocTypeVehicleInsp:
+		return "车辆年检"
+	case models.DocTypeInsurance:
+		return "保险单"
+	case models.DocTypeIDCardFront:
+		return "身份证正面"
+	case models.DocTypeIDCardBack:
+		return "身份证反面"
+	default:
+		return docType
+	}
 }

@@ -30,6 +30,8 @@ const (
 	Driver_DriverGetDocuments_FullMethodName   = "/driver.Driver/DriverGetDocuments"
 	Driver_DriverAuditDocument_FullMethodName  = "/driver.Driver/DriverAuditDocument"
 	Driver_CarRegister_FullMethodName          = "/driver.Driver/CarRegister"
+	Driver_ComplianceAudit_FullMethodName      = "/driver.Driver/ComplianceAudit"
+	Driver_ComplianceStatus_FullMethodName     = "/driver.Driver/ComplianceStatus"
 )
 
 // DriverClient is the client API for Driver service.
@@ -49,6 +51,9 @@ type DriverClient interface {
 	DriverAuditDocument(ctx context.Context, in *DriverAuditDocumentReq, opts ...grpc.CallOption) (*DriverAuditDocumentResp, error)
 	// 车辆备案
 	CarRegister(ctx context.Context, in *CarRegisterReq, opts ...grpc.CallOption) (*CarRegisterResp, error)
+	// 合规审核
+	ComplianceAudit(ctx context.Context, in *ComplianceAuditReq, opts ...grpc.CallOption) (*ComplianceAuditResp, error)
+	ComplianceStatus(ctx context.Context, in *ComplianceStatusReq, opts ...grpc.CallOption) (*ComplianceStatusResp, error)
 }
 
 type driverClient struct {
@@ -169,6 +174,26 @@ func (c *driverClient) CarRegister(ctx context.Context, in *CarRegisterReq, opts
 	return out, nil
 }
 
+func (c *driverClient) ComplianceAudit(ctx context.Context, in *ComplianceAuditReq, opts ...grpc.CallOption) (*ComplianceAuditResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ComplianceAuditResp)
+	err := c.cc.Invoke(ctx, Driver_ComplianceAudit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *driverClient) ComplianceStatus(ctx context.Context, in *ComplianceStatusReq, opts ...grpc.CallOption) (*ComplianceStatusResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ComplianceStatusResp)
+	err := c.cc.Invoke(ctx, Driver_ComplianceStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DriverServer is the server API for Driver service.
 // All implementations must embed UnimplementedDriverServer
 // for forward compatibility
@@ -186,6 +211,9 @@ type DriverServer interface {
 	DriverAuditDocument(context.Context, *DriverAuditDocumentReq) (*DriverAuditDocumentResp, error)
 	// 车辆备案
 	CarRegister(context.Context, *CarRegisterReq) (*CarRegisterResp, error)
+	// 合规审核
+	ComplianceAudit(context.Context, *ComplianceAuditReq) (*ComplianceAuditResp, error)
+	ComplianceStatus(context.Context, *ComplianceStatusReq) (*ComplianceStatusResp, error)
 	mustEmbedUnimplementedDriverServer()
 }
 
@@ -225,6 +253,12 @@ func (UnimplementedDriverServer) DriverAuditDocument(context.Context, *DriverAud
 }
 func (UnimplementedDriverServer) CarRegister(context.Context, *CarRegisterReq) (*CarRegisterResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CarRegister not implemented")
+}
+func (UnimplementedDriverServer) ComplianceAudit(context.Context, *ComplianceAuditReq) (*ComplianceAuditResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ComplianceAudit not implemented")
+}
+func (UnimplementedDriverServer) ComplianceStatus(context.Context, *ComplianceStatusReq) (*ComplianceStatusResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ComplianceStatus not implemented")
 }
 func (UnimplementedDriverServer) mustEmbedUnimplementedDriverServer() {}
 
@@ -437,6 +471,42 @@ func _Driver_CarRegister_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Driver_ComplianceAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ComplianceAuditReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).ComplianceAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_ComplianceAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).ComplianceAudit(ctx, req.(*ComplianceAuditReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Driver_ComplianceStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ComplianceStatusReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriverServer).ComplianceStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Driver_ComplianceStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriverServer).ComplianceStatus(ctx, req.(*ComplianceStatusReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Driver_ServiceDesc is the grpc.ServiceDesc for Driver service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -487,6 +557,14 @@ var Driver_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CarRegister",
 			Handler:    _Driver_CarRegister_Handler,
+		},
+		{
+			MethodName: "ComplianceAudit",
+			Handler:    _Driver_ComplianceAudit_Handler,
+		},
+		{
+			MethodName: "ComplianceStatus",
+			Handler:    _Driver_ComplianceStatus_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

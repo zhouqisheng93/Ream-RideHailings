@@ -199,6 +199,43 @@ message CarRegisterResp {
   int64 car_id = 3;          // 生成的车辆ID
 }
 
+// 合规审核请求
+message ComplianceAuditReq {
+  int64 driver_id = 1;          // 司机ID
+  int32 audit_action = 2;       // 审核动作 1-提交审核 2-审核通过 3-审核驳回
+  string reject_reason = 3;     // 驳回原因（审核驳回时必填）
+}
+
+// 合规审核响应
+message ComplianceAuditResp {
+  int32 code = 1;
+  string msg = 2;
+  int32 driver_status = 3;      // 审核后司机状态
+  int32 car_status = 4;         // 审核后车辆状态
+  int32 document_approved = 5;  // 已通过的证件数
+  int32 document_total = 6;     // 需上传的总证件数
+}
+
+// 合规状态查询请求
+message ComplianceStatusReq {
+  int64 driver_id = 1;
+}
+
+// 合规状态信息
+message ComplianceStatusResp {
+  int32 code = 1;
+  string msg = 2;
+  int32 driver_status = 3;      // 1-待审核 2-正常 3-封禁 4-离职
+  int32 car_status = 4;         // 0-未备案 1-待审核 2-通过 3-驳回 4-禁用
+  string plate_no = 5;          // 车牌号
+  string car_brand = 6;         // 车辆品牌
+  string car_model = 7;         // 车辆型号
+  int32 document_approved = 8;  // 已通过的证件数
+  int32 document_pending = 9;   // 待审核的证件数
+  int32 document_total = 10;    // 需上传的总证件数
+  string reject_reason = 11;    // 驳回原因
+}
+
 service Driver {
   rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
   rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
@@ -213,4 +250,7 @@ service Driver {
   rpc DriverAuditDocument(DriverAuditDocumentReq) returns (DriverAuditDocumentResp);//审核证件
   // 车辆备案
   rpc CarRegister(CarRegisterReq) returns (CarRegisterResp);//车辆信息备案
+  // 合规审核
+  rpc ComplianceAudit(ComplianceAuditReq) returns (ComplianceAuditResp);//统一合规审核
+  rpc ComplianceStatus(ComplianceStatusReq) returns (ComplianceStatusResp);//查询合规状态
 }

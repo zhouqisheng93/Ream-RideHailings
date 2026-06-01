@@ -292,26 +292,20 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	}, nil
 }
 
-// GetHistoryOrders 获取历史订单列表业务
-// Tags GetHistoryOrders
-// @summary 分页查询用户历史订单列表（已完结/已取消订单）
-// @parameter 获取历史订单请求参数（包含用户ID、页码、每页数量）
-// @produce 历史订单列表响应（订单信息数组、总记录数）
-// @return error 业务错误信息（查询订单总数失败/查询历史订单失败/参数不合法）
+// GetHistoryOrders 分页查询历史订单列表（已完结/已取消订单）
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
 	var list []models.Order
 	var total int64
 
-	query := config.DB.Model(&models.Order{}).Where("user_id = ? AND order_status IN (3,4)", r.UserId)
-	err := query.Count(&total).Error
+	tx := config.DB.Model(&models.Order{}).
+		Where("user_id = ? AND order_status IN (3,4)", r.UserId)
+	err := tx.Count(&total).Error
 	if err != nil {
 		return nil, errors.New("查询订单总数失败")
 	}
 
-	err = query.
+	err = tx.Scopes(pkg.Paginate(int(r.Page), int(r.PageSize))).
 		Order("created_at DESC").
-		Offset(int((r.Page - 1) * r.PageSize)).
-		Limit(int(r.PageSize)).
 		Find(&list).Error
 	if err != nil {
 		return nil, errors.New("查询历史订单失败")
@@ -332,6 +326,7 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 			OrderStatus:   int32(o.OrderStatus),
 			PayStatus:     int32(o.PayStatus),
 			CreatedAt:     o.CreatedAt.Format(time.RFC3339),
+			UpdatedAt:     o.UpdatedAt.Format(time.RFC3339),
 		})
 	}
 
