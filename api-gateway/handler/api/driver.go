@@ -1,6 +1,11 @@
 package api
 
 import (
+	"fmt"
+	"path/filepath"
+	"strings"
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
@@ -120,4 +125,91 @@ func DriverList(c *gin.Context) {
 		pkg.SuccessResponse(c, r)
 		return
 	}
+}
+
+// CarRegister 车辆信息备案
+// 支持上传车辆外观照片到七牛云，同时提交品牌、型号、颜色、车牌号
+func CarRegister(c *gin.Context) {
+	driverIdStr := c.PostForm("driver_id")
+	plateNo := c.PostForm("plate_no")
+	carBrand := c.PostForm("car_brand")
+	carModel := c.PostForm("car_model")
+	carColor := c.PostForm("car_color")
+	carYearStr := c.PostForm("car_year")
+	seatNumStr := c.PostForm("seat_num")
+	carTypeStr := c.PostForm("car_type")
+
+	// 校验必填字段
+	if driverIdStr == "" || plateNo == "" || carBrand == "" || carModel == "" {
+		pkg.FailResponse(c, "参数缺失: driver_id, plate_no, car_brand, car_model 为必填")
+		return
+	}
+
+	driverId := 0
+	fmt.Sscanf(driverIdStr, "%d", &driverId)
+	carYear := 0
+	fmt.Sscanf(carYearStr, "%d", &carYear)
+	seatNum := 0
+	fmt.Sscanf(seatNumStr, "%d", &seatNum)
+	carType := 0
+	fmt.Sscanf(carTypeStr, "%d", &carType)
+
+	if driverId <= 0 {
+		pkg.FailResponse(c, "driver_id 格式错误")
+		return
+	}
+
+	// 处理车辆外观照片上传（可选）
+	carImgURL := ""
+	file, err := c.FormFile("car_img")
+	if err == nil {
+		// 校验文件大小（最大10MB）
+		if file.Size > 10*1024*1024 {
+			pkg.FailResponse(c, "照片文件大小不能超过10MB")
+			return
+		}
+		// 校验文件扩展名
+		ext := strings.ToLower(filepath.Ext(file.Filename))
+		allowedExts := map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".bmp": true}
+		if !allowedExts[ext] {
+			pkg.FailResponse(c, "不支持的文件格式，仅支持 jpg/jpeg/png/bmp")
+			return
+		}
+		// 上传到七牛云
+		key := fmt.Sprintf("cars/%d/%s_%d%s", driverId, "car_img", time.Now().UnixMilli(), ext)
+		uploader := pkg.NewQiniuUploader()
+		carImgURL, err = uploader.UploadFile(file, key)
+		if err != nil {
+			pkg.FailResponse(c, "照片上传到云存储失败: "+err.Error())
+			return
+		}
+	}
+
+	// 调用 gRPC 保存车辆信息
+	r, err := config.DriverClient.CarRegister(c, &pbd.CarRegisterReq{
+		DriverId:  int64(driverId),
+		PlateNo:   plateNo,
+		CarBrand:  carBrand,
+		CarModel:  carModel,
+		CarColor:  carColor,
+		CarYear:   int32(carYear),
+		SeatNum:   int32(seatNum),
+		CarType:   int32(carType),
+		CarImgUrl: carImgURL,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"car_id":   r.CarId,
+		"msg":      r.Msg,
+		"car_img":  carImgURL,
+		"plate_no": plateNo,
+	})
 }

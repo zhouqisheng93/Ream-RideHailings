@@ -43,6 +43,8 @@ type Order struct {
 	ActualPrice   float64 `gorm:"type:decimal(10,2);comment:实际价格" json:"actual_price"`
 	OrderStatus   int     `gorm:"type:int;comment:订单状态 1-待接单 2-行程中 3-已完成 4-已取消"`
 	PayStatus     int     `gorm:"type:int;comment:支付宝状态 1-待支付 2-已支付 3-取消支付"`
+	DepartureTime int64   `gorm:"type:bigint;comment:出行时间(Unix时间戳)" json:"departure_time"`
+	SpecialNeeds  string  `gorm:"type:varchar(500);comment:特殊需求" json:"special_needs"`
 }
 
 type OrderCartDate struct {

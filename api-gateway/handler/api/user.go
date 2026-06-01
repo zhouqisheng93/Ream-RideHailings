@@ -126,6 +126,32 @@ func UserSearch(c *gin.Context) {
 	}
 }
 
+func RealNameRegister(c *gin.Context) {
+	var form request.RealNameRegisterRequest
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(200, gin.H{
+			"code": 500,
+			"msg":  "请求参数缺失",
+			"data": nil,
+		})
+		return
+	}
+	r, err := config.UserClient.RealNameRegister(c, &pbu.RealNameRegisterReq{
+		UserId: int64(form.UserId),
+		IsName: form.IsName,
+		IdCard: form.IdCard,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
+	}
+}
+
 func Weather(c *gin.Context) {
 	var form request.WeatherRequest
 	// This will infer what binder to use depending on the content-type header.
@@ -218,4 +244,53 @@ func BaiDuFace(c *gin.Context) {
 		"code": 200,
 		"msg":  "人脸添加成功",
 	})
+}
+
+// EmergencyContact 紧急救援
+func EmergencyContact(c *gin.Context) {
+	var form request.EmergencyContactRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.UserClient.EmergencyContact(c, &pbu.EmergencyContactReq{
+		UserId:        int64(form.UserId),
+		OrderNo:       form.OrderNo,
+		EmergencyType: int32(form.EmergencyType),
+		Latitude:      form.Latitude,
+		Longitude:     form.Longitude,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
+	}
+}
+
+// TripShare 行程分享
+func TripShare(c *gin.Context) {
+	var form request.TripShareRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.UserClient.TripShare(c, &pbu.TripShareReq{
+		UserId:  int64(form.UserId),
+		OrderNo: form.OrderNo,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
+	}
 }

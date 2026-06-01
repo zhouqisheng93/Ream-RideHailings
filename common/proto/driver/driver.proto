@@ -123,6 +123,82 @@ message DriverCancelOrderResp {
   int32 new_online_status = 7; // 2=在线
 }
 
+// 证件信息
+message DriverDocumentInfo {
+  int64 id = 1;
+  int64 driver_id = 2;
+  string doc_type = 3;      // 证件类型(driver_license/vehicle_license等)
+  string file_url = 4;      // 文件访问URL
+  string file_name = 5;     // 原始文件名
+  int64 file_size = 6;      // 文件大小
+  int32 status = 7;         // 状态 1-待审核 2-审核通过 3-审核不通过
+  string reject_reason = 8; // 驳回原因
+  string created_at = 9;    // 创建时间
+  string updated_at = 10;   // 更新时间
+}
+
+// 保存证件请求
+message DriverSaveDocumentReq {
+  int64 driver_id = 1;
+  string doc_type = 2;   // 证件类型
+  string file_url = 3;   // 文件URL
+  string file_name = 4;  // 文件名
+  int64 file_size = 5;   // 文件大小
+}
+
+// 保存证件响应
+message DriverSaveDocumentResp {
+  int32 code = 1;
+  string msg = 2;
+  int64 document_id = 3;
+}
+
+// 查询证件请求
+message DriverGetDocumentsReq {
+  int64 driver_id = 1;
+  string doc_type = 2; // 可选，过滤证件类型
+}
+
+// 查询证件响应
+message DriverGetDocumentsResp {
+  int32 code = 1;
+  string msg = 2;
+  repeated DriverDocumentInfo list = 3;
+}
+
+// 审核证件请求
+message DriverAuditDocumentReq {
+  int64 document_id = 1;
+  int32 status = 2;        // 2-通过 3-不通过
+  string reject_reason = 3; // 驳回原因（不通过时必须填写）
+}
+
+// 审核证件响应
+message DriverAuditDocumentResp {
+  int32 code = 1;
+  string msg = 2;
+}
+
+// 车辆备案请求
+message CarRegisterReq {
+  int64 driver_id = 1;       // 司机ID
+  string plate_no = 2;       // 车牌号
+  string car_brand = 3;      // 车辆品牌
+  string car_model = 4;      // 车辆型号
+  string car_color = 5;      // 车辆颜色
+  int32 car_year = 6;        // 出厂年份
+  int32 seat_num = 7;        // 座位数
+  int32 car_type = 8;        // 车辆类型 1-快车 2-专车 3-出租车
+  string car_img_url = 9;    // 车辆外观照片URL
+}
+
+// 车辆备案响应
+message CarRegisterResp {
+  int32 code = 1;
+  string msg = 2;
+  int64 car_id = 3;          // 生成的车辆ID
+}
+
 service Driver {
   rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
   rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
@@ -131,4 +207,10 @@ service Driver {
   rpc DriverAcceptsOrder(DriverAcceptsOrderReq) returns (DriverAcceptsOrderResp);//司机接单
   rpc DriverCompleteTrip(DriverCompleteTripReq) returns (DriverCompleteTripResp);//司机完成行程-订单结算
   rpc DriverCancelOrder(DriverCancelOrderReq) returns (DriverCancelOrderResp);//司机取消订单
+  // 证件管理
+  rpc DriverSaveDocument(DriverSaveDocumentReq) returns (DriverSaveDocumentResp);//保存证件记录
+  rpc DriverGetDocuments(DriverGetDocumentsReq) returns (DriverGetDocumentsResp);//查询司机证件
+  rpc DriverAuditDocument(DriverAuditDocumentReq) returns (DriverAuditDocumentResp);//审核证件
+  // 车辆备案
+  rpc CarRegister(CarRegisterReq) returns (CarRegisterResp);//车辆信息备案
 }

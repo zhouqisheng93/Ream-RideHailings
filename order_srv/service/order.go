@@ -385,6 +385,7 @@ func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*
 
 // TripPublish 顺风车行程发布业务（整合地址解析）
 // Tags TripPublish
+// yxy 5-31
 // @summary 发布顺风车行程（解析起终点地址、创建订单）
 // @parameter 行程发布请求参数（包含用户ID、起点描述、终点描述）
 // @produce 行程发布响应（发布结果、订单号）
@@ -437,6 +438,7 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		OrderNo:       orderNo,
 		UserId:        int(req.UserId),
 		StatusAddress: req.StartPoint.Desc,
+		EndAddress:    req.EndPoint.Desc,
 		StartLng:      startLng,
 		StartLat:      startLat,
 		OrderStatus:   1, // 待接单
@@ -446,6 +448,8 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		Distance:      int(distanceKM),
 		Duration:      int(durationMin),
 		EstimatePrice: estimatedPrice,
+		DepartureTime: req.DepartureTime,
+		SpecialNeeds:  req.SpecialNeeds,
 	}
 
 	if err := config.DB.Create(order).Error; err != nil {
@@ -458,5 +462,112 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		Data: map[string]string{
 			"order_no": orderNo,
 		},
+	}, nil
+}
+
+// CreateComment 创建评价（支持乘客评价司机 / 司机评价乘客双向）
+// yxy 6-1
+func (s *Service) CreateComment(ctx context.Context, req *pbo.CreateCommentReq) (*pbo.CreateCommentResp, error) {
+	if req.OrderId <= 0 && req.OrderNo == "" {
+		return &pbo.CreateCommentResp{Code: 500, Msg: "订单信息不能为空"}, nil
+	}
+	if req.Role != 1 && req.Role != 2 {
+		return &pbo.CreateCommentResp{Code: 500, Msg: "评价角色无效（1-乘客评价司机, 2-司机评价乘客）"}, nil
+	}
+	if req.Score < 1 || req.Score > 5 {
+		return &pbo.CreateCommentResp{Code: 500, Msg: "评分必须在1-5之间"}, nil
+	}
+
+	// 校验订单存在且已完成
+	var order models.Order
+	tx := config.DB.Model(&models.Order{})
+	if req.OrderId > 0 {
+		tx = tx.Where("id = ?", req.OrderId)
+	} else {
+		tx = tx.Where("order_no = ?", req.OrderNo)
+	}
+	if err := tx.First(&order).Error; err != nil {
+		return &pbo.CreateCommentResp{Code: 500, Msg: "订单不存在"}, nil
+	}
+	if order.OrderStatus != models.OrderStatusFinished {
+		return &pbo.CreateCommentResp{Code: 500, Msg: "仅已完成订单可以评价"}, nil
+	}
+
+	// 保存评价
+	comment := &models.Comment{
+		OrderID:  int(req.OrderId),
+		OrderNo:  req.OrderNo,
+		UserID:   int(req.UserId),
+		DriverID: int(req.DriverId),
+		Role:     int(req.Role),
+		Score:    int(req.Score),
+		Content:  req.Content,
+		Tags:     req.Tags,
+		Status:   1,
+	}
+	if err := config.DB.Create(comment).Error; err != nil {
+		return &pbo.CreateCommentResp{Code: 500, Msg: "评价提交失败: " + err.Error()}, nil
+	}
+
+	// 如果是乘客评价司机（role=1），更新司机的平均评分
+	if req.Role == 1 {
+		var avg float64
+		config.DB.Model(&models.Comment{}).
+			Select("COALESCE(AVG(score), 0)").
+			Where("driver_id = ? AND role = 1", req.DriverId).
+			Scan(&avg)
+		config.DB.Model(&models.Driver{}).
+			Where("id = ?", req.DriverId).
+			Update("score", avg)
+	}
+
+	return &pbo.CreateCommentResp{
+		Code:      200,
+		Msg:       "评价提交成功",
+		CommentId: int64(comment.ID),
+	}, nil
+}
+
+// GetComments 查询评价列表
+// yxy 6-1
+func (s *Service) GetComments(ctx context.Context, req *pbo.GetCommentsReq) (*pbo.GetCommentsResp, error) {
+	var list []models.Comment
+	tx := config.DB.Model(&models.Comment{}).Order("created_at DESC")
+	if req.OrderId > 0 {
+		tx = tx.Where("order_id = ?", req.OrderId)
+	}
+	if req.DriverId > 0 {
+		tx = tx.Where("driver_id = ?", req.DriverId)
+	}
+	if req.UserId > 0 {
+		tx = tx.Where("user_id = ?", req.UserId)
+	}
+	if req.Role > 0 {
+		tx = tx.Where("role = ?", req.Role)
+	}
+	if err := tx.Find(&list).Error; err != nil {
+		return &pbo.GetCommentsResp{Code: 500, Msg: "查询评价失败"}, nil
+	}
+
+	var result []*pbo.CommentInfo
+	for _, c := range list {
+		result = append(result, &pbo.CommentInfo{
+			Id:        int64(c.ID),
+			OrderId:   int64(c.OrderID),
+			OrderNo:   c.OrderNo,
+			UserId:    int64(c.UserID),
+			DriverId:  int64(c.DriverID),
+			Role:      int32(c.Role),
+			Score:     int32(c.Score),
+			Content:   c.Content,
+			Tags:      c.Tags,
+			CreatedAt: c.CreatedAt.Format("2006-01-02 15:04:05"),
+		})
+	}
+
+	return &pbo.GetCommentsResp{
+		Code: 200,
+		Msg:  "查询成功",
+		List: result,
 	}, nil
 }

@@ -10,6 +10,8 @@ import (
 	"taxi25k/common/pkg"              //封装工具包
 	pbd "taxi25k/common/proto/driver" //proto包
 	"time"                            //时间处理包
+
+	"gorm.io/gorm"
 )
 
 // 定义空接口
@@ -318,6 +320,9 @@ func (s *Service) DriverAcceptsOrder(ctx context.Context, req *pbd.DriverAccepts
 		NewOnlineStatus: int32(DriverModel.OnlineStatus),
 	}, nil
 }
+func validLngLat(lng, lat float64) bool { //经纬度合法性校验
+	return lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
+}
 
 // DriverCompleteTrip 司机完成行程并触发订单结算
 func (s *Service) DriverCompleteTrip(ctx context.Context, req *pbd.DriverCompleteTripReq) (*pbd.DriverCompleteTripResp, error) {
@@ -327,6 +332,7 @@ func (s *Service) DriverCompleteTrip(ctx context.Context, req *pbd.DriverComplet
 	if req.DriverId <= 0 {
 		return nil, errors.New("司机ID不合法")
 	}
+
 	if !validLngLat(req.EndLng, req.EndLat) {
 		return nil, errors.New("结束经纬度不合法")
 	}
@@ -450,6 +456,67 @@ func (s *Service) DriverCancelOrder(ctx context.Context, req *pbd.DriverCancelOr
 	}, nil
 }
 
-func validLngLat(lng, lat float64) bool {
-	return lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
+// CarRegister 车辆信息备案
+// yxy 6-1
+// 接收司机提交的品牌、型号、颜色、车牌号及车辆外观照片URL
+func (s *Service) CarRegister(ctx context.Context, req *pbd.CarRegisterReq) (*pbd.CarRegisterResp, error) {
+	if req.DriverId <= 0 {
+		return &pbd.CarRegisterResp{Code: 500, Msg: "司机ID不能为空"}, nil
+	}
+	if req.PlateNo == "" {
+		return &pbd.CarRegisterResp{Code: 500, Msg: "车牌号不能为空"}, nil
+	}
+	if req.CarBrand == "" {
+		return &pbd.CarRegisterResp{Code: 500, Msg: "车辆品牌不能为空"}, nil
+	}
+	if req.CarModel == "" {
+		return &pbd.CarRegisterResp{Code: 500, Msg: "车辆型号不能为空"}, nil
+	}
+
+	// 检查司机是否存在
+	var driver models.Driver
+	if err := config.DB.First(&driver, req.DriverId).Error; err != nil {
+		return &pbd.CarRegisterResp{Code: 500, Msg: "司机不存在"}, nil
+	}
+
+	// 构建车辆信息
+	car := models.Car{
+		DriverId: int(req.DriverId),
+		PlateNo:  req.PlateNo,
+		CarBrand: req.CarBrand,
+		CarModel: req.CarModel,
+		CarColor: req.CarColor,
+		CarYear:  int(req.CarYear),
+		SeatNum:  int(req.SeatNum),
+		CarType:  int(req.CarType),
+		CarImg:   req.CarImgUrl,
+		Status:   1, // 默认待审核
+	}
+
+	// 开启事务：保存车辆信息并更新司机关联
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&car).Error; err != nil {
+			return fmt.Errorf("车辆信息保存失败: %w", err)
+		}
+		// 更新司机表的车辆关联信息
+		updates := map[string]interface{}{
+			"car_id":   car.ID,
+			"car_no":   req.PlateNo,
+			"car_type": req.CarType,
+		}
+		if err := tx.Model(&models.Driver{}).Where("id = ?", req.DriverId).Updates(updates).Error; err != nil {
+			return fmt.Errorf("更新司机关联信息失败: %w", err)
+		}
+		return nil
+	})
+
+	if err != nil {
+		return &pbd.CarRegisterResp{Code: 500, Msg: err.Error()}, nil
+	}
+
+	return &pbd.CarRegisterResp{
+		Code:  200,
+		Msg:   "车辆信息备案成功，待审核",
+		CarId: int64(car.ID),
+	}, nil
 }
