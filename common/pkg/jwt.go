@@ -8,19 +8,16 @@ import (
 	"github.com/dgrijalva/jwt-go"
 )
 
-const ()
-
-// TokenHandler是我们获取用户名和密码的处理程序，如果有效，则返回用于将来请求的令牌。
-func TokenHandler(userId string) (string, error) {
-
+// TokenHandler 生成 JWT Token（含用户ID和角色）
+func TokenHandler(userId string, role int) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"userId": userId,
+		"role":   role,
 		"exp":    time.Now().Add(time.Hour * time.Duration(1)).Unix(),
 		"iat":    time.Now().Unix(),
 	})
 	tokenString, err := token.SignedString([]byte(consts.APP_KEY))
 	if err != nil {
-
 		return "", nil
 	}
 	return tokenString, err

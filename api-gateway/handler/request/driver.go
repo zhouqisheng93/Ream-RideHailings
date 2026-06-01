@@ -44,3 +44,21 @@ type CarRegisterRequest struct {
 	SeatNum  int    `form:"seat_num"   json:"seat_num"`
 	CarType  int    `form:"car_type"   json:"car_type"`
 }
+
+// ComplianceAuditRequest 合规审核请求
+type ComplianceAuditRequest struct {
+	DriverId     int    `json:"driver_id"     binding:"required"`
+	AuditAction  int    `json:"audit_action"  binding:"required"` // 1-提交审核 2-审核通过 3-审核驳回
+	RejectReason string `json:"reject_reason"`
+}
+
+// ComplianceStatusRequest 合规状态查询请求
+type ComplianceStatusRequest struct {
+	DriverId int `json:"driver_id" binding:"required"`
+}
+
+// TriggerRemindRequest 手动触发到期提醒请求
+type TriggerRemindRequest struct {
+	Scope    string `json:"scope"     binding:"required"` // all:全量扫描, driver:指定司机
+	DriverId int    `json:"driver_id"`                    // scope=driver时必填
+}

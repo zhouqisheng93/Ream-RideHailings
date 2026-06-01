@@ -11,7 +11,9 @@ import (
 	"taxi25k/RabbitMQ"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
+	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	"taxi25k/common/pkg/consts"
 	pbu "taxi25k/common/proto/user"
 	"time"
 )
@@ -81,11 +83,24 @@ func Login(c *gin.Context) {
 	if err != nil {
 		pkg.FailResponse(c, err.Error())
 		return
-	} else {
-		token, _ := pkg.TokenHandler(strconv.FormatInt(r.Id, 10))
-		pkg.SuccessResponse(c, token)
-		return
 	}
+
+	// 查询用户角色，注入 JWT
+	role := consts.RolePassenger
+	var user models.User
+	if err := config.DB.First(&user, r.Id).Error; err == nil {
+		role = user.Role
+	}
+
+	token, _ := pkg.TokenHandler(strconv.FormatInt(r.Id, 10), role)
+	pkg.SuccessResponse(c, gin.H{
+		"token": token,
+		"user": gin.H{
+			"id":       r.Id,
+			"role":     role,
+			"roleName": consts.RoleName[role],
+		},
+	})
 }
 
 func UserUp(c *gin.Context) {
