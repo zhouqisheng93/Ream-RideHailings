@@ -23,6 +23,7 @@ const (
 	Personnel_ListDrivers_FullMethodName        = "/personnel.Personnel/ListDrivers"
 	Personnel_GetPersonnelDetail_FullMethodName = "/personnel.Personnel/GetPersonnelDetail"
 	Personnel_BatchUpdateStatus_FullMethodName  = "/personnel.Personnel/BatchUpdateStatus"
+	Personnel_DispatcherLogin_FullMethodName    = "/personnel.Personnel/DispatcherLogin"
 )
 
 // PersonnelClient is the client API for Personnel service.
@@ -36,6 +37,8 @@ type PersonnelClient interface {
 	GetPersonnelDetail(ctx context.Context, in *GetPersonnelDetailReq, opts ...grpc.CallOption) (*GetPersonnelDetailResp, error)
 	// 批量更新司机在线状态（调度员）
 	BatchUpdateStatus(ctx context.Context, in *BatchUpdateStatusReq, opts ...grpc.CallOption) (*BatchUpdateStatusResp, error)
+	// 调度员账号密码登录
+	DispatcherLogin(ctx context.Context, in *DispatcherLoginReq, opts ...grpc.CallOption) (*DispatcherLoginResp, error)
 }
 
 type personnelClient struct {
@@ -86,6 +89,16 @@ func (c *personnelClient) BatchUpdateStatus(ctx context.Context, in *BatchUpdate
 	return out, nil
 }
 
+func (c *personnelClient) DispatcherLogin(ctx context.Context, in *DispatcherLoginReq, opts ...grpc.CallOption) (*DispatcherLoginResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DispatcherLoginResp)
+	err := c.cc.Invoke(ctx, Personnel_DispatcherLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PersonnelServer is the server API for Personnel service.
 // All implementations must embed UnimplementedPersonnelServer
 // for forward compatibility.
@@ -97,6 +110,8 @@ type PersonnelServer interface {
 	GetPersonnelDetail(context.Context, *GetPersonnelDetailReq) (*GetPersonnelDetailResp, error)
 	// 批量更新司机在线状态（调度员）
 	BatchUpdateStatus(context.Context, *BatchUpdateStatusReq) (*BatchUpdateStatusResp, error)
+	// 调度员账号密码登录
+	DispatcherLogin(context.Context, *DispatcherLoginReq) (*DispatcherLoginResp, error)
 	mustEmbedUnimplementedPersonnelServer()
 }
 
@@ -118,6 +133,9 @@ func (UnimplementedPersonnelServer) GetPersonnelDetail(context.Context, *GetPers
 }
 func (UnimplementedPersonnelServer) BatchUpdateStatus(context.Context, *BatchUpdateStatusReq) (*BatchUpdateStatusResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchUpdateStatus not implemented")
+}
+func (UnimplementedPersonnelServer) DispatcherLogin(context.Context, *DispatcherLoginReq) (*DispatcherLoginResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method DispatcherLogin not implemented")
 }
 func (UnimplementedPersonnelServer) mustEmbedUnimplementedPersonnelServer() {}
 func (UnimplementedPersonnelServer) testEmbeddedByValue()                   {}
@@ -212,6 +230,24 @@ func _Personnel_BatchUpdateStatus_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Personnel_DispatcherLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DispatcherLoginReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).DispatcherLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_DispatcherLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).DispatcherLogin(ctx, req.(*DispatcherLoginReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Personnel_ServiceDesc is the grpc.ServiceDesc for Personnel service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -234,6 +270,10 @@ var Personnel_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchUpdateStatus",
 			Handler:    _Personnel_BatchUpdateStatus_Handler,
+		},
+		{
+			MethodName: "DispatcherLogin",
+			Handler:    _Personnel_DispatcherLogin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

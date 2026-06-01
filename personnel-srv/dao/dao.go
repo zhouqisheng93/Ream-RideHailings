@@ -58,15 +58,6 @@ func (d *PersonnelDAO) GetPersonnelByUserNo(userNo string) (*models.Personnel, e
 	return &p, nil
 }
 
-//// GetRoleTypesByPersonnelID 获取人员的角色类型列表
-//func (d *PersonnelDAO) GetRoleTypesByPersonnelID(personnelID uint) ([]int32, error) {
-//	var roleTypes []int32
-//	err := d.db.Model(&models.UserRole{}).
-//		Where("personnel_id = ?", personnelID).
-//		Pluck("role_type", &roleTypes).Error
-//	return roleTypes, err
-//}
-
 // dao/personnel.go
 // GetDriverDetailsByPersonnelIDs 批量根据人员id查询司机扩展信息
 func (d *PersonnelDAO) GetDriverDetailsByPersonnelIDs(personnelIDs []uint) (map[uint]*models.Driver, error) {
@@ -124,4 +115,35 @@ func (d *PersonnelDAO) ListDrivers(keyword string, driverType, onlineStatus int3
 		return nil, 0, err
 	}
 	return list, total, nil
+}
+
+// GetRoleTypesByPersonnelID 获取人员的角色类型列表
+func (d *PersonnelDAO) GetRoleTypesByPersonnelID(personnelID uint) ([]int32, error) {
+	var roleTypes []int32
+	err := d.db.Model(&models.UserRole{}).
+		Where("personnel_id = ?", personnelID).
+		Pluck("role_type", &roleTypes).Error //Pluck：GORM 专用函数，只查询指定一列，直接映射到切片，不用定义完整结构体，性能更高
+	return roleTypes, err
+}
+
+// GetDriverExtByPersonnelID 根据人员ID查询司机扩展信息
+func (d *PersonnelDAO) GetDriverExtByPersonnelID(personnelID uint) (*models.DriverExt, error) {
+	var de models.DriverExt
+	// 根据人员ID，从user_role角色关联表取出所有role_type
+	err := d.db.
+		Where("personnel_id = ?", personnelID).
+		Preload("Vehicle"). //Preload 是 GORM 预加载，执行一条 SQL JOIN 两张表，一次性把司机信息 + 车辆信息查出来
+		First(&de).Error
+	if err != nil {
+		return nil, err
+	}
+	return &de, nil
+}
+
+// BatchUpdateDriverOnlineStatus 批量更新司机在线状态
+func (d *PersonnelDAO) BatchUpdateDriverOnlineStatus(personnelIDs []int64, status int32) (int64, error) {
+	result := d.db.Model(&models.DriverExt{}).
+		Where("personnel_id IN ?", personnelIDs).
+		Update("online_status", status)
+	return result.RowsAffected, result.Error
 }

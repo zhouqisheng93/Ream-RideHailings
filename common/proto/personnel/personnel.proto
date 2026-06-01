@@ -103,6 +103,17 @@ message BatchUpdateStatusResp {
   int64  updated_count = 3;
 }
 
+message DispatcherLoginReq {
+  string username = 1;
+  string password = 2;
+}
+
+message DispatcherLoginResp {
+  int32  code    = 1;
+  string message = 2;
+  string token   = 3;
+  int64  user_id = 4;
+}
 
 service Personnel {
   rpc Greet(StreamReq) returns (StreamResp);
@@ -112,4 +123,6 @@ service Personnel {
   rpc GetPersonnelDetail(GetPersonnelDetailReq) returns (GetPersonnelDetailResp);
   // 批量更新司机在线状态（调度员）
   rpc BatchUpdateStatus(BatchUpdateStatusReq) returns (BatchUpdateStatusResp);
+  // 调度员账号密码登录
+  rpc DispatcherLogin(DispatcherLoginReq) returns (DispatcherLoginResp);
 }
