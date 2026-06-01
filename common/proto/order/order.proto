@@ -139,6 +139,55 @@ message TripPublishRequest {
   Point start_point = 2;
   Point end_point = 3;
   int64 departure_time = 4; // 时间戳
+  string special_needs = 5; // 特殊需求（如：需要儿童座椅、携带宠物等）
+}
+
+// 评价请求
+message CreateCommentReq {
+  int64 order_id = 1;     // 订单ID
+  string order_no = 2;    // 订单编号
+  int64 user_id = 3;      // 评价人用户ID
+  int64 driver_id = 4;    // 被评价方ID
+  int32 role = 5;         // 评价角色 1-乘客评价司机 2-司机评价乘客
+  int32 score = 6;        // 评分 1-5
+  string content = 7;     // 评价内容
+  string tags = 8;        // 评价标签（如：准时,态度好）
+}
+
+// 评价响应
+message CreateCommentResp {
+  int32 code = 1;
+  string msg = 2;
+  int64 comment_id = 3;
+}
+
+// 查询评价请求
+message GetCommentsReq {
+  int64 order_id = 1;   // 按订单查询
+  int64 driver_id = 2;  // 按司机查询（查司机收到的乘客评价）
+  int64 user_id = 3;    // 按用户查询（查用户收到的司机评价）
+  int32 role = 4;       // 按角色过滤 1-乘客评价 2-司机评价
+}
+
+// 评价信息
+message CommentInfo {
+  int64 id = 1;
+  int64 order_id = 2;
+  string order_no = 3;
+  int64 user_id = 4;
+  int64 driver_id = 5;
+  int32 role = 6;
+  int32 score = 7;
+  string content = 8;
+  string tags = 9;
+  string created_at = 10;
+}
+
+// 查询评价响应
+message GetCommentsResp {
+  int32 code = 1;
+  string msg = 2;
+  repeated CommentInfo list = 3;
 }
 
 
@@ -215,4 +264,7 @@ service Order {
   // 行程结束结算
   rpc CompleteOrder(CompleteOrderReq) returns (CompleteOrderResp);
 
+  // 评价反馈
+  rpc CreateComment(CreateCommentReq) returns (CreateCommentResp);
+  rpc GetComments(GetCommentsReq) returns (GetCommentsResp);
 }

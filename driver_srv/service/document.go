@@ -14,6 +14,7 @@ type DocumentService struct {
 	pkg.UnimplementedDocumentServer
 }
 
+// yxy 5-31
 // DriverSaveDocument 保存证件记录
 // 在API Gateway完成七牛云上传后调用此方法保存元数据到数据库
 func (s *DocumentService) DriverSaveDocument(ctx context.Context, req *pkg.DriverSaveDocumentReq) (*pkg.DriverSaveDocumentResp, error) {

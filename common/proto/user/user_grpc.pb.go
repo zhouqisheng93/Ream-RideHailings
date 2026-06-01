@@ -25,6 +25,8 @@ const (
 	User_UserUp_FullMethodName           = "/user.User/UserUp"
 	User_UserSearch_FullMethodName       = "/user.User/UserSearch"
 	User_RealNameRegister_FullMethodName = "/user.User/RealNameRegister"
+	User_EmergencyContact_FullMethodName = "/user.User/EmergencyContact"
+	User_TripShare_FullMethodName        = "/user.User/TripShare"
 )
 
 // UserClient is the client API for User service.
@@ -37,6 +39,9 @@ type UserClient interface {
 	UserUp(ctx context.Context, in *UserUpReq, opts ...grpc.CallOption) (*UserUpResp, error)
 	UserSearch(ctx context.Context, in *UserSearchReq, opts ...grpc.CallOption) (*UserSearchResp, error)
 	RealNameRegister(ctx context.Context, in *RealNameRegisterReq, opts ...grpc.CallOption) (*RealNameRegisterResp, error)
+	// 安全交互
+	EmergencyContact(ctx context.Context, in *EmergencyContactReq, opts ...grpc.CallOption) (*EmergencyContactResp, error)
+	TripShare(ctx context.Context, in *TripShareReq, opts ...grpc.CallOption) (*TripShareResp, error)
 }
 
 type userClient struct {
@@ -107,6 +112,26 @@ func (c *userClient) RealNameRegister(ctx context.Context, in *RealNameRegisterR
 	return out, nil
 }
 
+func (c *userClient) EmergencyContact(ctx context.Context, in *EmergencyContactReq, opts ...grpc.CallOption) (*EmergencyContactResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EmergencyContactResp)
+	err := c.cc.Invoke(ctx, User_EmergencyContact_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userClient) TripShare(ctx context.Context, in *TripShareReq, opts ...grpc.CallOption) (*TripShareResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TripShareResp)
+	err := c.cc.Invoke(ctx, User_TripShare_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServer is the server API for User service.
 // All implementations must embed UnimplementedUserServer
 // for forward compatibility
@@ -117,6 +142,9 @@ type UserServer interface {
 	UserUp(context.Context, *UserUpReq) (*UserUpResp, error)
 	UserSearch(context.Context, *UserSearchReq) (*UserSearchResp, error)
 	RealNameRegister(context.Context, *RealNameRegisterReq) (*RealNameRegisterResp, error)
+	// 安全交互
+	EmergencyContact(context.Context, *EmergencyContactReq) (*EmergencyContactResp, error)
+	TripShare(context.Context, *TripShareReq) (*TripShareResp, error)
 	mustEmbedUnimplementedUserServer()
 }
 
@@ -141,6 +169,12 @@ func (UnimplementedUserServer) UserSearch(context.Context, *UserSearchReq) (*Use
 }
 func (UnimplementedUserServer) RealNameRegister(context.Context, *RealNameRegisterReq) (*RealNameRegisterResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RealNameRegister not implemented")
+}
+func (UnimplementedUserServer) EmergencyContact(context.Context, *EmergencyContactReq) (*EmergencyContactResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EmergencyContact not implemented")
+}
+func (UnimplementedUserServer) TripShare(context.Context, *TripShareReq) (*TripShareResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TripShare not implemented")
 }
 func (UnimplementedUserServer) mustEmbedUnimplementedUserServer() {}
 
@@ -263,6 +297,42 @@ func _User_RealNameRegister_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _User_EmergencyContact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EmergencyContactReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).EmergencyContact(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_EmergencyContact_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).EmergencyContact(ctx, req.(*EmergencyContactReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _User_TripShare_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TripShareReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).TripShare(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_TripShare_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).TripShare(ctx, req.(*TripShareReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // User_ServiceDesc is the grpc.ServiceDesc for User service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -293,6 +363,14 @@ var User_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RealNameRegister",
 			Handler:    _User_RealNameRegister_Handler,
+		},
+		{
+			MethodName: "EmergencyContact",
+			Handler:    _User_EmergencyContact_Handler,
+		},
+		{
+			MethodName: "TripShare",
+			Handler:    _User_TripShare_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

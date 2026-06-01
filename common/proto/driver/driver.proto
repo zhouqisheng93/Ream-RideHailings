@@ -179,6 +179,26 @@ message DriverAuditDocumentResp {
   string msg = 2;
 }
 
+// 车辆备案请求
+message CarRegisterReq {
+  int64 driver_id = 1;       // 司机ID
+  string plate_no = 2;       // 车牌号
+  string car_brand = 3;      // 车辆品牌
+  string car_model = 4;      // 车辆型号
+  string car_color = 5;      // 车辆颜色
+  int32 car_year = 6;        // 出厂年份
+  int32 seat_num = 7;        // 座位数
+  int32 car_type = 8;        // 车辆类型 1-快车 2-专车 3-出租车
+  string car_img_url = 9;    // 车辆外观照片URL
+}
+
+// 车辆备案响应
+message CarRegisterResp {
+  int32 code = 1;
+  string msg = 2;
+  int64 car_id = 3;          // 生成的车辆ID
+}
+
 service Driver {
   rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
   rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
@@ -191,4 +211,6 @@ service Driver {
   rpc DriverSaveDocument(DriverSaveDocumentReq) returns (DriverSaveDocumentResp);//保存证件记录
   rpc DriverGetDocuments(DriverGetDocumentsReq) returns (DriverGetDocumentsResp);//查询司机证件
   rpc DriverAuditDocument(DriverAuditDocumentReq) returns (DriverAuditDocumentResp);//审核证件
+  // 车辆备案
+  rpc CarRegister(CarRegisterReq) returns (CarRegisterResp);//车辆信息备案
 }

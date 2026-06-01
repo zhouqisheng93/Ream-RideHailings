@@ -33,6 +33,7 @@ func MysqlInit() {
 		&models.Driver{},         //司机表
 		&models.Payment{},        //支付表
 		&models.DriverDocument{}, //司机证件表
+		&models.SafetyEvent{},    //安全事件表
 		//&models.Message{}, //消息表
 	)
 	if err != nil {

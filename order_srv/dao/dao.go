@@ -106,3 +106,39 @@ func (dao *OrderDAO) FindOrdersByCondition(condition map[string]interface{}, pag
 	}
 	return list, total, nil
 }
+
+// CreateComment 创建评价
+func (dao *OrderDAO) CreateComment(comment *models.Comment) error {
+	return dao.db.Create(comment).Error
+}
+
+// GetComments 查询评价列表
+// 支持按 order_id / driver_id / user_id / role 过滤
+func (dao *OrderDAO) GetComments(orderID, driverID, userID int64, role int32) ([]models.Comment, error) {
+	var list []models.Comment
+	tx := dao.db.Model(&models.Comment{}).Order("created_at DESC")
+	if orderID > 0 {
+		tx = tx.Where("order_id = ?", orderID)
+	}
+	if driverID > 0 {
+		tx = tx.Where("driver_id = ?", driverID)
+	}
+	if userID > 0 {
+		tx = tx.Where("user_id = ?", userID)
+	}
+	if role > 0 {
+		tx = tx.Where("role = ?", role)
+	}
+	err := tx.Find(&list).Error
+	return list, err
+}
+
+// GetAverageScoreByDriver 查询司机的平均评分
+func (dao *OrderDAO) GetAverageScoreByDriver(driverID int64) (float64, error) {
+	var avg float64
+	err := dao.db.Model(&models.Comment{}).
+		Select("COALESCE(AVG(score), 0)").
+		Where("driver_id = ? AND role = 1", driverID).
+		Scan(&avg).Error
+	return avg, err
+}

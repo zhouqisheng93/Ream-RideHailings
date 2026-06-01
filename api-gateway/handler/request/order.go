@@ -51,9 +51,30 @@ type TripPublishRequest struct {
 	StartAddress  string `json:"start_address" binding:"required"`
 	EndAddress    string `json:"end_address" binding:"required"`
 	DepartureTime int64  `json:"departure_time" binding:"required"`
+	SpecialNeeds  string `json:"special_needs"` // 特殊需求（如：需要儿童座椅、携带宠物等）
 }
 type CompleteOrderRequest struct {
 	OrderNo       string `form:"order_no" json:"order_no" xml:"order_no" binding:"required"`
 	ActualMeters  int32  `form:"actual_meters" json:"actual_meters" xml:"actual_meters" binding:"required"`
 	ActualSeconds int32  `form:"actual_seconds" json:"actual_seconds" xml:"actual_seconds" binding:"required"`
+}
+
+// CreateCommentRequest 创建评价请求
+type CreateCommentRequest struct {
+	OrderID  int    `json:"order_id" binding:"required"`
+	OrderNo  string `json:"order_no" binding:"required"`
+	UserID   int    `json:"user_id" binding:"required"`
+	DriverID int    `json:"driver_id" binding:"required"`
+	Role     int    `json:"role" binding:"required"`     // 1-乘客评价司机 2-司机评价乘客
+	Score    int    `json:"score" binding:"required"`    // 评分 1-5
+	Content  string `json:"content"`                     // 评价内容
+	Tags     string `json:"tags"`                        // 评价标签
+}
+
+// GetCommentsRequest 查询评价请求
+type GetCommentsRequest struct {
+	OrderID  int    `json:"order_id"`  // 按订单查询
+	DriverID int    `json:"driver_id"` // 按司机查询
+	UserID   int    `json:"user_id"`   // 按用户查询
+	Role     int    `json:"role"`      // 按角色过滤 1-乘客评价 2-司机评价
 }

@@ -9,6 +9,7 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	"taxi25k/common/pkg/consts"
 	pb "taxi25k/common/proto/user"
 	"taxi25k/user-srv/dao"
 	"time"
@@ -162,8 +163,36 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 	return &pb.UserUpResp{Success: true}, nil
 }
 
+// UserSearch 用户搜索/查询业务
+// Tags UserSearch
+// @summary 根据条件搜索查询用户列表
+// @parameter 用户搜索请求参数（包含搜索条件、分页参数）
+// @produce 用户搜索结果响应（用户信息列表）
+// @return error 业务错误信息（查询失败）
+
+func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
+	list, err := s.getUserDAO().SearchUsers(r)
+	if err != nil {
+		return nil, errors.New("查询失败")
+	}
+	var userdata []*pb.UserSearchData
+	for _, v := range list {
+		data := &pb.UserSearchData{
+			Id:       int64(v.ID),
+			NickName: v.NickName,
+			Avatar:   v.Avatar,
+			IdCard:   v.IdCard,
+			IsName:   v.IsName,
+			Status:   int64(v.Status),
+		}
+		userdata = append(userdata, data)
+	}
+	return &pb.UserSearchResp{List: userdata}, nil
+}
+
 // RealNameRegister 用户实名注册业务
 // Tags RealNameRegister
+// yxy 5-30
 // @summary 用户实名注册（调用第三方接口校验姓名+身份证号、更新实名信息）
 // @parameter 实名注册请求参数（包含用户ID、真实姓名、身份证号）
 // @produce 实名注册响应（注册结果及消息）
@@ -233,29 +262,107 @@ func validateIdCard(idCard string) bool {
 	return false
 }
 
-// UserSearch 用户搜索/查询业务
-// Tags UserSearch
-// @summary 根据条件搜索查询用户列表
-// @parameter 用户搜索请求参数（包含搜索条件、分页参数）
-// @produce 用户搜索结果响应（用户信息列表）
-// @return error 业务错误信息（查询失败）
+// EmergencyContact 紧急救援
+// 支持联系客服和一键报警，记录安全事件到数据库
+// yxy 6-1
+func (s *Service) EmergencyContact(ctx context.Context, r *pb.EmergencyContactReq) (*pb.EmergencyContactResp, error) {
+	if r.UserId <= 0 {
+		return &pb.EmergencyContactResp{Success: false, Message: "用户ID不能为空"}, nil
+	}
+	if r.EmergencyType != 1 && r.EmergencyType != 2 {
+		return &pb.EmergencyContactResp{Success: false, Message: "紧急事件类型无效（1-联系客服, 2-一键报警）"}, nil
+	}
 
-func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
-	list, err := s.getUserDAO().SearchUsers(r)
-	if err != nil {
-		return nil, errors.New("查询失败")
+	// 记录安全事件到数据库
+	event := &models.SafetyEvent{
+		UserID:      uint(r.UserId),
+		OrderNo:     r.OrderNo,
+		EventType:   int(r.EmergencyType),
+		Latitude:    r.Latitude,
+		Longitude:   r.Longitude,
+		Status:      consts.SafetyEventStatusPending,
+		Description: "",
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
 	}
-	var userdata []*pb.UserSearchData
-	for _, v := range list {
-		data := &pb.UserSearchData{
-			Id:       int64(v.ID),
-			NickName: v.NickName,
-			Avatar:   v.Avatar,
-			IdCard:   v.IdCard,
-			IsName:   v.IsName,
-			Status:   int64(v.Status),
+
+	// 根据事件类型设置描述和紧急联系电话
+	var emergencyPhone, description string
+	if r.EmergencyType == 1 {
+		emergencyPhone = "400-123-4567" // 平台客服热线
+		description = "已收到您的求助信息，客服人员将尽快与您联系，请保持手机畅通。"
+		event.Description = "用户联系客服"
+	} else {
+		emergencyPhone = "110" // 报警电话
+		description = "已向警方发送求助信号，请保持冷静，注意自身安全。如情况紧急请直接拨打110。"
+		event.Description = "用户一键报警"
+	}
+
+	if err := config.DB.Create(event).Error; err != nil {
+		return &pb.EmergencyContactResp{Success: false, Message: "记录安全事件失败"}, nil
+	}
+
+	return &pb.EmergencyContactResp{
+		Success:        true,
+		Message:        description,
+		EmergencyPhone: emergencyPhone,
+	}, nil
+}
+
+// TripShare 行程分享
+// 获取当前行程的司机信息和车辆信息用于分享给亲友
+// yxy 6-1
+func (s *Service) TripShare(ctx context.Context, r *pb.TripShareReq) (*pb.TripShareResp, error) {
+	if r.UserId <= 0 {
+		return &pb.TripShareResp{Success: false, Message: "用户ID不能为空"}, nil
+	}
+	if r.OrderNo == "" {
+		return &pb.TripShareResp{Success: false, Message: "订单号不能为空"}, nil
+	}
+
+	// 1. 查询订单信息
+	var order models.Order
+	if err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error; err != nil {
+		return &pb.TripShareResp{Success: false, Message: "订单不存在或不属于当前用户"}, nil
+	}
+
+	// 订单必须有司机接单才能分享
+	if order.DriverId <= 0 {
+		return &pb.TripShareResp{Success: false, Message: "当前行程尚无司机接单，暂无法分享"}, nil
+	}
+
+	// 2. 查询司机信息
+	var driver models.Driver
+	if err := config.DB.Where("id = ?", order.DriverId).First(&driver).Error; err != nil {
+		return &pb.TripShareResp{Success: false, Message: "司机信息查询失败"}, nil
+	}
+
+	// 3. 查询车辆信息
+	var car models.Car
+	carInfo := &pb.TripShareResp{}
+	if order.CarId > 0 {
+		if err := config.DB.Where("id = ?", order.CarId).First(&car).Error; err == nil {
+			carInfo.PlateNo = car.PlateNo
+			carInfo.CarBrand = car.CarBrand
+			carInfo.CarModel = car.CarModel
+			carInfo.CarColor = car.CarColor
 		}
-		userdata = append(userdata, data)
 	}
-	return &pb.UserSearchResp{List: userdata}, nil
+
+	// 4. 模拟生成分享链接
+	shareURL := fmt.Sprintf("https://taxi25k.com/share?order_no=%s", r.OrderNo)
+
+	return &pb.TripShareResp{
+		Success:     true,
+		Message:     "获取行程信息成功",
+		DriverName:  driver.Name,
+		DriverPhone: driver.Phone,
+		PlateNo:     carInfo.PlateNo,
+		CarBrand:    carInfo.CarBrand,
+		CarModel:    carInfo.CarModel,
+		CarColor:    carInfo.CarColor,
+		Latitude:    driver.CurrentLat,
+		Longitude:   driver.CurrentLng,
+		ShareUrl:    shareURL,
+	}, nil
 }

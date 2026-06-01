@@ -35,7 +35,7 @@ type QiniuUploader struct {
 func NewQiniuUploader() *QiniuUploader {
 	return &QiniuUploader{
 		accessKey: config.ConfigData.AccessKey,
-		secretKey: config.ConfigData.SecretKey,
+		secretKey: config.ConfigData.AccessKey,
 		bucket:    config.ConfigData.Bucket,
 		domain:    config.ConfigData.Url,
 		client: &http.Client{
@@ -48,7 +48,7 @@ func NewQiniuUploader() *QiniuUploader {
 func (u *QiniuUploader) generateUploadToken(key string) string {
 	// 构造 putPolicy
 	putPolicy := map[string]interface{}{
-		"scope": u.bucket + ":" + key,
+		"scope":    u.bucket + ":" + key,
 		"deadline": time.Now().Add(1 * time.Hour).Unix(),
 	}
 	policyJSON, _ := json.Marshal(putPolicy)
