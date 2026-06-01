@@ -2,11 +2,15 @@ package srv_client
 
 import (
 	"fmt"
-	"google.golang.org/grpc"
+	"log"
 	"taxi25k/common/config"
 	pbs "taxi25k/common/proto/map"
 
+	couponPb "taxi25k/common/proto/coupon"
 	pbd "taxi25k/common/proto/driver"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 
 	pbo "taxi25k/common/proto/order"
 
@@ -18,6 +22,7 @@ func GrpcInit() {
 	driverGrpcInit() //司机服务端
 	orderGrpcInit()  //订单服务端
 	mapGrpcInit()
+	couponGrpcInit()
 
 }
 
@@ -56,7 +61,18 @@ func orderGrpcInit() {
 	// 2. 实例化gRPC客户端
 	config.OrderClient = pbo.NewOrderClient(conn)
 
-} // 订单服务端
+}
+
+// 优惠卷服务
+func couponGrpcInit() {
+	conn, err := grpc.NewClient(":50058", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatalf("did not connect: %v", err)
+	}
+	config.CouponClient = couponPb.NewCouponServiceClient(conn)
+}
+
+// 订单服务端
 func mapGrpcInit() {
 
 	conn, err := grpc.Dial("127.0.0.1:50059", grpc.WithInsecure())

@@ -1,7 +1,6 @@
 package router
 
 import (
-	"net/http"
 	"taxi25k/api-gateway/handler/api"
 	"taxi25k/common/middleware"
 
@@ -9,12 +8,13 @@ import (
 )
 
 func Router(r *gin.Engine) {
-	r.GET("/", func(c *gin.Context) {
-		c.String(http.StatusOK, "hello World!")
-	})
-	r.POST("/sms", api.Sms)           //短信验证码
-	r.POST("/register", api.Register) //用户注册
-	r.POST("/login", api.Login)       //用户登录
+	r.POST("/sms", api.Sms)                        //短信验证码
+	r.POST("/register", api.Register)              //用户注册
+	r.POST("/login", api.Login)                    //用户登录
+	r.POST("/coupon", api.CouponAdd)               //优惠卷添加
+	r.POST("/coupon/issue", api.CouponIssue)       //管理员发放优惠卷
+	r.POST("/coupon/display", api.CouponDisplay)   //优惠卷展示
+	r.POST("/coupon/validate", api.CouponValidate) //优惠券校验与试算
 	auth := r.Group("/auth").Use(middleware.MiddleWare())
 	{
 		auth.POST("/update/location", api.DriverUpdateLocation)      //司机更新位置
