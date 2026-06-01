@@ -33,6 +33,13 @@ func MysqlInit() {
 		&models.Driver{},  //司机表
 		&models.Payment{}, //支付表
 		//&models.Message{}, //消息表
+		&models.Personnel{},  //统一人员基础表
+		&models.Role{},       //角色表
+		&models.UserRole{},   //用户角色关联表
+		&models.DriverExt{},  //司机详情扩展表
+		&models.Vehicle{},    //车辆信息表
+		&models.ImportLog{},  //导入日志表
+		&models.Permission{}, //接口权限配置表
 	)
 	if err != nil {
 		panic(err)

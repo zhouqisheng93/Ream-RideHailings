@@ -1,0 +1,80 @@
+package models
+
+import "gorm.io/gorm"
+
+// Personnel 统一人员基础表（所有角色共用：员工/司机/调度/验票/乘客）
+type Personnel struct {
+	gorm.Model
+	UserNo   string `gorm:"column:user_no;type:varchar(32);unique;not null;comment:人员编号"`
+	Name     string `gorm:"column:name;type:varchar(32);not null;comment:姓名"`
+	Phone    string `gorm:"column:phone;type:varchar(11);unique;not null;index;comment:手机号"`
+	IDCard   string `gorm:"column:id_card;type:varchar(18);unique;not null;comment:身份证号"`
+	Password string `gorm:"column:password;type:varchar(64);comment:登录密码(员工/调度使用)"`
+	Status   int8   `gorm:"column:status;type:tinyint;default:1;not null;comment:账号状态 1正常 0禁用"`
+
+	// 关联关系
+	DriverDetail *DriverExt  `gorm:"foreignKey:PersonnelID"` // 一对一司机扩展信息
+	UserRoles    []UserRole  `gorm:"foreignKey:PersonnelID"` // 一人多角色
+	ImportLogs   []ImportLog `gorm:"foreignKey:OperatorID"`  // 导入日志
+}
+
+// Role 角色表（系统固定5大角色）
+type Role struct {
+	gorm.Model
+	RoleCode string `gorm:"column:role_code;type:varchar(32);unique;not null;comment:角色编码"`
+	RoleName string `gorm:"column:role_name;type:varchar(32);not null;comment:角色名称"`
+	RoleType int32  `gorm:"column:role_type;type:int;unique;not null;comment:角色类型 1企业员工 2司机 3调度员 4验票员 5乘客"`
+}
+
+// UserRole 用户角色关联表（实现一人多角色）
+type UserRole struct {
+	gorm.Model
+	PersonnelID uint  `gorm:"column:personnel_id;type:bigint;not null;index;comment:人员ID"`
+	RoleID      uint  `gorm:"column:role_id;type:bigint;not null;comment:角色ID"`
+	RoleType    int32 `gorm:"column:role_type;type:int;not null;comment:角色类型"`
+}
+
+// DriverExt 司机详情扩展表（对应 driver_details）
+type DriverExt struct {
+	gorm.Model
+	PersonnelID   uint    `gorm:"column:personnel_id;type:bigint;unique;not null;index;comment:人员ID"`
+	DriverType    int32   `gorm:"column:driver_type;type:int;default:0;comment:司机类型 1班车 2接送 3顺风车"`
+	OnlineStatus  int32   `gorm:"column:online_status;type:int;default:0;comment:在线状态 0离线 1在线"`
+	Score         float64 `gorm:"column:score;type:decimal(2,1);default:5.0;comment:服务评分 0.0~5.0"`
+	DriverLicense string  `gorm:"column:driver_license;type:varchar(20);comment:驾驶证号"`
+	VehicleID     uint    `gorm:"column:vehicle_id;type:bigint;comment:车辆ID"`
+
+	// 关联
+	Vehicle *Vehicle `gorm:"foreignKey:VehicleID"`
+}
+
+func (DriverExt) TableName() string {
+	return "driver_details"
+}
+
+// Vehicle 车辆信息表
+type Vehicle struct {
+	gorm.Model
+	CarNo    string `gorm:"column:car_no;type:varchar(15);unique;not null;comment:车牌号"`
+	CarModel string `gorm:"column:car_model;type:varchar(32);comment:车型"`
+	Color    string `gorm:"column:color;type:varchar(16);comment:颜色"`
+}
+
+// ImportLog 数据导入日志表
+type ImportLog struct {
+	gorm.Model
+	OperatorID   uint   `gorm:"column:operator_id;type:bigint;not null;comment:操作人ID"`
+	FileName     string `gorm:"column:file_name;type:varchar(128);comment:文件名"`
+	FileType     string `gorm:"column:file_type;type:varchar(16);comment:文件类型"`
+	TotalCount   int64  `gorm:"column:total_count;type:bigint;comment:总条数"`
+	SuccessCount int64  `gorm:"column:success_count;type:bigint;comment:成功条数"`
+	FailCount    int64  `gorm:"column:fail_count;type:bigint;comment:失败条数"`
+	ErrorDetail  string `gorm:"column:error_detail;type:text;comment:错误详情JSON"`
+}
+
+// Permission 接口权限配置表
+type Permission struct {
+	gorm.Model
+	MethodName string `gorm:"column:method_name;type:varchar(128);not null;comment:gRPC方法全名"`
+	RoleType   int32  `gorm:"column:role_type;type:int;not null;comment:允许访问的角色类型"`
+}
