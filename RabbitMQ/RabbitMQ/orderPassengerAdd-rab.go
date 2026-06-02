@@ -12,11 +12,11 @@ import (
 	"github.com/streadway/amqp"
 )
 
-// 连接信息amqp://kuteng:kuteng@127.0.0.1:5672/kuteng这个信息是固定不变的amqp://事固定参数后面两个是用户名密码ip地址端口号Virtual Host
+
 const MQURL = "amqp://2310A:2310A@115.190.243.4:5672/2310A"
 const OrderPassengerAdd = "2310A_order_passenger_add"
 
-// rabbitMQ结构体
+
 type RabbitMQ struct {
 	conn    *amqp.Connection
 	channel *amqp.Channel
@@ -30,18 +30,18 @@ type RabbitMQ struct {
 	Mqurl string
 }
 
-// 创建结构体实例
+
 func NewRabbitMQ(queueName string, exchange string, key string) *RabbitMQ {
 	return &RabbitMQ{QueueName: queueName, Exchange: exchange, Key: key, Mqurl: MQURL}
 }
 
-// 断开channel 和 connection
+
 func (r *RabbitMQ) Destory() {
 	r.channel.Close()
 	r.conn.Close()
 }
 
-// 错误处理函数
+
 func (r *RabbitMQ) failOnErr(err error, message string) {
 	if err != nil {
 		log.Fatalf("%s:%s", message, err)
@@ -49,7 +49,7 @@ func (r *RabbitMQ) failOnErr(err error, message string) {
 	}
 }
 
-// 创建简单模式下RabbitMQ实例
+
 func NewRabbitMQSimple(queueName string) *RabbitMQ {
 	//创建RabbitMQ实例
 	rabbitmq := NewRabbitMQ(queueName, "", "")
@@ -64,7 +64,7 @@ func NewRabbitMQSimple(queueName string) *RabbitMQ {
 	return rabbitmq
 }
 
-// 直接模式队列生产
+
 func (r *RabbitMQ) PublishSimple(message string) {
 	//1.申请队列，如果队列不存在会自动创建，存在则跳过创建
 	_, err := r.channel.QueueDeclare(
@@ -97,7 +97,7 @@ func (r *RabbitMQ) PublishSimple(message string) {
 		})
 }
 
-// simple 模式下消费者
+
 func (r *RabbitMQ) OrderPassengerAddConsume() {
 	//1.申请队列，如果队列不存在会自动创建，存在则跳过创建
 	q, err := r.channel.QueueDeclare(

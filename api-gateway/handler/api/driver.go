@@ -7,11 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
 	"taxi25k/common/pkg"
 	pbd "taxi25k/common/proto/driver"
+
+	"github.com/gin-gonic/gin"
 )
 
 // 司机注册
@@ -295,6 +296,7 @@ func ComplianceStatus(c *gin.Context) {
 	}
 	pkg.SuccessResponse(c, r)
 }
+<<<<<<< HEAD
 
 // TriggerRemind 手动触发车辆到期提醒扫描
 // scope=all: 全量扫描所有车辆; scope=driver: 扫描指定司机
@@ -332,3 +334,5 @@ func ComplianceStatus(c *gin.Context) {
 //}
 //
 //
+=======
+>>>>>>> master

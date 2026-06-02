@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gorm.io/gorm"
 	"log"
 	"strconv"
+	"strings"
 	rabiitmq "taxi25k/RabbitMQ"
 	"taxi25k/RabbitMQ/RabbitMQ"
 	"taxi25k/common/config"
@@ -16,6 +16,8 @@ import (
 	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
 	"taxi25k/order_srv/dao"
+
+	"gorm.io/gorm"
 
 	"time"
 
@@ -64,13 +66,59 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 		return nil, errors.New("订单号生成失败")
 	}
 
+	var discount float64
+
+	if r.Type == 1 {
+		var couponRecord models.CouponRecord
+		if err := couponRecord.CouponRecordFind(config.DB, r.UserId); err != nil {
+			return nil, fmt.Errorf("用户优惠券查询失败: %v", err)
+		}
+
+		var timeLocation models.TimeLocation
+		if err := timeLocation.FirstTimeLocation(config.DB, couponRecord.TimeLocationID); err != nil {
+			return nil, fmt.Errorf("优惠券规则查询失败: %v", err)
+		}
+
+		if len(timeLocation.TimeLocationRule.Cities) > 0 &&
+			timeLocation.TimeLocationRule.Cities[0] == "全国" {
+			discount = timeLocation.Value
+			couponRecord.Status = 2
+			if err := couponRecord.UpdateStatus(config.DB); err != nil {
+				return nil, fmt.Errorf("优惠券状态修改失败: %v", err)
+			}
+		} else {
+			city := pkg.ReverseGeocoding(r.StatusAddress)
+
+			matched := false
+			for _, c := range timeLocation.TimeLocationRule.Cities {
+				if strings.Contains(city, c) || strings.Contains(c, city) {
+					discount = timeLocation.Value
+					couponRecord.Status = 2
+					if err := couponRecord.UpdateStatus(config.DB); err != nil {
+						return nil, fmt.Errorf("优惠券状态修改失败: %v", err)
+					}
+					matched = true
+					break
+				}
+			}
+
+			if !matched {
+				// 地址不在可用城市范围内，明确处理
+				return nil, fmt.Errorf("当前地址(%s)不在优惠券适用范围内", city)
+			}
+		}
+	}
+
+	estimatePrice := float64(r.Distance) * 2.5
+	estimatePrice -= discount
+
 	fareCfg := pkg.FareConfig{
 		BasePrice: 10.0, // 起步价10元
 		BaseKM:    3.0,  // 前3公里
 		PerKM:     2.0,  // 每公里2元
 		MinPrice:  12.0, // 最低12元
 	}
-	estimatePrice := pkg.CalcFare(float64(r.Distance), fareCfg)
+	estimatePrice = pkg.CalcFare(float64(r.Distance), fareCfg)
 	order := models.Order{
 		OrderNo:       strconv.FormatInt(orderNo, 10),
 		UserId:        int(r.UserId),
@@ -279,20 +327,26 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	}, nil
 }
 
-// GetHistoryOrders 分页查询历史订单列表（已完结/已取消订单）
+// GetHistoryOrders 获取历史订单列表业务
+// Tags GetHistoryOrders
+// @summary 分页查询用户历史订单列表（已完结/已取消订单）
+// @parameter 获取历史订单请求参数（包含用户ID、页码、每页数量）
+// @produce 历史订单列表响应（订单信息数组、总记录数）
+// @return error 业务错误信息（查询订单总数失败/查询历史订单失败/参数不合法）
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
 	var list []models.Order
 	var total int64
 
-	tx := config.DB.Model(&models.Order{}).
-		Where("user_id = ? AND order_status IN (3,4)", r.UserId)
-	err := tx.Count(&total).Error
+	query := config.DB.Model(&models.Order{}).Where("user_id = ? AND order_status IN (3,4)", r.UserId)
+	err := query.Count(&total).Error
 	if err != nil {
 		return nil, errors.New("查询订单总数失败")
 	}
 
-	err = tx.Scopes(pkg.Paginate(int(r.Page), int(r.PageSize))).
+	err = query.
 		Order("created_at DESC").
+		Offset(int((r.Page - 1) * r.PageSize)).
+		Limit(int(r.PageSize)).
 		Find(&list).Error
 	if err != nil {
 		return nil, errors.New("查询历史订单失败")
@@ -313,7 +367,6 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 			OrderStatus:   int32(o.OrderStatus),
 			PayStatus:     int32(o.PayStatus),
 			CreatedAt:     o.CreatedAt.Format(time.RFC3339),
-			UpdatedAt:     o.UpdatedAt.Format(time.RFC3339),
 		})
 	}
 
@@ -361,7 +414,6 @@ func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*
 
 // TripPublish 顺风车行程发布业务（整合地址解析）
 // Tags TripPublish
-// yxy 5-31
 // @summary 发布顺风车行程（解析起终点地址、创建订单）
 // @parameter 行程发布请求参数（包含用户ID、起点描述、终点描述）
 // @produce 行程发布响应（发布结果、订单号）
@@ -414,7 +466,6 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		OrderNo:       orderNo,
 		UserId:        int(req.UserId),
 		StatusAddress: req.StartPoint.Desc,
-		EndAddress:    req.EndPoint.Desc,
 		StartLng:      startLng,
 		StartLat:      startLat,
 		OrderStatus:   1, // 待接单
@@ -424,8 +475,6 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		Distance:      int(distanceKM),
 		Duration:      int(durationMin),
 		EstimatePrice: estimatedPrice,
-		DepartureTime: req.DepartureTime,
-		SpecialNeeds:  req.SpecialNeeds,
 	}
 
 	if err := config.DB.Create(order).Error; err != nil {
@@ -440,6 +489,7 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		},
 	}, nil
 }
+<<<<<<< HEAD
 
 // CreateComment 创建评价（支持乘客评价司机 / 司机评价乘客双向）
 // yxy 6-1
@@ -661,3 +711,5 @@ func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq
 		OldOrderStatus: int32(dispatchRecord.StatusBefore),
 	}, nil
 }
+=======
+>>>>>>> master

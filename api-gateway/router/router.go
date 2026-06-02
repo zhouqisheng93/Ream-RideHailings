@@ -1,7 +1,6 @@
 package router
 
 import (
-	"net/http"
 	"taxi25k/api-gateway/handler/api"
 	"taxi25k/common/middleware"
 	"taxi25k/common/pkg/consts"
@@ -10,14 +9,13 @@ import (
 )
 
 func Router(r *gin.Engine) {
-	r.GET("/", func(c *gin.Context) {
-		c.String(http.StatusOK, "hello World!")
-	})
-	r.POST("/sms", api.Sms)           //短信验证码
-	r.POST("/register", api.Register) //用户注册
-	r.POST("/login", api.Login)       //用户登录
-
-	// ── 所有已认证用户可以访问 ──
+	r.POST("/sms", api.Sms)                        //短信验证码
+	r.POST("/register", api.Register)              //用户注册
+	r.POST("/login", api.Login)                    //用户登录
+	r.POST("/coupon", api.CouponAdd)               //优惠卷添加
+	r.POST("/coupon/issue", api.CouponIssue)       //管理员发放优惠卷
+	r.POST("/coupon/display", api.CouponDisplay)   //优惠卷展示
+	r.POST("/coupon/validate", api.CouponValidate) //优惠券校验与试算
 	auth := r.Group("/auth").Use(middleware.MiddleWare())
 	{
 		// 公共（乘客/司机均可访问）
@@ -53,18 +51,18 @@ func Router(r *gin.Engine) {
 		// ── 仅管理员 (RoleAdmin) ──
 		admin := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RoleAdmin))
 		{
-			admin.POST("/driver/document/audit", api.DriverAuditDocument)   // 审核司机证件
-			admin.POST("/driver/compliance/audit", api.ComplianceAudit)     // 统一合规审核
-			admin.POST("/driver/remind/trigger", api.TriggerRemind)         // 手动触发到期提醒
-			admin.POST("/user/seckill", api.Seckill)                        // 秒杀管理
+			admin.POST("/driver/document/audit", api.DriverAuditDocument) // 审核司机证件
+			admin.POST("/driver/compliance/audit", api.ComplianceAudit)   // 统一合规审核
+			admin.POST("/driver/remind/trigger", api.TriggerRemind)       // 手动触发到期提醒
+			admin.POST("/user/seckill", api.Seckill)                      // 秒杀管理
 		}
 
 		// ── 仅司机 (RoleDriver) ──
 		driver := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RoleDriver))
 		{
-			driver.POST("/update/location", api.DriverUpdateLocation)   // 司机更新位置
+			driver.POST("/update/location", api.DriverUpdateLocation)        // 司机更新位置
 			driver.POST("/driver/document/upload", api.DriverUploadDocument) // 司机上传证件文件
-			driver.POST("/driver/car/register", api.CarRegister)         // 车辆信息备案
+			driver.POST("/driver/car/register", api.CarRegister)             // 车辆信息备案
 		}
 
 		// ── 仅乘客 (RolePassenger) ──

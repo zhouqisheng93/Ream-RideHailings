@@ -2,10 +2,11 @@ package init
 
 import (
 	"fmt"
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
+
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
 
 	"sync"
 	"time"
@@ -35,6 +36,7 @@ func MysqlInit() {
 		&models.DriverDocument{}, //司机证件表
 		&models.SafetyEvent{},    //安全事件表
 		//&models.Message{}, //消息表
+<<<<<<< HEAD
 		&models.Personnel{},  //统一人员基础表
 		&models.Role{},       //角色表
 		&models.UserRole{},   //用户角色关联表
@@ -44,6 +46,10 @@ func MysqlInit() {
 		&models.Permission{},    //接口权限配置表
 		&models.IdempotencyLog{}, //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
+=======
+		&models.TimeLocation{}, //优惠卷表
+		&models.CouponRecord{}, //优惠券发放记录表
+>>>>>>> master
 	)
 	if err != nil {
 		panic(err)
