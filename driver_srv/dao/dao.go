@@ -91,19 +91,3 @@ func (dao *DriverDAO) FindDriverList(req *pbd.DriverListRequest) ([]models.Drive
 	}
 	return list, total, nil
 }
-
-// 使用示例：
-// import "taxi25k/driver_srv/dao"
-// import "taxi25k/common/config"
-//
-// func example() {
-//     driverDAO := dao.NewDriverDAO(config.DB)
-//     // 检查手机号是否存在
-//     exists, err := driverDAO.IsPhoneExists("13800138000")
-//     // 创建司机
-//     driver := &models.Driver{...}
-//     err = driverDAO.CreateDriver(driver)
-//     // 查询司机列表
-//     req := &pbd.DriverListRequest{Page: 1, PageSize: 10}
-//     list, total, err := driverDAO.FindDriverList(req)
-// }

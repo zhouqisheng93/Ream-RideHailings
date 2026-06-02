@@ -47,6 +47,8 @@ func driverGrpcInit() {
 
 	// 2. 实例化gRPC客户端
 	config.DriverClient = pbd.NewDriverClient(conn)
+	// 3. 保存连接供文档等服务复用
+	config.DriverConn = conn
 
 }
 

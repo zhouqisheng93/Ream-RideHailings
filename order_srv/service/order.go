@@ -111,6 +111,13 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 	estimatePrice := float64(r.Distance) * 2.5
 	estimatePrice -= discount
 
+	fareCfg := pkg.FareConfig{
+		BasePrice: 10.0, // 起步价10元
+		BaseKM:    3.0,  // 前3公里
+		PerKM:     2.0,  // 每公里2元
+		MinPrice:  12.0, // 最低12元
+	}
+	estimatePrice := pkg.CalcFare(float64(r.Distance), fareCfg)
 	order := models.Order{
 		OrderNo:       strconv.FormatInt(orderNo, 10),
 		UserId:        int(r.UserId),

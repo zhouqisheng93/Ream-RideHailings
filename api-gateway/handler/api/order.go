@@ -129,7 +129,7 @@ func TripPublish(c *gin.Context) {
 	resp, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
 		UserId:        int64(form.UserId),
 		DepartureTime: form.DepartureTime,
-		// 修正：把地址字符串包装成 proto 的 *Point 结构体
+		SpecialNeeds:  form.SpecialNeeds,
 		StartPoint: &pbo.Point{
 			Desc: form.StartAddress, // 起点地址文本
 		},
@@ -221,6 +221,60 @@ func GetHistoryOrders(c *gin.Context) {
 		pkg.SuccessResponse(c, r)
 		return
 	}
+}
+
+// CreateComment 创建评价（乘客评价司机 / 司机评价乘客）
+func CreateComment(c *gin.Context) {
+	var form request.CreateCommentRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.OrderClient.CreateComment(c, &pbo.CreateCommentReq{
+		OrderId:  int64(form.OrderID),
+		OrderNo:  form.OrderNo,
+		UserId:   int64(form.UserID),
+		DriverId: int64(form.DriverID),
+		Role:     int32(form.Role),
+		Score:    int32(form.Score),
+		Content:  form.Content,
+		Tags:     form.Tags,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+	pkg.SuccessResponse(c, r)
+}
+
+// GetComments 查询评价列表
+func GetComments(c *gin.Context) {
+	var form request.GetCommentsRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.OrderClient.GetComments(c, &pbo.GetCommentsReq{
+		OrderId:  int64(form.OrderID),
+		DriverId: int64(form.DriverID),
+		UserId:   int64(form.UserID),
+		Role:     int32(form.Role),
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+	pkg.SuccessResponse(c, r.List)
 }
 
 // InitiatePayment 发起支付

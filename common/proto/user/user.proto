@@ -61,10 +61,62 @@ message UserSearchData {
 
   int64 status=7;
 }
+message RealNameRegisterReq {
+  int64 user_id=1;
+  string is_name=2;
+  string id_card=3;
+}
+
+message RealNameRegisterResp {
+  bool success=1;
+  string message=2;
+}
+// 紧急救援请求
+message EmergencyContactReq {
+  int64 user_id = 1;
+  string order_no = 2;      // 关联订单号（可选）
+  int32 emergency_type = 3; // 1-联系客服 2-一键报警
+  double latitude = 4;      // 当前纬度
+  double longitude = 5;     // 当前经度
+}
+
+// 紧急救援响应
+message EmergencyContactResp {
+  bool success = 1;
+  string message = 2;
+  string emergency_phone = 3; // 紧急联系电话
+  string description = 4;     // 提示信息
+}
+
+// 行程分享请求
+message TripShareReq {
+  int64 user_id = 1;
+  string order_no = 2;  // 当前行程订单号
+}
+
+// 行程分享信息
+message TripShareResp {
+  bool success = 1;
+  string message = 2;
+  string driver_name = 3;   // 司机姓名
+  string driver_phone = 4;  // 司机手机号
+  string plate_no = 5;      // 车牌号
+  string car_brand = 6;     // 车辆品牌
+  string car_model = 7;     // 车辆型号
+  string car_color = 8;     // 车辆颜色
+  double latitude = 9;      // 当前位置纬度
+  double longitude = 10;    // 当前位置经度
+  string share_url = 11;    // 分享链接（模拟）
+}
+
 service User {
   rpc Sms(SmsReq) returns (SmsResp);
   rpc Register(RegisterReq) returns (RegisterResp);
   rpc Login(LoginReq) returns (LoginResp);
   rpc UserUp(UserUpReq) returns (UserUpResp);
   rpc UserSearch(UserSearchReq) returns (UserSearchResp);
+  rpc RealNameRegister(RealNameRegisterReq) returns (RealNameRegisterResp);
+  // 安全交互
+  rpc EmergencyContact(EmergencyContactReq) returns (EmergencyContactResp);
+  rpc TripShare(TripShareReq) returns (TripShareResp);
 }
