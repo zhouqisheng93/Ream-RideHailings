@@ -15,6 +15,7 @@ import (
 	"taxi25k/common/pkg"
 	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
+	"taxi25k/order_srv/dao"
 
 	"time"
 
@@ -243,26 +244,6 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 
 	return &pbo.GetOngoingOrdersResp{
 		Orders: orders,
-	}, nil
-}
-
-// CancelOrder 乘客取消订单业务
-// Tags CancelOrder
-// @summary 乘客取消指定订单
-// @parameter 取消订单请求参数（包含订单号、用户ID）
-// @produce 取消订单响应（取消结果）
-// @return error 业务错误信息（订单号不能为空/订单状态不允许取消/取消失败）
-func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
-	// 省略订单状态校验与更新逻辑
-	if r.OrderNo == "" {
-		return nil, errors.New("订单号不能为空")
-	}
-
-	// 示例：更新订单状态为已取消
-	// ...
-
-	return &pbo.CancelOrderResp{
-		Success: true,
 	}, nil
 }
 
@@ -564,5 +545,119 @@ func (s *Service) GetComments(ctx context.Context, req *pbo.GetCommentsReq) (*pb
 		Code: 200,
 		Msg:  "查询成功",
 		List: result,
+	}, nil
+}
+
+// CancelOrder 乘客取消订单（带幂等键 + 取消原因枚举 + 审计记录）
+// Tags CancelOrder
+// @summary PUT /api/v1/orders/{order_id}/cancel — 支持幂等键防重与取消原因枚举
+// @parameter 取消订单请求（order_no, user_id, idempotency_key, cancel_reason, remark）
+// @produce code=200时Success=true，幂等命中或状态不符时返回对应code+msg
+// @return error 业务错误信息（订单号为空/无权限/状态不允许/取消失败）
+func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
+	if r.OrderNo == "" {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "订单号不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "用户ID不合法"}, nil
+	}
+	if r.IdempotencyKey == "" {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "幂等键（idempotency_key）不能为空"}, nil
+	}
+	// 取消原因校验：1-6
+	if r.CancelReason < 1 || r.CancelReason > 6 {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "取消原因无效（取值1-6）"}, nil
+	}
+
+	dao := dao.NewOrderDAO(config.DB)
+	order, auditLog, err := dao.CancelOrderWithIdempotency(
+		r.OrderNo,
+		int32(r.UserId),
+		r.IdempotencyKey,
+		r.CancelReason,
+		"", // remark 暂不传入
+	)
+	if err != nil {
+		return &pbo.CancelOrderResp{
+			Success: false,
+			Code:    500,
+			Msg:     err.Error(),
+		}, nil
+	}
+
+	// 幂等命中：审计记录非本次新建
+	if auditLog.ID != 0 && order.ID == 0 {
+		return &pbo.CancelOrderResp{
+			Success: true,
+			Code:    200,
+			Msg:     "订单已取消（幂等命中）",
+		}, nil
+	}
+
+	log.Printf("订单取消成功：orderNo=%s, userId=%d, reason=%d, idempotencyKey=%s",
+		r.OrderNo, r.UserId, r.CancelReason, r.IdempotencyKey)
+
+	return &pbo.CancelOrderResp{
+		Success: true,
+		Code:    200,
+		Msg:     "取消成功",
+	}, nil
+}
+
+// ReDispatchOrder 订单改派（触发派单引擎重算，记录完整改派链路，事务内保证状态一致）
+// Tags ReDispatchOrder
+// @summary POST /api/v1/orders/{order_id}/re-dispatch — 订单改派
+// @parameter 改派请求（order_no, user_id, reason, idempotency_key, remark）
+// @produce 改派响应（success, code, msg, dispatch_round, old_driver_id）
+// @return error 业务错误信息
+func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq) (*pbo.ReDispatchOrderResp, error) {
+	if r.OrderNo == "" {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "订单号不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "用户ID不合法"}, nil
+	}
+	if r.IdempotencyKey == "" {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "幂等键（idempotency_key）不能为空"}, nil
+	}
+	if r.Reason < 1 || r.Reason > 4 {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "改派原因无效（取值1-4）"}, nil
+	}
+
+	orderDAO := dao.NewOrderDAO(config.DB)
+	order, dispatchRecord, auditLog, err := orderDAO.ReDispatchOrder(
+		r.OrderNo,
+		int32(r.UserId),
+		r.Reason,
+		r.IdempotencyKey,
+		r.Remark,
+	)
+	if err != nil {
+		return &pbo.ReDispatchOrderResp{
+			Success: false,
+			Code:    500,
+			Msg:     err.Error(),
+		}, nil
+	}
+
+	// 幂等命中
+	if auditLog.ID != 0 && order.ID == 0 {
+		return &pbo.ReDispatchOrderResp{
+			Success: true,
+			Code:    200,
+			Msg:     "订单已改派（幂等命中）",
+		}, nil
+	}
+
+	log.Printf("订单改派成功：orderNo=%s, userId=%d, reason=%d, round=%d, oldDriverId=%d, idempotencyKey=%s",
+		r.OrderNo, r.UserId, r.Reason, dispatchRecord.Round, dispatchRecord.OldDriverId, r.IdempotencyKey)
+
+	return &pbo.ReDispatchOrderResp{
+		Success:        true,
+		Code:           200,
+		Msg:            "改派成功",
+		DispatchRound:  int32(dispatchRecord.Round),
+		OldDriverId:    int64(dispatchRecord.OldDriverId),
+		OldOrderStatus: int32(dispatchRecord.StatusBefore),
 	}, nil
 }

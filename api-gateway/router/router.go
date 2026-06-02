@@ -40,6 +40,13 @@ func Router(r *gin.Engine) {
 		// 评价反馈
 		auth.POST("/order/comment/create", api.CreateComment) // 创建评价
 		auth.POST("/order/comment/list", api.GetComments)     // 查询评价
+		// 订单组合搜索（GET方法，支持Query参数）
+		auth.GET("/api/v1/orders", api.SearchOrders)          // 订单组合搜索
+		// 取消订单V2（PUT方法，支持幂等键+取消原因+审计）
+		auth.PUT("/api/v1/orders/:order_id/cancel", api.CancelOrderV2) // 取消订单V2
+		// 订单改派（POST方法，触发重新派单）
+		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
+
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
 

@@ -75,9 +75,13 @@ message GetOngoingOrdersResp {
 message CancelOrderReq {
   string order_no = 1;
   int64 user_id = 2;
+  string idempotency_key = 3; // 幂等键 防重提交（客户端生成UUID）
+  int32 cancel_reason = 4;    // 取消原因枚举 1-行程有变 2-等待太久 3-司机联系不上 4-价格过高 5-误下单 6-其他
 }
 message CancelOrderResp {
   bool success = 1;
+  int32 code = 2;
+  string msg = 3;
 }
 
 // 5. 订单详情
@@ -237,6 +241,24 @@ message OrderCancelResp {
 }
 
 
+// 8. 订单改派
+message ReDispatchOrderReq {
+  string order_no = 1;
+  int64 user_id = 2;
+  int32 reason = 3;            // 改派原因 1-司机拒单 2-司机超时 3-乘客要求 4-系统调度
+  string idempotency_key = 4;  // 幂等键（客户端生成UUID）
+  string remark = 5;            // 备注
+}
+message ReDispatchOrderResp {
+  bool success = 1;
+  int32 code = 2;
+  string msg = 3;
+  int32 dispatch_round = 4;   // 当前改派轮次
+  int64 old_driver_id = 5;    // 原司机ID（0表示未分配司机）
+  int32 old_order_status = 6;  // 改派前订单状态
+}
+
+
 service Order {
   rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
   // 预估价格
@@ -267,4 +289,7 @@ service Order {
   // 评价反馈
   rpc CreateComment(CreateCommentReq) returns (CreateCommentResp);
   rpc GetComments(GetCommentsReq) returns (GetCommentsResp);
+
+  // 订单改派
+  rpc ReDispatchOrder(ReDispatchOrderReq) returns (ReDispatchOrderResp);
 }
