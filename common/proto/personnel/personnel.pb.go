@@ -1034,6 +1034,795 @@ func (x *DispatcherLoginResp) GetUserId() int64 {
 	return 0
 }
 
+// ===================== 4. 批量删除人员 =====================
+type BatchDeleteReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []int64                `protobuf:"varint,1,rep,packed,name=ids,proto3" json:"ids,omitempty"`
+	OperatorId    int64                  `protobuf:"varint,2,opt,name=operator_id,json=operatorId,proto3" json:"operator_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteReq) Reset() {
+	*x = BatchDeleteReq{}
+	mi := &file_personnel_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteReq) ProtoMessage() {}
+
+func (x *BatchDeleteReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteReq.ProtoReflect.Descriptor instead.
+func (*BatchDeleteReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *BatchDeleteReq) GetIds() []int64 {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+func (x *BatchDeleteReq) GetOperatorId() int64 {
+	if x != nil {
+		return x.OperatorId
+	}
+	return 0
+}
+
+type BatchDeleteResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	DeletedCount  int64                  `protobuf:"varint,3,opt,name=deleted_count,json=deletedCount,proto3" json:"deleted_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteResp) Reset() {
+	*x = BatchDeleteResp{}
+	mi := &file_personnel_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteResp) ProtoMessage() {}
+
+func (x *BatchDeleteResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteResp.ProtoReflect.Descriptor instead.
+func (*BatchDeleteResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *BatchDeleteResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *BatchDeleteResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *BatchDeleteResp) GetDeletedCount() int64 {
+	if x != nil {
+		return x.DeletedCount
+	}
+	return 0
+}
+
+// ===================== 5. 批量启用/禁用账号 =====================
+type BatchSwitchAccountReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []int64                `protobuf:"varint,1,rep,packed,name=ids,proto3" json:"ids,omitempty"`
+	Status        int32                  `protobuf:"varint,2,opt,name=status,proto3" json:"status,omitempty"` // 0禁用 1启用
+	OperatorId    int64                  `protobuf:"varint,3,opt,name=operator_id,json=operatorId,proto3" json:"operator_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchSwitchAccountReq) Reset() {
+	*x = BatchSwitchAccountReq{}
+	mi := &file_personnel_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchSwitchAccountReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchSwitchAccountReq) ProtoMessage() {}
+
+func (x *BatchSwitchAccountReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchSwitchAccountReq.ProtoReflect.Descriptor instead.
+func (*BatchSwitchAccountReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *BatchSwitchAccountReq) GetIds() []int64 {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+func (x *BatchSwitchAccountReq) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+func (x *BatchSwitchAccountReq) GetOperatorId() int64 {
+	if x != nil {
+		return x.OperatorId
+	}
+	return 0
+}
+
+type BatchSwitchAccountResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	UpdatedCount  int64                  `protobuf:"varint,3,opt,name=updated_count,json=updatedCount,proto3" json:"updated_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchSwitchAccountResp) Reset() {
+	*x = BatchSwitchAccountResp{}
+	mi := &file_personnel_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchSwitchAccountResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchSwitchAccountResp) ProtoMessage() {}
+
+func (x *BatchSwitchAccountResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchSwitchAccountResp.ProtoReflect.Descriptor instead.
+func (*BatchSwitchAccountResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *BatchSwitchAccountResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *BatchSwitchAccountResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *BatchSwitchAccountResp) GetUpdatedCount() int64 {
+	if x != nil {
+		return x.UpdatedCount
+	}
+	return 0
+}
+
+// ===================== 6. 按角色查询人员列表 =====================
+type ListPersonnelByRoleReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	RoleTypes     []int32                `protobuf:"varint,3,rep,packed,name=role_types,json=roleTypes,proto3" json:"role_types,omitempty"` // 支持多角色查询
+	Keyword       string                 `protobuf:"bytes,4,opt,name=keyword,proto3" json:"keyword,omitempty"`                              // 姓名/手机号模糊搜索
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPersonnelByRoleReq) Reset() {
+	*x = ListPersonnelByRoleReq{}
+	mi := &file_personnel_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPersonnelByRoleReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPersonnelByRoleReq) ProtoMessage() {}
+
+func (x *ListPersonnelByRoleReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPersonnelByRoleReq.ProtoReflect.Descriptor instead.
+func (*ListPersonnelByRoleReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ListPersonnelByRoleReq) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListPersonnelByRoleReq) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListPersonnelByRoleReq) GetRoleTypes() []int32 {
+	if x != nil {
+		return x.RoleTypes
+	}
+	return nil
+}
+
+func (x *ListPersonnelByRoleReq) GetKeyword() string {
+	if x != nil {
+		return x.Keyword
+	}
+	return ""
+}
+
+type ListPersonnelByRoleResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	List          []*PersonnelInfo       `protobuf:"bytes,3,rep,name=list,proto3" json:"list,omitempty"`
+	Total         int64                  `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPersonnelByRoleResp) Reset() {
+	*x = ListPersonnelByRoleResp{}
+	mi := &file_personnel_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPersonnelByRoleResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPersonnelByRoleResp) ProtoMessage() {}
+
+func (x *ListPersonnelByRoleResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPersonnelByRoleResp.ProtoReflect.Descriptor instead.
+func (*ListPersonnelByRoleResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ListPersonnelByRoleResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListPersonnelByRoleResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ListPersonnelByRoleResp) GetList() []*PersonnelInfo {
+	if x != nil {
+		return x.List
+	}
+	return nil
+}
+
+func (x *ListPersonnelByRoleResp) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+// ===================== 7. 为用户分配角色 =====================
+type AssignEmployeeRoleReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PersonnelId   int64                  `protobuf:"varint,1,opt,name=personnel_id,json=personnelId,proto3" json:"personnel_id,omitempty"`
+	RoleTypes     []int32                `protobuf:"varint,2,rep,packed,name=role_types,json=roleTypes,proto3" json:"role_types,omitempty"` // 角色类型数组
+	OperatorId    int64                  `protobuf:"varint,3,opt,name=operator_id,json=operatorId,proto3" json:"operator_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssignEmployeeRoleReq) Reset() {
+	*x = AssignEmployeeRoleReq{}
+	mi := &file_personnel_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignEmployeeRoleReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignEmployeeRoleReq) ProtoMessage() {}
+
+func (x *AssignEmployeeRoleReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignEmployeeRoleReq.ProtoReflect.Descriptor instead.
+func (*AssignEmployeeRoleReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AssignEmployeeRoleReq) GetPersonnelId() int64 {
+	if x != nil {
+		return x.PersonnelId
+	}
+	return 0
+}
+
+func (x *AssignEmployeeRoleReq) GetRoleTypes() []int32 {
+	if x != nil {
+		return x.RoleTypes
+	}
+	return nil
+}
+
+func (x *AssignEmployeeRoleReq) GetOperatorId() int64 {
+	if x != nil {
+		return x.OperatorId
+	}
+	return 0
+}
+
+type AssignEmployeeRoleResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssignEmployeeRoleResp) Reset() {
+	*x = AssignEmployeeRoleResp{}
+	mi := &file_personnel_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignEmployeeRoleResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignEmployeeRoleResp) ProtoMessage() {}
+
+func (x *AssignEmployeeRoleResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignEmployeeRoleResp.ProtoReflect.Descriptor instead.
+func (*AssignEmployeeRoleResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *AssignEmployeeRoleResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AssignEmployeeRoleResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+// ===================== 8. 创建人员 =====================
+type CreatePersonnelReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Phone         string                 `protobuf:"bytes,2,opt,name=phone,proto3" json:"phone,omitempty"`
+	IdCard        string                 `protobuf:"bytes,3,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`
+	Password      string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	RoleTypes     []int32                `protobuf:"varint,5,rep,packed,name=role_types,json=roleTypes,proto3" json:"role_types,omitempty"` // 初始角色
+	DriverType    int32                  `protobuf:"varint,6,opt,name=driver_type,json=driverType,proto3" json:"driver_type,omitempty"`     // 如果是司机，填司机类型
+	DriverLicense string                 `protobuf:"bytes,7,opt,name=driver_license,json=driverLicense,proto3" json:"driver_license,omitempty"`
+	CarNo         string                 `protobuf:"bytes,8,opt,name=car_no,json=carNo,proto3" json:"car_no,omitempty"`
+	CarModel      string                 `protobuf:"bytes,9,opt,name=car_model,json=carModel,proto3" json:"car_model,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePersonnelReq) Reset() {
+	*x = CreatePersonnelReq{}
+	mi := &file_personnel_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePersonnelReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePersonnelReq) ProtoMessage() {}
+
+func (x *CreatePersonnelReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePersonnelReq.ProtoReflect.Descriptor instead.
+func (*CreatePersonnelReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *CreatePersonnelReq) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreatePersonnelReq) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *CreatePersonnelReq) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+func (x *CreatePersonnelReq) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *CreatePersonnelReq) GetRoleTypes() []int32 {
+	if x != nil {
+		return x.RoleTypes
+	}
+	return nil
+}
+
+func (x *CreatePersonnelReq) GetDriverType() int32 {
+	if x != nil {
+		return x.DriverType
+	}
+	return 0
+}
+
+func (x *CreatePersonnelReq) GetDriverLicense() string {
+	if x != nil {
+		return x.DriverLicense
+	}
+	return ""
+}
+
+func (x *CreatePersonnelReq) GetCarNo() string {
+	if x != nil {
+		return x.CarNo
+	}
+	return ""
+}
+
+func (x *CreatePersonnelReq) GetCarModel() string {
+	if x != nil {
+		return x.CarModel
+	}
+	return ""
+}
+
+type CreatePersonnelResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Id            int64                  `protobuf:"varint,3,opt,name=id,proto3" json:"id,omitempty"` // 新建人员ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePersonnelResp) Reset() {
+	*x = CreatePersonnelResp{}
+	mi := &file_personnel_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePersonnelResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePersonnelResp) ProtoMessage() {}
+
+func (x *CreatePersonnelResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePersonnelResp.ProtoReflect.Descriptor instead.
+func (*CreatePersonnelResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *CreatePersonnelResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *CreatePersonnelResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *CreatePersonnelResp) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type SearchPersonnelReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Keyword       string                 `protobuf:"bytes,3,opt,name=keyword,proto3" json:"keyword,omitempty"`                    // 姓名/手机号模糊搜索
+	RoleType      int32                  `protobuf:"varint,4,opt,name=role_type,json=roleType,proto3" json:"role_type,omitempty"` // 可选角色过滤
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPersonnelReq) Reset() {
+	*x = SearchPersonnelReq{}
+	mi := &file_personnel_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPersonnelReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPersonnelReq) ProtoMessage() {}
+
+func (x *SearchPersonnelReq) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPersonnelReq.ProtoReflect.Descriptor instead.
+func (*SearchPersonnelReq) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SearchPersonnelReq) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *SearchPersonnelReq) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchPersonnelReq) GetKeyword() string {
+	if x != nil {
+		return x.Keyword
+	}
+	return ""
+}
+
+func (x *SearchPersonnelReq) GetRoleType() int32 {
+	if x != nil {
+		return x.RoleType
+	}
+	return 0
+}
+
+type SearchPersonnelResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	List          []*PersonnelInfo       `protobuf:"bytes,3,rep,name=list,proto3" json:"list,omitempty"`
+	Total         int64                  `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchPersonnelResp) Reset() {
+	*x = SearchPersonnelResp{}
+	mi := &file_personnel_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchPersonnelResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchPersonnelResp) ProtoMessage() {}
+
+func (x *SearchPersonnelResp) ProtoReflect() protoreflect.Message {
+	mi := &file_personnel_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchPersonnelResp.ProtoReflect.Descriptor instead.
+func (*SearchPersonnelResp) Descriptor() ([]byte, []int) {
+	return file_personnel_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *SearchPersonnelResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *SearchPersonnelResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *SearchPersonnelResp) GetList() []*PersonnelInfo {
+	if x != nil {
+		return x.List
+	}
+	return nil
+}
+
+func (x *SearchPersonnelResp) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 var File_personnel_proto protoreflect.FileDescriptor
 
 const file_personnel_proto_rawDesc = "" +
@@ -1118,13 +1907,82 @@ const file_personnel_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x14\n" +
 	"\x05token\x18\x03 \x01(\tR\x05token\x12\x17\n" +
-	"\auser_id\x18\x04 \x01(\x03R\x06userId2\x8c\x03\n" +
+	"\auser_id\x18\x04 \x01(\x03R\x06userId\"C\n" +
+	"\x0eBatchDeleteReq\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x1f\n" +
+	"\voperator_id\x18\x02 \x01(\x03R\n" +
+	"operatorId\"d\n" +
+	"\x0fBatchDeleteResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
+	"\rdeleted_count\x18\x03 \x01(\x03R\fdeletedCount\"b\n" +
+	"\x15BatchSwitchAccountReq\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\x05R\x06status\x12\x1f\n" +
+	"\voperator_id\x18\x03 \x01(\x03R\n" +
+	"operatorId\"k\n" +
+	"\x16BatchSwitchAccountResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
+	"\rupdated_count\x18\x03 \x01(\x03R\fupdatedCount\"\x82\x01\n" +
+	"\x16ListPersonnelByRoleReq\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"role_types\x18\x03 \x03(\x05R\troleTypes\x12\x18\n" +
+	"\akeyword\x18\x04 \x01(\tR\akeyword\"\x8b\x01\n" +
+	"\x17ListPersonnelByRoleResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12,\n" +
+	"\x04list\x18\x03 \x03(\v2\x18.personnel.PersonnelInfoR\x04list\x12\x14\n" +
+	"\x05total\x18\x04 \x01(\x03R\x05total\"z\n" +
+	"\x15AssignEmployeeRoleReq\x12!\n" +
+	"\fpersonnel_id\x18\x01 \x01(\x03R\vpersonnelId\x12\x1d\n" +
+	"\n" +
+	"role_types\x18\x02 \x03(\x05R\troleTypes\x12\x1f\n" +
+	"\voperator_id\x18\x03 \x01(\x03R\n" +
+	"operatorId\"F\n" +
+	"\x16AssignEmployeeRoleResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x8e\x02\n" +
+	"\x12CreatePersonnelReq\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05phone\x18\x02 \x01(\tR\x05phone\x12\x17\n" +
+	"\aid_card\x18\x03 \x01(\tR\x06idCard\x12\x1a\n" +
+	"\bpassword\x18\x04 \x01(\tR\bpassword\x12\x1d\n" +
+	"\n" +
+	"role_types\x18\x05 \x03(\x05R\troleTypes\x12\x1f\n" +
+	"\vdriver_type\x18\x06 \x01(\x05R\n" +
+	"driverType\x12%\n" +
+	"\x0edriver_license\x18\a \x01(\tR\rdriverLicense\x12\x15\n" +
+	"\x06car_no\x18\b \x01(\tR\x05carNo\x12\x1b\n" +
+	"\tcar_model\x18\t \x01(\tR\bcarModel\"S\n" +
+	"\x13CreatePersonnelResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x0e\n" +
+	"\x02id\x18\x03 \x01(\x03R\x02id\"|\n" +
+	"\x12SearchPersonnelReq\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x18\n" +
+	"\akeyword\x18\x03 \x01(\tR\akeyword\x12\x1b\n" +
+	"\trole_type\x18\x04 \x01(\x05R\broleType\"\x87\x01\n" +
+	"\x13SearchPersonnelResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12,\n" +
+	"\x04list\x18\x03 \x03(\v2\x18.personnel.PersonnelInfoR\x04list\x12\x14\n" +
+	"\x05total\x18\x04 \x01(\x03R\x05total2\x8a\a\n" +
 	"\tPersonnel\x124\n" +
 	"\x05Greet\x12\x14.personnel.StreamReq\x1a\x15.personnel.StreamResp\x12D\n" +
 	"\vListDrivers\x12\x19.personnel.ListDriversReq\x1a\x1a.personnel.ListDriversResp\x12Y\n" +
 	"\x12GetPersonnelDetail\x12 .personnel.GetPersonnelDetailReq\x1a!.personnel.GetPersonnelDetailResp\x12V\n" +
 	"\x11BatchUpdateStatus\x12\x1f.personnel.BatchUpdateStatusReq\x1a .personnel.BatchUpdateStatusResp\x12P\n" +
-	"\x0fDispatcherLogin\x12\x1d.personnel.DispatcherLoginReq\x1a\x1e.personnel.DispatcherLoginRespB\x13Z\x11./proto/personnelb\x06proto3"
+	"\x0fDispatcherLogin\x12\x1d.personnel.DispatcherLoginReq\x1a\x1e.personnel.DispatcherLoginResp\x12D\n" +
+	"\vBatchDelete\x12\x19.personnel.BatchDeleteReq\x1a\x1a.personnel.BatchDeleteResp\x12Y\n" +
+	"\x12BatchSwitchAccount\x12 .personnel.BatchSwitchAccountReq\x1a!.personnel.BatchSwitchAccountResp\x12\\\n" +
+	"\x13ListPersonnelByRole\x12!.personnel.ListPersonnelByRoleReq\x1a\".personnel.ListPersonnelByRoleResp\x12Y\n" +
+	"\x12AssignEmployeeRole\x12 .personnel.AssignEmployeeRoleReq\x1a!.personnel.AssignEmployeeRoleResp\x12P\n" +
+	"\x0fCreatePersonnel\x12\x1d.personnel.CreatePersonnelReq\x1a\x1e.personnel.CreatePersonnelResp\x12P\n" +
+	"\x0fSearchPersonnel\x12\x1d.personnel.SearchPersonnelReq\x1a\x1e.personnel.SearchPersonnelRespB\x13Z\x11./proto/personnelb\x06proto3"
 
 var (
 	file_personnel_proto_rawDescOnce sync.Once
@@ -1138,43 +1996,69 @@ func file_personnel_proto_rawDescGZIP() []byte {
 	return file_personnel_proto_rawDescData
 }
 
-var file_personnel_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_personnel_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_personnel_proto_goTypes = []any{
-	(*StreamReq)(nil),              // 0: personnel.StreamReq
-	(*StreamResp)(nil),             // 1: personnel.StreamResp
-	(*PersonnelInfo)(nil),          // 2: personnel.PersonnelInfo
-	(*DriverDetail)(nil),           // 3: personnel.DriverDetail
-	(*VehicleInfo)(nil),            // 4: personnel.VehicleInfo
-	(*ImportError)(nil),            // 5: personnel.ImportError
-	(*ListDriversReq)(nil),         // 6: personnel.ListDriversReq
-	(*ListDriversResp)(nil),        // 7: personnel.ListDriversResp
-	(*DriverItem)(nil),             // 8: personnel.DriverItem
-	(*GetPersonnelDetailReq)(nil),  // 9: personnel.GetPersonnelDetailReq
-	(*GetPersonnelDetailResp)(nil), // 10: personnel.GetPersonnelDetailResp
-	(*BatchUpdateStatusReq)(nil),   // 11: personnel.BatchUpdateStatusReq
-	(*BatchUpdateStatusResp)(nil),  // 12: personnel.BatchUpdateStatusResp
-	(*DispatcherLoginReq)(nil),     // 13: personnel.DispatcherLoginReq
-	(*DispatcherLoginResp)(nil),    // 14: personnel.DispatcherLoginResp
+	(*StreamReq)(nil),               // 0: personnel.StreamReq
+	(*StreamResp)(nil),              // 1: personnel.StreamResp
+	(*PersonnelInfo)(nil),           // 2: personnel.PersonnelInfo
+	(*DriverDetail)(nil),            // 3: personnel.DriverDetail
+	(*VehicleInfo)(nil),             // 4: personnel.VehicleInfo
+	(*ImportError)(nil),             // 5: personnel.ImportError
+	(*ListDriversReq)(nil),          // 6: personnel.ListDriversReq
+	(*ListDriversResp)(nil),         // 7: personnel.ListDriversResp
+	(*DriverItem)(nil),              // 8: personnel.DriverItem
+	(*GetPersonnelDetailReq)(nil),   // 9: personnel.GetPersonnelDetailReq
+	(*GetPersonnelDetailResp)(nil),  // 10: personnel.GetPersonnelDetailResp
+	(*BatchUpdateStatusReq)(nil),    // 11: personnel.BatchUpdateStatusReq
+	(*BatchUpdateStatusResp)(nil),   // 12: personnel.BatchUpdateStatusResp
+	(*DispatcherLoginReq)(nil),      // 13: personnel.DispatcherLoginReq
+	(*DispatcherLoginResp)(nil),     // 14: personnel.DispatcherLoginResp
+	(*BatchDeleteReq)(nil),          // 15: personnel.BatchDeleteReq
+	(*BatchDeleteResp)(nil),         // 16: personnel.BatchDeleteResp
+	(*BatchSwitchAccountReq)(nil),   // 17: personnel.BatchSwitchAccountReq
+	(*BatchSwitchAccountResp)(nil),  // 18: personnel.BatchSwitchAccountResp
+	(*ListPersonnelByRoleReq)(nil),  // 19: personnel.ListPersonnelByRoleReq
+	(*ListPersonnelByRoleResp)(nil), // 20: personnel.ListPersonnelByRoleResp
+	(*AssignEmployeeRoleReq)(nil),   // 21: personnel.AssignEmployeeRoleReq
+	(*AssignEmployeeRoleResp)(nil),  // 22: personnel.AssignEmployeeRoleResp
+	(*CreatePersonnelReq)(nil),      // 23: personnel.CreatePersonnelReq
+	(*CreatePersonnelResp)(nil),     // 24: personnel.CreatePersonnelResp
+	(*SearchPersonnelReq)(nil),      // 25: personnel.SearchPersonnelReq
+	(*SearchPersonnelResp)(nil),     // 26: personnel.SearchPersonnelResp
 }
 var file_personnel_proto_depIdxs = []int32{
 	8,  // 0: personnel.ListDriversResp.list:type_name -> personnel.DriverItem
 	2,  // 1: personnel.GetPersonnelDetailResp.personnel:type_name -> personnel.PersonnelInfo
 	3,  // 2: personnel.GetPersonnelDetailResp.driver:type_name -> personnel.DriverDetail
-	0,  // 3: personnel.Personnel.Greet:input_type -> personnel.StreamReq
-	6,  // 4: personnel.Personnel.ListDrivers:input_type -> personnel.ListDriversReq
-	9,  // 5: personnel.Personnel.GetPersonnelDetail:input_type -> personnel.GetPersonnelDetailReq
-	11, // 6: personnel.Personnel.BatchUpdateStatus:input_type -> personnel.BatchUpdateStatusReq
-	13, // 7: personnel.Personnel.DispatcherLogin:input_type -> personnel.DispatcherLoginReq
-	1,  // 8: personnel.Personnel.Greet:output_type -> personnel.StreamResp
-	7,  // 9: personnel.Personnel.ListDrivers:output_type -> personnel.ListDriversResp
-	10, // 10: personnel.Personnel.GetPersonnelDetail:output_type -> personnel.GetPersonnelDetailResp
-	12, // 11: personnel.Personnel.BatchUpdateStatus:output_type -> personnel.BatchUpdateStatusResp
-	14, // 12: personnel.Personnel.DispatcherLogin:output_type -> personnel.DispatcherLoginResp
-	8,  // [8:13] is the sub-list for method output_type
-	3,  // [3:8] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	2,  // 3: personnel.ListPersonnelByRoleResp.list:type_name -> personnel.PersonnelInfo
+	2,  // 4: personnel.SearchPersonnelResp.list:type_name -> personnel.PersonnelInfo
+	0,  // 5: personnel.Personnel.Greet:input_type -> personnel.StreamReq
+	6,  // 6: personnel.Personnel.ListDrivers:input_type -> personnel.ListDriversReq
+	9,  // 7: personnel.Personnel.GetPersonnelDetail:input_type -> personnel.GetPersonnelDetailReq
+	11, // 8: personnel.Personnel.BatchUpdateStatus:input_type -> personnel.BatchUpdateStatusReq
+	13, // 9: personnel.Personnel.DispatcherLogin:input_type -> personnel.DispatcherLoginReq
+	15, // 10: personnel.Personnel.BatchDelete:input_type -> personnel.BatchDeleteReq
+	17, // 11: personnel.Personnel.BatchSwitchAccount:input_type -> personnel.BatchSwitchAccountReq
+	19, // 12: personnel.Personnel.ListPersonnelByRole:input_type -> personnel.ListPersonnelByRoleReq
+	21, // 13: personnel.Personnel.AssignEmployeeRole:input_type -> personnel.AssignEmployeeRoleReq
+	23, // 14: personnel.Personnel.CreatePersonnel:input_type -> personnel.CreatePersonnelReq
+	25, // 15: personnel.Personnel.SearchPersonnel:input_type -> personnel.SearchPersonnelReq
+	1,  // 16: personnel.Personnel.Greet:output_type -> personnel.StreamResp
+	7,  // 17: personnel.Personnel.ListDrivers:output_type -> personnel.ListDriversResp
+	10, // 18: personnel.Personnel.GetPersonnelDetail:output_type -> personnel.GetPersonnelDetailResp
+	12, // 19: personnel.Personnel.BatchUpdateStatus:output_type -> personnel.BatchUpdateStatusResp
+	14, // 20: personnel.Personnel.DispatcherLogin:output_type -> personnel.DispatcherLoginResp
+	16, // 21: personnel.Personnel.BatchDelete:output_type -> personnel.BatchDeleteResp
+	18, // 22: personnel.Personnel.BatchSwitchAccount:output_type -> personnel.BatchSwitchAccountResp
+	20, // 23: personnel.Personnel.ListPersonnelByRole:output_type -> personnel.ListPersonnelByRoleResp
+	22, // 24: personnel.Personnel.AssignEmployeeRole:output_type -> personnel.AssignEmployeeRoleResp
+	24, // 25: personnel.Personnel.CreatePersonnel:output_type -> personnel.CreatePersonnelResp
+	26, // 26: personnel.Personnel.SearchPersonnel:output_type -> personnel.SearchPersonnelResp
+	16, // [16:27] is the sub-list for method output_type
+	5,  // [5:16] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_personnel_proto_init() }
@@ -1188,7 +2072,7 @@ func file_personnel_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_personnel_proto_rawDesc), len(file_personnel_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,6 +1,8 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"gorm.io/gorm"
+)
 
 // Personnel 统一人员基础表（所有角色共用：员工/司机/调度/验票/乘客）
 type Personnel struct {

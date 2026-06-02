@@ -115,6 +115,93 @@ message DispatcherLoginResp {
   int64  user_id = 4;
 }
 
+// ===================== 4. 批量删除人员 =====================
+message BatchDeleteReq {
+  repeated int64 ids         = 1;
+  int64          operator_id = 2;
+}
+
+message BatchDeleteResp {
+  int32  code          = 1;
+  string message       = 2;
+  int64  deleted_count = 3;
+}
+
+// ===================== 5. 批量启用/禁用账号 =====================
+message BatchSwitchAccountReq {
+  repeated int64 ids         = 1;
+  int32          status      = 2; // 0禁用 1启用
+  int64          operator_id = 3;
+}
+
+message BatchSwitchAccountResp {
+  int32  code          = 1;
+  string message       = 2;
+  int64  updated_count = 3;
+}
+
+// ===================== 6. 按角色查询人员列表 =====================
+message ListPersonnelByRoleReq {
+  int32          page       = 1;
+  int32          page_size  = 2;
+  repeated int32 role_types = 3; // 支持多角色查询
+  string         keyword    = 4; // 姓名/手机号模糊搜索
+}
+
+message ListPersonnelByRoleResp {
+  int32                code    = 1;
+  string               message = 2;
+  repeated PersonnelInfo list  = 3;
+  int64                total   = 4;
+}
+
+// ===================== 7. 为用户分配角色 =====================
+message AssignEmployeeRoleReq {
+  int64          personnel_id = 1;
+  repeated int32 role_types   = 2; // 角色类型数组
+  int64          operator_id  = 3;
+}
+
+message AssignEmployeeRoleResp {
+  int32  code    = 1;
+  string message = 2;
+}
+
+// ===================== 8. 创建人员 =====================
+message CreatePersonnelReq {
+  string         name       = 1;
+  string         phone      = 2;
+  string         id_card    = 3;
+  string         password   = 4;
+  repeated int32 role_types = 5; // 初始角色
+  int32          driver_type = 6; // 如果是司机，填司机类型
+  string         driver_license = 7;
+  string         car_no     = 8;
+  string         car_model  = 9;
+}
+
+message CreatePersonnelResp {
+  int32  code    = 1;
+  string message = 2;
+  int64  id      = 3; // 新建人员ID
+}
+
+
+
+message SearchPersonnelReq {
+  int32  page      = 1;
+  int32  page_size = 2;
+  string keyword   = 3; // 姓名/手机号模糊搜索
+  int32  role_type = 4; // 可选角色过滤
+}
+
+message SearchPersonnelResp {
+  int32                code    = 1;
+  string               message = 2;
+  repeated PersonnelInfo list  = 3;
+  int64                total   = 4;
+}
+
 service Personnel {
   rpc Greet(StreamReq) returns (StreamResp);
   // 司机列表查询（员工、调度员）
@@ -125,4 +212,16 @@ service Personnel {
   rpc BatchUpdateStatus(BatchUpdateStatusReq) returns (BatchUpdateStatusResp);
   // 调度员账号密码登录
   rpc DispatcherLogin(DispatcherLoginReq) returns (DispatcherLoginResp);
+  // 批量删除人员
+  rpc BatchDelete(BatchDeleteReq) returns (BatchDeleteResp);
+  // 批量启用/禁用账号
+  rpc BatchSwitchAccount(BatchSwitchAccountReq) returns (BatchSwitchAccountResp);
+  // 按角色查询人员列表
+  rpc ListPersonnelByRole(ListPersonnelByRoleReq) returns (ListPersonnelByRoleResp);
+  // 为用户分配角色
+  rpc AssignEmployeeRole(AssignEmployeeRoleReq) returns (AssignEmployeeRoleResp);
+  // 创建人员
+  rpc CreatePersonnel(CreatePersonnelReq) returns (CreatePersonnelResp);
+  // 通用人员搜索
+  rpc SearchPersonnel(SearchPersonnelReq) returns (SearchPersonnelResp);
 }

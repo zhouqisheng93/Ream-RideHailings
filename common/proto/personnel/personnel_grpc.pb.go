@@ -19,11 +19,17 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Personnel_Greet_FullMethodName              = "/personnel.Personnel/Greet"
-	Personnel_ListDrivers_FullMethodName        = "/personnel.Personnel/ListDrivers"
-	Personnel_GetPersonnelDetail_FullMethodName = "/personnel.Personnel/GetPersonnelDetail"
-	Personnel_BatchUpdateStatus_FullMethodName  = "/personnel.Personnel/BatchUpdateStatus"
-	Personnel_DispatcherLogin_FullMethodName    = "/personnel.Personnel/DispatcherLogin"
+	Personnel_Greet_FullMethodName               = "/personnel.Personnel/Greet"
+	Personnel_ListDrivers_FullMethodName         = "/personnel.Personnel/ListDrivers"
+	Personnel_GetPersonnelDetail_FullMethodName  = "/personnel.Personnel/GetPersonnelDetail"
+	Personnel_BatchUpdateStatus_FullMethodName   = "/personnel.Personnel/BatchUpdateStatus"
+	Personnel_DispatcherLogin_FullMethodName     = "/personnel.Personnel/DispatcherLogin"
+	Personnel_BatchDelete_FullMethodName         = "/personnel.Personnel/BatchDelete"
+	Personnel_BatchSwitchAccount_FullMethodName  = "/personnel.Personnel/BatchSwitchAccount"
+	Personnel_ListPersonnelByRole_FullMethodName = "/personnel.Personnel/ListPersonnelByRole"
+	Personnel_AssignEmployeeRole_FullMethodName  = "/personnel.Personnel/AssignEmployeeRole"
+	Personnel_CreatePersonnel_FullMethodName     = "/personnel.Personnel/CreatePersonnel"
+	Personnel_SearchPersonnel_FullMethodName     = "/personnel.Personnel/SearchPersonnel"
 )
 
 // PersonnelClient is the client API for Personnel service.
@@ -39,6 +45,18 @@ type PersonnelClient interface {
 	BatchUpdateStatus(ctx context.Context, in *BatchUpdateStatusReq, opts ...grpc.CallOption) (*BatchUpdateStatusResp, error)
 	// 调度员账号密码登录
 	DispatcherLogin(ctx context.Context, in *DispatcherLoginReq, opts ...grpc.CallOption) (*DispatcherLoginResp, error)
+	// 批量删除人员
+	BatchDelete(ctx context.Context, in *BatchDeleteReq, opts ...grpc.CallOption) (*BatchDeleteResp, error)
+	// 批量启用/禁用账号
+	BatchSwitchAccount(ctx context.Context, in *BatchSwitchAccountReq, opts ...grpc.CallOption) (*BatchSwitchAccountResp, error)
+	// 按角色查询人员列表
+	ListPersonnelByRole(ctx context.Context, in *ListPersonnelByRoleReq, opts ...grpc.CallOption) (*ListPersonnelByRoleResp, error)
+	// 为用户分配角色
+	AssignEmployeeRole(ctx context.Context, in *AssignEmployeeRoleReq, opts ...grpc.CallOption) (*AssignEmployeeRoleResp, error)
+	// 创建人员
+	CreatePersonnel(ctx context.Context, in *CreatePersonnelReq, opts ...grpc.CallOption) (*CreatePersonnelResp, error)
+	// 通用人员搜索
+	SearchPersonnel(ctx context.Context, in *SearchPersonnelReq, opts ...grpc.CallOption) (*SearchPersonnelResp, error)
 }
 
 type personnelClient struct {
@@ -99,6 +117,66 @@ func (c *personnelClient) DispatcherLogin(ctx context.Context, in *DispatcherLog
 	return out, nil
 }
 
+func (c *personnelClient) BatchDelete(ctx context.Context, in *BatchDeleteReq, opts ...grpc.CallOption) (*BatchDeleteResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResp)
+	err := c.cc.Invoke(ctx, Personnel_BatchDelete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *personnelClient) BatchSwitchAccount(ctx context.Context, in *BatchSwitchAccountReq, opts ...grpc.CallOption) (*BatchSwitchAccountResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchSwitchAccountResp)
+	err := c.cc.Invoke(ctx, Personnel_BatchSwitchAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *personnelClient) ListPersonnelByRole(ctx context.Context, in *ListPersonnelByRoleReq, opts ...grpc.CallOption) (*ListPersonnelByRoleResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPersonnelByRoleResp)
+	err := c.cc.Invoke(ctx, Personnel_ListPersonnelByRole_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *personnelClient) AssignEmployeeRole(ctx context.Context, in *AssignEmployeeRoleReq, opts ...grpc.CallOption) (*AssignEmployeeRoleResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AssignEmployeeRoleResp)
+	err := c.cc.Invoke(ctx, Personnel_AssignEmployeeRole_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *personnelClient) CreatePersonnel(ctx context.Context, in *CreatePersonnelReq, opts ...grpc.CallOption) (*CreatePersonnelResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreatePersonnelResp)
+	err := c.cc.Invoke(ctx, Personnel_CreatePersonnel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *personnelClient) SearchPersonnel(ctx context.Context, in *SearchPersonnelReq, opts ...grpc.CallOption) (*SearchPersonnelResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchPersonnelResp)
+	err := c.cc.Invoke(ctx, Personnel_SearchPersonnel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PersonnelServer is the server API for Personnel service.
 // All implementations must embed UnimplementedPersonnelServer
 // for forward compatibility.
@@ -112,6 +190,18 @@ type PersonnelServer interface {
 	BatchUpdateStatus(context.Context, *BatchUpdateStatusReq) (*BatchUpdateStatusResp, error)
 	// 调度员账号密码登录
 	DispatcherLogin(context.Context, *DispatcherLoginReq) (*DispatcherLoginResp, error)
+	// 批量删除人员
+	BatchDelete(context.Context, *BatchDeleteReq) (*BatchDeleteResp, error)
+	// 批量启用/禁用账号
+	BatchSwitchAccount(context.Context, *BatchSwitchAccountReq) (*BatchSwitchAccountResp, error)
+	// 按角色查询人员列表
+	ListPersonnelByRole(context.Context, *ListPersonnelByRoleReq) (*ListPersonnelByRoleResp, error)
+	// 为用户分配角色
+	AssignEmployeeRole(context.Context, *AssignEmployeeRoleReq) (*AssignEmployeeRoleResp, error)
+	// 创建人员
+	CreatePersonnel(context.Context, *CreatePersonnelReq) (*CreatePersonnelResp, error)
+	// 通用人员搜索
+	SearchPersonnel(context.Context, *SearchPersonnelReq) (*SearchPersonnelResp, error)
 	mustEmbedUnimplementedPersonnelServer()
 }
 
@@ -136,6 +226,24 @@ func (UnimplementedPersonnelServer) BatchUpdateStatus(context.Context, *BatchUpd
 }
 func (UnimplementedPersonnelServer) DispatcherLogin(context.Context, *DispatcherLoginReq) (*DispatcherLoginResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method DispatcherLogin not implemented")
+}
+func (UnimplementedPersonnelServer) BatchDelete(context.Context, *BatchDeleteReq) (*BatchDeleteResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchDelete not implemented")
+}
+func (UnimplementedPersonnelServer) BatchSwitchAccount(context.Context, *BatchSwitchAccountReq) (*BatchSwitchAccountResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchSwitchAccount not implemented")
+}
+func (UnimplementedPersonnelServer) ListPersonnelByRole(context.Context, *ListPersonnelByRoleReq) (*ListPersonnelByRoleResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPersonnelByRole not implemented")
+}
+func (UnimplementedPersonnelServer) AssignEmployeeRole(context.Context, *AssignEmployeeRoleReq) (*AssignEmployeeRoleResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method AssignEmployeeRole not implemented")
+}
+func (UnimplementedPersonnelServer) CreatePersonnel(context.Context, *CreatePersonnelReq) (*CreatePersonnelResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreatePersonnel not implemented")
+}
+func (UnimplementedPersonnelServer) SearchPersonnel(context.Context, *SearchPersonnelReq) (*SearchPersonnelResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchPersonnel not implemented")
 }
 func (UnimplementedPersonnelServer) mustEmbedUnimplementedPersonnelServer() {}
 func (UnimplementedPersonnelServer) testEmbeddedByValue()                   {}
@@ -248,6 +356,114 @@ func _Personnel_DispatcherLogin_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Personnel_BatchDelete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).BatchDelete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_BatchDelete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).BatchDelete(ctx, req.(*BatchDeleteReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Personnel_BatchSwitchAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchSwitchAccountReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).BatchSwitchAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_BatchSwitchAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).BatchSwitchAccount(ctx, req.(*BatchSwitchAccountReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Personnel_ListPersonnelByRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPersonnelByRoleReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).ListPersonnelByRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_ListPersonnelByRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).ListPersonnelByRole(ctx, req.(*ListPersonnelByRoleReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Personnel_AssignEmployeeRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AssignEmployeeRoleReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).AssignEmployeeRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_AssignEmployeeRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).AssignEmployeeRole(ctx, req.(*AssignEmployeeRoleReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Personnel_CreatePersonnel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePersonnelReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).CreatePersonnel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_CreatePersonnel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).CreatePersonnel(ctx, req.(*CreatePersonnelReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Personnel_SearchPersonnel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchPersonnelReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PersonnelServer).SearchPersonnel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Personnel_SearchPersonnel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PersonnelServer).SearchPersonnel(ctx, req.(*SearchPersonnelReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Personnel_ServiceDesc is the grpc.ServiceDesc for Personnel service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -274,6 +490,30 @@ var Personnel_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DispatcherLogin",
 			Handler:    _Personnel_DispatcherLogin_Handler,
+		},
+		{
+			MethodName: "BatchDelete",
+			Handler:    _Personnel_BatchDelete_Handler,
+		},
+		{
+			MethodName: "BatchSwitchAccount",
+			Handler:    _Personnel_BatchSwitchAccount_Handler,
+		},
+		{
+			MethodName: "ListPersonnelByRole",
+			Handler:    _Personnel_ListPersonnelByRole_Handler,
+		},
+		{
+			MethodName: "AssignEmployeeRole",
+			Handler:    _Personnel_AssignEmployeeRole_Handler,
+		},
+		{
+			MethodName: "CreatePersonnel",
+			Handler:    _Personnel_CreatePersonnel_Handler,
+		},
+		{
+			MethodName: "SearchPersonnel",
+			Handler:    _Personnel_SearchPersonnel_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"strconv"
+	_ "taxi25k/common/init"
 	pbp "taxi25k/common/proto/personnel" //注意这个路径
 	"taxi25k/personnel-srv/service"
 )

@@ -5,15 +5,27 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0e8b99c5-ae7f-4da0-8748-b8ab5d4d344d" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/taxi25k.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/taxi25k.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/pkg/consts/permission.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/consts/permission.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/models/personnel.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/personnel.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/md5.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/md5.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/personnel/personnel.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/personnel/personnel.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/personnel/personnel.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/personnel/personnel.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/personnel/personnel_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/personnel/personnel_grpc.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/personnel-srv/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/personnel-srv/cmd/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/personnel-srv/dao/dao.go" beforeDir="false" afterPath="$PROJECT_DIR$/personnel-srv/dao/dao.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/personnel-srv/service/personnel.go" beforeDir="false" afterPath="$PROJECT_DIR$/personnel-srv/service/personnel.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Go File" />
+      </list>
+    </option>
   </component>
   <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.windows-amd64" />
   <component name="Git.Settings">
@@ -24,16 +36,21 @@
   &quot;associatedIndex&quot;: 2
 }</component>
   <component name="ProjectId" id="3EWrx1T3xEsZ2mdYQCSnn6bj0fh" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "DefaultGoTemplateProperty": "Go File",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.GoLinterPluginOnboarding": "true",
     "RunOnceActivity.GoLinterPluginStorageMigration": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",

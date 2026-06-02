@@ -58,21 +58,18 @@ func (d *PersonnelDAO) GetPersonnelByUserNo(userNo string) (*models.Personnel, e
 	return &p, nil
 }
 
-// dao/personnel.go
 // GetDriverDetailsByPersonnelIDs 批量根据人员id查询司机扩展信息
-func (d *PersonnelDAO) GetDriverDetailsByPersonnelIDs(personnelIDs []uint) (map[uint]*models.Driver, error) {
-	var details []models.Driver
-	err := d.db.Model(&models.Driver{}).
-		Where("personnel_id IN ?", personnelIDs).
+func (d *PersonnelDAO) GetDriverDetailsByPersonnelIDs(personnelIDs []uint) (map[uint]*models.DriverExt, error) {
+	var details []models.DriverExt
+	err := d.db.Where("personnel_id IN ?", personnelIDs).
 		Find(&details).Error
 	if err != nil {
 		return nil, err
 	}
 	// 组装map key:personnel_id
-	detailMap := make(map[uint]*models.Driver, len(details))
-	for _, item := range details {
-		temp := item // 拷贝，避免循环变量覆盖
-		detailMap[uint(item.UserId)] = &temp
+	detailMap := make(map[uint]*models.DriverExt, len(details))
+	for i := range details {
+		detailMap[details[i].PersonnelID] = &details[i]
 	}
 	return detailMap, nil
 }
@@ -84,7 +81,7 @@ func (d *PersonnelDAO) ListDrivers(keyword string, driverType, onlineStatus int3
 
 	// 子查询：先找到有司机角色的personnel_id
 	var driverRolePersonnelIDs []uint
-	d.db.Model(&models.UserRole{}).Where("role_type = ?", 2).Pluck("personnel_id", &driverRolePersonnelIDs)
+	d.db.Model(&models.UserRole{}).Where("role_type = ?", 3).Pluck("personnel_id", &driverRolePersonnelIDs)
 
 	query := d.db.Model(&models.Personnel{}).Where("id IN ?", driverRolePersonnelIDs)
 
@@ -146,4 +143,120 @@ func (d *PersonnelDAO) BatchUpdateDriverOnlineStatus(personnelIDs []int64, statu
 		Where("personnel_id IN ?", personnelIDs).
 		Update("online_status", status)
 	return result.RowsAffected, result.Error
+}
+
+// ===================== 人员CRUD =====================
+
+// CreatePersonnel 创建人员基础信息
+func (d *PersonnelDAO) CreatePersonnel(p *models.Personnel) error {
+	return d.db.Create(p).Error
+}
+
+// UpdatePersonnel 更新人员信息（只更新允许修改的字段）
+func (d *PersonnelDAO) UpdatePersonnel(id int64, updates map[string]interface{}) error {
+	return d.db.Model(&models.Personnel{}).Where("id = ?", id).Updates(updates).Error
+}
+
+// BatchDeletePersonnel 批量软删除人员
+func (d *PersonnelDAO) BatchDeletePersonnel(ids []int64) (int64, error) {
+	result := d.db.Where("id IN ?", ids).Delete(&models.Personnel{})
+	return result.RowsAffected, result.Error
+}
+
+// BatchUpdateAccountStatus 批量更新账号启用/禁用状态
+func (d *PersonnelDAO) BatchUpdateAccountStatus(ids []int64, status int8) (int64, error) {
+	result := d.db.Model(&models.Personnel{}).
+		Where("id IN ?", ids).
+		Update("status", status)
+	return result.RowsAffected, result.Error
+}
+
+// ===================== 角色与权限 =====================
+
+// AssignRolesToPersonnel 为人员分配角色（先删后增，事务保证原子性）
+func (d *PersonnelDAO) AssignRolesToPersonnel(personnelID uint, roleTypes []int32) (int64, error) {
+	var assigned int64
+	err := d.db.Transaction(func(tx *gorm.DB) error {
+		// 删除旧角色关联
+		if err := tx.Where("personnel_id = ?", personnelID).Delete(&models.UserRole{}).Error; err != nil {
+			return err
+		}
+		// 插入新角色关联
+		for _, rt := range roleTypes {
+			ur := models.UserRole{
+				PersonnelID: personnelID,
+				RoleType:    rt,
+			}
+			if err := tx.Create(&ur).Error; err != nil {
+				return err
+			}
+			assigned++
+		}
+		return nil
+	})
+	return assigned, err
+}
+
+// ListPersonnelByRoles 按角色类型分页查询人员列表
+func (d *PersonnelDAO) ListPersonnelByRoles(roleTypes []int32, keyword string, page, pageSize int) ([]models.Personnel, int64, error) {
+	var list []models.Personnel
+	var total int64
+
+	// 子查询：找到拥有指定角色的personnel_id
+	var personnelIDs []uint
+	d.db.Model(&models.UserRole{}).
+		Where("role_type IN ?", roleTypes).
+		Distinct("personnel_id").
+		Pluck("personnel_id", &personnelIDs)
+
+	query := d.db.Model(&models.Personnel{}).Where("id IN ?", personnelIDs)
+
+	if keyword != "" {
+		query = query.Where("name LIKE ? OR phone LIKE ?", "%"+keyword+"%", "%"+keyword+"%")
+	}
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	err := query.Order("created_at DESC").
+		Scopes(pkg.Paginate(page, pageSize)).
+		Find(&list).Error
+	return list, total, err
+}
+
+// ===================== 调度员 =====================
+
+// ListDispatchers 分页查询调度员列表
+func (d *PersonnelDAO) ListDispatchers(keyword string, page, pageSize int) ([]models.Personnel, int64, error) {
+	return d.ListPersonnelByRoles([]int32{4}, keyword, page, pageSize)
+}
+
+// ===================== 司机扩展信息 =====================
+
+// CreateDriverExt 创建司机扩展信息
+func (d *PersonnelDAO) CreateDriverExt(de *models.DriverExt) error {
+	return d.db.Create(de).Error
+}
+
+// UpdateDriverExt 更新司机扩展信息
+func (d *PersonnelDAO) UpdateDriverExt(personnelID uint, updates map[string]interface{}) error {
+	return d.db.Model(&models.DriverExt{}).Where("personnel_id = ?", personnelID).Updates(updates).Error
+}
+
+// ===================== 车辆信息 =====================
+
+// CreateVehicle 创建车辆信息并返回ID
+func (d *PersonnelDAO) CreateVehicle(v *models.Vehicle) error {
+	return d.db.Create(v).Error
+}
+
+// GetVehicleByCarNo 按车牌号查车辆
+func (d *PersonnelDAO) GetVehicleByCarNo(carNo string) (*models.Vehicle, error) {
+	var v models.Vehicle
+	err := d.db.Where("car_no = ?", carNo).First(&v).Error
+	if err != nil {
+		return nil, err
+	}
+	return &v, nil
 }
