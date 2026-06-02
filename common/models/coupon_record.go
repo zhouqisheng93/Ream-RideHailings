@@ -63,3 +63,11 @@ func (c *CouponRecord) FindCouponRecord(db *gorm.DB, in *couponPb.CouponDisplayR
 
 	return data
 }
+
+func (c *CouponRecord) CouponRecordFind(db *gorm.DB, id int64) error {
+	return db.Where("user_id=? && status=1", id).Find(c).Error
+}
+
+func (c *CouponRecord) UpdateStatus(db *gorm.DB) error {
+	return db.Updates(c).Error
+}

@@ -11,6 +11,7 @@ message OrderPassengerAddReq {
   float StartLat = 4;
   int64 distance = 5;
   int64 duration = 6;
+  int64 type     = 7;
 }
 
 message OrderPassengerAddResp {

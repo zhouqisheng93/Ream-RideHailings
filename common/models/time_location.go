@@ -38,6 +38,10 @@ func (t *TimeLocation) TableName() string {
 	return "time_locations"
 }
 
+func (t *TimeLocation) FirstTimeLocation(db *gorm.DB, id int) error {
+	return db.Where("id=?", id).First(t).Error
+}
+
 // Value 这里不要给我加*号
 func (t TimeLocationRule) Value() (driver.Value, error) {
 	return json.Marshal(t)

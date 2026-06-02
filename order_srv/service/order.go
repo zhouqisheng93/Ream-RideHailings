@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gorm.io/gorm"
 	"log"
 	"strconv"
+	"strings"
 	rabiitmq "taxi25k/RabbitMQ"
 	"taxi25k/RabbitMQ/RabbitMQ"
 	"taxi25k/common/config"
@@ -15,6 +15,8 @@ import (
 	"taxi25k/common/pkg"
 	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
+
+	"gorm.io/gorm"
 
 	"time"
 
@@ -63,7 +65,52 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 		return nil, errors.New("订单号生成失败")
 	}
 
+	var discount float64
+
+	if r.Type == 1 {
+		var couponRecord models.CouponRecord
+		if err := couponRecord.CouponRecordFind(config.DB, r.UserId); err != nil {
+			return nil, fmt.Errorf("用户优惠券查询失败: %v", err)
+		}
+
+		var timeLocation models.TimeLocation
+		if err := timeLocation.FirstTimeLocation(config.DB, couponRecord.TimeLocationID); err != nil {
+			return nil, fmt.Errorf("优惠券规则查询失败: %v", err)
+		}
+
+		if len(timeLocation.TimeLocationRule.Cities) > 0 &&
+			timeLocation.TimeLocationRule.Cities[0] == "全国" {
+			discount = timeLocation.Value
+			couponRecord.Status = 2
+			if err := couponRecord.UpdateStatus(config.DB); err != nil {
+				return nil, fmt.Errorf("优惠券状态修改失败: %v", err)
+			}
+		} else {
+			city := pkg.ReverseGeocoding(r.StatusAddress)
+
+			matched := false
+			for _, c := range timeLocation.TimeLocationRule.Cities {
+				if strings.Contains(city, c) || strings.Contains(c, city) {
+					discount = timeLocation.Value
+					couponRecord.Status = 2
+					if err := couponRecord.UpdateStatus(config.DB); err != nil {
+						return nil, fmt.Errorf("优惠券状态修改失败: %v", err)
+					}
+					matched = true
+					break
+				}
+			}
+
+			if !matched {
+				// 地址不在可用城市范围内，明确处理
+				return nil, fmt.Errorf("当前地址(%s)不在优惠券适用范围内", city)
+			}
+		}
+	}
+
 	estimatePrice := float64(r.Distance) * 2.5
+	estimatePrice -= discount
+
 	order := models.Order{
 		OrderNo:       strconv.FormatInt(orderNo, 10),
 		UserId:        int(r.UserId),
