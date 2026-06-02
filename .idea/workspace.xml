@@ -5,36 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0e8b99c5-ae7f-4da0-8748-b8ab5d4d344d" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/taxi25k.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/taxi25k.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/driver.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/handler/request/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/request/driver.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/bao/constants.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/bao/constants.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/models/car.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/car.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/models/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/driver.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/models/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/order.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/pkg/consts/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/consts/order.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver.pb.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver.proto" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/driver/driver_grpc.pb.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/driver_srv/dao/dao.go" beforeDir="false" afterPath="$PROJECT_DIR$/driver_srv/dao/dao.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/driver_srv/service/driver.go" beforeDir="false" afterPath="$PROJECT_DIR$/driver_srv/service/driver.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/order_srv/service/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user-srv/service/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/service/user.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/consts/permission.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/consts/permission.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/personnel-srv/service/personnel.go" beforeDir="false" afterPath="$PROJECT_DIR$/personnel-srv/service/personnel.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
-  <component name="GOROOT" url="file://D:/GoWork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
+  <component name="GOROOT" url="file://$USER_HOME$/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.windows-amd64" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "customColor": "",
-  "associatedIndex": 2
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 2
+}</component>
   <component name="ProjectId" id="3EWrx1T3xEsZ2mdYQCSnn6bj0fh" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -50,10 +38,10 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "git-widget-placeholder": "dev__yi",
+    "git-widget-placeholder": "dev__yao",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
-    "last_opened_file_path": "C:/Users/26221",
+    "last_opened_file_path": "C:/Users/孙瑶瑶",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm"
@@ -63,6 +51,7 @@
     <attachedChunks>
       <set>
         <option value="bundled-gosdk-3b128438d3f6-07d2d2d66b1e-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-251.27812.54" />
+        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-GO-251.27812.54" />
       </set>
     </attachedChunks>
   </component>

@@ -221,7 +221,7 @@ func (s *PersonnelService) DispatcherLogin(ctx context.Context, req *pbp.Dispatc
 	}
 
 	// 生成Token
-	token, err := pkg.TokenHandler(strconv.FormatInt(int64(p.ID), 10))
+	token, err := pkg.TokenHandler(strconv.Itoa(int(p.ID)), 10)
 	if err != nil {
 		return nil, errors.New("token生成失败")
 	}
