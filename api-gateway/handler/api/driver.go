@@ -296,39 +296,4 @@ func ComplianceStatus(c *gin.Context) {
 	pkg.SuccessResponse(c, r)
 }
 
-// TriggerRemind 手动触发车辆到期提醒扫描
-// scope=all: 全量扫描所有车辆; scope=driver: 扫描指定司机
-func TriggerRemind(c *gin.Context) {
-	var form request.TriggerRemindRequest
-	if err := c.ShouldBind(&form); err != nil {
-		pkg.FailResponse(c, "请求参数错误: "+err.Error())
-		return
-	}
-
-	if form.Scope == "driver" && form.DriverId <= 0 {
-		pkg.FailResponse(c, "指定司机扫描时必须填写 driver_id")
-		return
-	}
-
-	// 通过 Redis Pub/Sub 向 remind_srv 发送触发信号
-	trigger := map[string]interface{}{
-		"action":    "scan_all",
-		"driver_id": form.DriverId,
-	}
-	if form.Scope == "driver" {
-		trigger["action"] = "scan_driver"
-	}
-
-	data, _ := json.Marshal(trigger)
-	if err := config.RDB.Publish(config.Ctx, "channel:remind_trigger", string(data)).Err(); err != nil {
-		pkg.FailResponse(c, "发送触发信号失败: "+err.Error())
-		return
-	}
-
-	pkg.SuccessResponse(c, gin.H{
-		"scope":   form.Scope,
-		"msg":     "提醒扫描触发信号已发送",
-	})
-}
-
 
