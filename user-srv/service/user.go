@@ -262,7 +262,7 @@ func validateIdCard(idCard string) bool {
 	return false
 }
 
-// EmergencyContact 紧急救援6
+// EmergencyContact 紧急救援
 // 支持联系客服和一键报警，记录安全事件到数据库
 // yxy 6-1
 func (s *Service) EmergencyContact(ctx context.Context, r *pb.EmergencyContactReq) (*pb.EmergencyContactResp, error) {
