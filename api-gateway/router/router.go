@@ -3,7 +3,7 @@ package router
 import (
 	"taxi25k/api-gateway/handler/api"
 	"taxi25k/common/middleware"
-
+	"taxi25k/common/pkg/consts"
 
 	"github.com/gin-gonic/gin"
 )
@@ -44,18 +44,18 @@ func Router(r *gin.Engine) {
 		// ── 仅管理员 (RoleAdmin) ──
 		admin := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RoleAdmin))
 		{
-			admin.POST("/driver/document/audit", api.DriverAuditDocument)   // 审核司机证件
-			admin.POST("/driver/compliance/audit", api.ComplianceAudit)     // 统一合规审核
-			admin.POST("/driver/remind/trigger", api.TriggerRemind)         // 手动触发到期提醒
-			admin.POST("/user/seckill", api.Seckill)                        // 秒杀管理
+			admin.POST("/driver/document/audit", api.DriverAuditDocument) // 审核司机证件
+			admin.POST("/driver/compliance/audit", api.ComplianceAudit)   // 统一合规审核
+			admin.POST("/driver/remind/trigger", api.TriggerRemind)       // 手动触发到期提醒
+			admin.POST("/user/seckill", api.Seckill)                      // 秒杀管理
 		}
 
 		// ── 仅司机 (RoleDriver) ──
 		driver := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RoleDriver))
 		{
-			driver.POST("/update/location", api.DriverUpdateLocation)   // 司机更新位置
+			driver.POST("/update/location", api.DriverUpdateLocation)        // 司机更新位置
 			driver.POST("/driver/document/upload", api.DriverUploadDocument) // 司机上传证件文件
-			driver.POST("/driver/car/register", api.CarRegister)         // 车辆信息备案
+			driver.POST("/driver/car/register", api.CarRegister)             // 车辆信息备案
 		}
 
 		// ── 仅乘客 (RolePassenger) ──
