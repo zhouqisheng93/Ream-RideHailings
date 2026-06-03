@@ -9,14 +9,34 @@ import (
 )
 
 const (
+	// 订单状态
 	OrderStatusWaitingAccept = 1 // 待接单
 	OrderStatusInTrip        = 2 // 行程中
 	OrderStatusFinished      = 3 // 已完成，待支付或已支付看 PayStatus
 	OrderStatusCanceled      = 4 // 已取消
 
+	// 支付状态
 	PayStatusWaiting  = 1 // 待支付
 	PayStatusPaid     = 2 // 已支付
 	PayStatusCanceled = 3 // 取消支付
+
+	// 订单来源
+	OrderSourceNormal  = 1 // 普通打车
+	OrderSourceCarpool = 2 // 顺风车
+
+	// 取消原因
+	CancelReasonPlanChanged      = 1 // 行程有变
+	CancelReasonWaitTooLong      = 2 // 等待太久
+	CancelReasonDriverUnreach    = 3 // 司机联系不上
+	CancelReasonPriceTooHigh     = 4 // 价格过高
+	CancelReasonMistake          = 5 // 误下单
+	CancelReasonOther            = 6 // 其他
+
+	// 改派原因
+	ReDispatchReasonDriverReject   = 1 // 司机拒单
+	ReDispatchReasonDriverTimeout  = 2 // 司机超时未接
+	ReDispatchReasonPassengerReq   = 3 // 乘客要求改派
+	ReDispatchReasonSystemDispatch = 4 // 系统调度
 )
 
 const (
@@ -31,6 +51,7 @@ type Order struct {
 	UserId        int     `gorm:"type:int;comment:用户Id" json:"user_id"`
 	DriverId      int     `gorm:"type:int;comment:司机Id" json:"driver_id"`
 	CarId         int     `gorm:"type:int;comment:车辆Id" json:"car_id"`
+	Source        int     `gorm:"type:int;default:1;comment:订单来源 1-普通打车 2-顺风车;index:idx_order_search,priority:1" json:"source"`
 	StatusAddress string  `gorm:"type:varchar(255);comment:出发地" json:"status_address"`
 	StartLng      float64 `gorm:"type:decimal(10,6);comment:出发经度" json:"start_lng"`
 	EndAddress    string  `gorm:"type:varchar(255);comment:结束地方" json:"end_address"`
@@ -41,7 +62,7 @@ type Order struct {
 	Duration      int     `gorm:"type:int;comment:行程时间（秒）" json:"duration"`
 	EstimatePrice float64 `gorm:"type:decimal(10,2);comment:预估价格" json:"estimate_price"`
 	ActualPrice   float64 `gorm:"type:decimal(10,2);comment:实际价格" json:"actual_price"`
-	OrderStatus   int     `gorm:"type:int;comment:订单状态 1-待接单 2-行程中 3-已完成 4-已取消"`
+	OrderStatus   int     `gorm:"type:int;comment:订单状态 1-待接单 2-行程中 3-已完成 4-已取消;index:idx_order_search,priority:2"`
 	PayStatus     int     `gorm:"type:int;comment:支付宝状态 1-待支付 2-已支付 3-取消支付"`
 	DepartureTime int64   `gorm:"type:bigint;comment:出行时间(Unix时间戳)" json:"departure_time"`
 	SpecialNeeds  string  `gorm:"type:varchar(500);comment:特殊需求" json:"special_needs"`

@@ -247,6 +247,7 @@ func (rs *RemindScanner) buildMessage(driver *models.Driver, car *models.Car, re
 	}
 
 	return &RemindMessage{
+<<<<<<< HEAD
 		DriverID:            int(driver.ID),
 		DriverPhone:         driver.Phone,
 		DriverName:          driver.Name,
@@ -261,6 +262,19 @@ func (rs *RemindScanner) buildMessage(driver *models.Driver, car *models.Car, re
 		InspectionExpireAt:  car.InspectionExpireAt,
 		InsuranceExpireAt:   car.InsuranceExpireAt,
 		MaintenanceExpireAt: car.MaintenanceExpireAt,
+=======
+		DriverID:    int(driver.ID),
+		DriverPhone: driver.Phone,
+		DriverName:  driver.Name,
+		PlateNo:     car.PlateNo,
+		CarBrand:    car.CarBrand,
+		CarModel:    car.CarModel,
+		RemindType:  remindType,
+		ExpireDate:  expireDate,
+		DaysLeft:    daysLeft,
+		Message:     msg,
+		CreatedAt:   time.Now().UnixMilli(),
+>>>>>>> 6b48252f6ab1759d304959c82788b9b5628b8942
 	}
 }
 

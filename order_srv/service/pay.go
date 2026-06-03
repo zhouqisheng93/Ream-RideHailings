@@ -23,7 +23,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gorm.io/gorm"
 	"log"
 	"math"
 	"strings"
@@ -32,6 +31,8 @@ import (
 	"taxi25k/common/pkg"
 	pbo "taxi25k/common/proto/order"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 // OrderSettle 司机完成行程后结算订单金额
@@ -385,7 +386,7 @@ func (b *PaymentBusiness) InitiatePayment(ctx context.Context, orderNo string, u
 			PlatformFee:  platformFee,
 			DriverIncome: driverIncome,
 		}
-		if err := config.DB.Create(&payment).Error; err != nil {
+		if err = config.DB.Create(&payment).Error; err != nil {
 			return "", fmt.Errorf("创建支付记录失败: %w", err)
 		}
 	}
