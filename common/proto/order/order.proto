@@ -36,6 +36,13 @@ message OrderInfo {
   int32 pay_status = 11;      // 1待支付 2已支付
   string created_at = 12;
   string updated_at = 13;
+  string end_address = 14;    // 目的地地址
+  string end_lng = 15;        // 结束经度
+  string end_lat = 16;        // 结束纬度
+  int32 distance = 17;        // 行程里程(米)
+  int32 duration = 18;        // 行程时间(秒)
+  int64 driver_id = 19;       // 司机ID
+  int32 source = 20;          // 订单来源
 }
 
 // 1. 预估价格
@@ -91,6 +98,41 @@ message GetOrderDetailReq {
 }
 message GetOrderDetailResp {
   OrderInfo order = 1;
+  PassengerInfo passenger = 2;       // 乘客信息（含脱敏）
+  FareBreakdownInfo fare_breakdown = 3; // 费用明细
+  repeated StatusChangeLog status_log = 4; // 状态变更时间线
+}
+
+// 乘客信息（脱敏后返回）
+message PassengerInfo {
+  int64 user_id = 1;
+  string nick_name = 2;   // 昵称
+  string real_name = 3;   // 真实姓名（脱敏：张**）
+  string phone = 4;       // 手机号（脱敏：138****1234）
+  string avatar = 5;      // 头像
+}
+
+// 费用明细
+message FareBreakdownInfo {
+  double base_fee = 1;       // 起步价
+  double mileage_fee = 2;    // 里程费
+  double duration_fee = 3;   // 时长费
+  double night_fee = 4;      // 夜间附加费
+  double toll_fee = 5;       // 过路费
+  double total = 6;          // 合计
+  double platform_fee = 7;   // 平台抽成
+  double driver_income = 8;  // 司机收入
+}
+
+// 订单状态变更记录（从审计日志中提取）
+message StatusChangeLog {
+  string action = 1;        // 操作类型：cancel_order / redispatch_order / accept_by_driver / complete_order
+  string action_desc = 2;   // 操作描述（中文）
+  int32 prev_status = 3;    // 变更前状态
+  int32 new_status = 4;     // 变更后状态
+  int32 reason = 5;         // 操作原因枚举
+  string remark = 6;        // 备注
+  string created_at = 7;    // 变更时间
 }
 
 // 6. 历史订单
