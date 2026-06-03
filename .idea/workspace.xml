@@ -5,7 +5,53 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0e8b99c5-ae7f-4da0-8748-b8ab5d4d344d" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/api-gateway/handler/api/coupon.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/api-gateway/handler/request/coupon.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/models/coupon_record.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/models/idempotency.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/models/personnel.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/models/redispatch.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/models/time_location.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/pkg/geocoding.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/pkg/reverse_geocoding.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/proto/coupon/coupon.pb.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/proto/coupon/coupon.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/proto/coupon/coupon_grpc.pb.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/proto/personnel/personnel.pb.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/proto/personnel/personnel.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/proto/personnel/personnel_grpc.pb.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/response/coupon.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coupon-service/basic/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coupon-service/dao/dao.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coupon-service/service/coupon.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coupon-service/service/coupon_strategy.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/personnel-srv/cmd/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/personnel-srv/dao/dao.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/personnel-srv/service/personnel.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/personnel-srv/service/role_strategy.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/$null" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/taxi25k.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/taxi25k.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RabbitMQ/RabbitMQ/orderPassengerAdd-rab.go" beforeDir="false" afterPath="$PROJECT_DIR$/RabbitMQ/RabbitMQ/orderPassengerAdd-rab.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RabbitMQ/cmd/main_orderPassengerAdd.go" beforeDir="false" afterPath="$PROJECT_DIR$/RabbitMQ/cmd/main_orderPassengerAdd.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/request/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/request/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/config/global.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/config/global.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/init/grpc_user.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/grpc_user.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/init/mysql.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/mysql.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/models/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/models/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/consts/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/consts/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/consts/permission.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/consts/permission.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/md5.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/md5.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/order/order.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/order/order.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/srv_client/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/srv_client/init.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/config.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/order_srv/dao/dao.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/dao/dao.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/order_srv/service/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/order_srv/service/pay.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/pay.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user-srv/dao/dao.go" beforeDir="false" afterPath="$PROJECT_DIR$/user-srv/dao/dao.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,7 +81,7 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "dev__yi",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
     "last_opened_file_path": "C:/Users/26221",
