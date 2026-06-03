@@ -9,6 +9,10 @@ import (
 )
 
 func Router(r *gin.Engine) {
+	// ==================== WebSocket 实时追踪 ====================
+	r.GET("/api/v1/ws/tracking", api.WsTracking) // WebSocket 建立长连接
+	r.GET("/api/v1/ws/health", api.WsHealth)     // WebSocket 服务健康检查
+
 	r.POST("/sms", api.Sms)                        //短信验证码
 	r.POST("/register", api.Register)              //用户注册
 	r.POST("/login", api.Login)                    //用户登录
