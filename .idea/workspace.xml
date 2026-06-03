@@ -4,20 +4,7 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9c6b848a-3a8c-4640-93a0-2b541fd5e6c1" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/cmd/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/cmd/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/pkg/consts/permission.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/consts/permission.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/pkg/utils.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/utils.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/order/order.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.pb.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/order/order.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order.proto" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/order/order_grpc.pb.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/order_srv/service/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tracking_srv/service/tracking.go" beforeDir="false" afterPath="$PROJECT_DIR$/tracking_srv/service/tracking.go" afterDir="false" />
-    </list>
+    <list default="true" id="9c6b848a-3a8c-4640-93a0-2b541fd5e6c1" name="更改" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -27,10 +14,10 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "customColor": "",
-  "associatedIndex": 0
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 0
+}</component>
   <component name="ProjectId" id="3EbiSsGNLaQmzs6C0mokMRQVTot" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -46,7 +33,7 @@
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "git-widget-placeholder": "dev__zx",
+    "git-widget-placeholder": "master",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
     "last_opened_file_path": "C:/Users/Lenovo",
