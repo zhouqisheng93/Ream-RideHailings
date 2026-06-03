@@ -12,9 +12,6 @@ func Router(r *gin.Engine) {
 	r.POST("/sms", api.Sms)                        //短信验证码
 	r.POST("/register", api.Register)              //用户注册
 	r.POST("/login", api.Login)                    //用户登录
-	r.POST("/coupon", api.CouponAdd)               //优惠卷添加
-	r.POST("/coupon/issue", api.CouponIssue)       //管理员发放优惠卷
-	r.POST("/coupon/display", api.CouponDisplay)   //优惠卷展示
 	r.POST("/coupon/validate", api.CouponValidate) //优惠券校验与试算
 	auth := r.Group("/auth").Use(middleware.MiddleWare())
 	{
@@ -55,6 +52,8 @@ func Router(r *gin.Engine) {
 			admin.POST("/driver/compliance/audit", api.ComplianceAudit)   // 统一合规审核
 			admin.POST("/driver/remind/trigger", api.TriggerRemind)       // 手动触发到期提醒
 			admin.POST("/user/seckill", api.Seckill)                      // 秒杀管理
+			admin.POST("/coupon", api.CouponAdd)                          //优惠卷添加
+			admin.POST("/coupon/issue", api.CouponIssue)                  //管理员发放优惠卷
 		}
 
 		// ── 仅司机 (RoleDriver) ──
@@ -68,6 +67,7 @@ func Router(r *gin.Engine) {
 		// ── 仅乘客 (RolePassenger) ──
 		passenger := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RolePassenger))
 		{
+			passenger.POST("/coupon/display", api.CouponDisplay)          //优惠卷展示
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
 		}
 	}

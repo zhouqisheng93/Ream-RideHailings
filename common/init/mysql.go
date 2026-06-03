@@ -36,20 +36,17 @@ func MysqlInit() {
 		&models.DriverDocument{}, //司机证件表
 		&models.SafetyEvent{},    //安全事件表
 		//&models.Message{}, //消息表
-<<<<<<< HEAD
-		&models.Personnel{},  //统一人员基础表
-		&models.Role{},       //角色表
-		&models.UserRole{},   //用户角色关联表
-		&models.DriverExt{},  //司机详情扩展表
-		&models.Vehicle{},    //车辆信息表
-		&models.ImportLog{},  //导入日志表
-		&models.Permission{},    //接口权限配置表
-		&models.IdempotencyLog{}, //幂等审计表
+		&models.Personnel{},        //统一人员基础表
+		&models.Role{},             //角色表
+		&models.UserRole{},         //用户角色关联表
+		&models.DriverExt{},        //司机详情扩展表
+		&models.Vehicle{},          //车辆信息表
+		&models.ImportLog{},        //导入日志表
+		&models.Permission{},       //接口权限配置表
+		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
-=======
-		&models.TimeLocation{}, //优惠卷表
-		&models.CouponRecord{}, //优惠券发放记录表
->>>>>>> master
+		&models.TimeLocation{},     //优惠卷表
+		&models.CouponRecord{},     //优惠券发放记录表
 	)
 	if err != nil {
 		panic(err)

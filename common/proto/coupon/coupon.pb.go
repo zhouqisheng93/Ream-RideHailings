@@ -7,12 +7,11 @@
 package coupon
 
 import (
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
-
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -619,96 +618,16 @@ func (x *CouponDisplayData) GetTimeRanges() []*TimeRange {
 	return nil
 }
 
-var File_coupon_proto protoreflect.FileDescriptor
-
-const file_coupon_proto_rawDesc = "" +
-	"\n" +
-	"\fcoupon.proto\x12\x06coupon\"\xec\x01\n" +
-	"\fCouponAddReq\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04type\x18\x02 \x01(\x05R\x04type\x12\x14\n" +
-	"\x05value\x18\x03 \x01(\x01R\x05value\x12\x1d\n" +
-	"\n" +
-	"min_amount\x18\x04 \x01(\x01R\tminAmount\x12F\n" +
-	"\x12time_location_rule\x18\x05 \x01(\v2\x18.coupon.TimeLocationRuleR\x10timeLocationRule\x12\x1f\n" +
-	"\vissue_count\x18\x06 \x01(\x05R\n" +
-	"issueCount\x12\x16\n" +
-	"\x06status\x18\a \x01(\x05R\x06status\")\n" +
-	"\rCouponAddResp\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"3\n" +
-	"\tTimeRange\x12\x14\n" +
-	"\x05start\x18\x01 \x01(\tR\x05start\x12\x10\n" +
-	"\x03end\x18\x02 \x01(\tR\x03end\"\x91\x01\n" +
-	"\x10TimeLocationRule\x12\x16\n" +
-	"\x06cities\x18\x01 \x03(\tR\x06cities\x12\x14\n" +
-	"\x05areas\x18\x02 \x03(\tR\x05areas\x122\n" +
-	"\vtime_ranges\x18\x03 \x03(\v2\x11.coupon.TimeRangeR\n" +
-	"timeRanges\x12\x1b\n" +
-	"\tcar_types\x18\x04 \x03(\tR\bcarTypes\"\xb6\x01\n" +
-	"\x0eCouponIssueReq\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
-	"\x10time_location_id\x18\x02 \x01(\x03R\x0etimeLocationId\x12\x1f\n" +
-	"\vobtain_time\x18\x03 \x01(\tR\n" +
-	"obtainTime\x12\x1f\n" +
-	"\vexpire_time\x18\x04 \x01(\tR\n" +
-	"expireTime\x12\x1f\n" +
-	"\vsource_type\x18\x05 \x01(\x03R\n" +
-	"sourceType\"+\n" +
-	"\x0fCouponIssueResp\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"`\n" +
-	"\x10CouponDisplayReq\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
-	"\vsource_type\x18\x03 \x01(\x03R\n" +
-	"sourceType\"B\n" +
-	"\x11CouponDisplayResp\x12-\n" +
-	"\x04data\x18\x01 \x03(\v2\x19.coupon.CouponDisplayDataR\x04data\"\xbe\x02\n" +
-	"\x11CouponDisplayData\x12\x1f\n" +
-	"\vobtain_time\x18\x01 \x01(\tR\n" +
-	"obtainTime\x12\x1f\n" +
-	"\vexpire_time\x18\x02 \x01(\tR\n" +
-	"expireTime\x12\x1f\n" +
-	"\vsource_type\x18\x03 \x01(\tR\n" +
-	"sourceType\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x14\n" +
-	"\x05value\x18\x05 \x01(\tR\x05value\x12\x1d\n" +
-	"\n" +
-	"min_amount\x18\x06 \x01(\x01R\tminAmount\x12\x14\n" +
-	"\x05areas\x18\a \x03(\tR\x05areas\x12\x16\n" +
-	"\x06cities\x18\b \x03(\tR\x06cities\x12\x1b\n" +
-	"\tcar_types\x18\t \x03(\tR\bcarTypes\x122\n" +
-	"\vtime_ranges\x18\n" +
-	" \x03(\v2\x11.coupon.TimeRangeR\n" +
-	"timeRanges2\xcf\x01\n" +
-	"\rCouponService\x128\n" +
-	"\tCouponAdd\x12\x14.coupon.CouponAddReq\x1a\x15.coupon.CouponAddResp\x12>\n" +
-	"\vCouponIssue\x12\x16.coupon.CouponIssueReq\x1a\x17.coupon.CouponIssueResp\x12D\n" +
-	"\rCouponDisplay\x12\x18.coupon.CouponDisplayReq\x1a\x19.coupon.CouponDisplayRespB\x17Z\x15./proto/coupon/couponb\x06proto3"
-
-var (
-	file_coupon_proto_rawDescOnce sync.Once
-	file_coupon_proto_rawDescData []byte
-)
-
-func file_coupon_proto_rawDescGZIP() []byte {
-	file_coupon_proto_rawDescOnce.Do(func() {
-		file_coupon_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_coupon_proto_rawDesc), len(file_coupon_proto_rawDesc)))
-	})
-	return file_coupon_proto_rawDescData
-}
-
-var file_coupon_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
-
 type CouponValidateReq struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	UserId         int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	CouponRecordId int64                  `protobuf:"varint,2,opt,name=coupon_record_id,json=couponRecordId,proto3" json:"coupon_record_id,omitempty"`
-	OrderAmount    float64                `protobuf:"fixed64,3,opt,name=order_amount,json=orderAmount,proto3" json:"order_amount,omitempty"`
-	StartCity      string                 `protobuf:"bytes,4,opt,name=start_city,json=startCity,proto3" json:"start_city,omitempty"`
-	EndCity        string                 `protobuf:"bytes,5,opt,name=end_city,json=endCity,proto3" json:"end_city,omitempty"`
-	StartArea      string                 `protobuf:"bytes,6,opt,name=start_area,json=startArea,proto3" json:"start_area,omitempty"`
-	EndArea        string                 `protobuf:"bytes,7,opt,name=end_area,json=endArea,proto3" json:"end_area,omitempty"`
-	CarType        string                 `protobuf:"bytes,8,opt,name=car_type,json=carType,proto3" json:"car_type,omitempty"`
+	UserId         int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                           // 用户ID
+	CouponRecordId int64                  `protobuf:"varint,2,opt,name=coupon_record_id,json=couponRecordId,proto3" json:"coupon_record_id,omitempty"` // 优惠券记录ID（用户持有的优惠券）
+	OrderAmount    float64                `protobuf:"fixed64,3,opt,name=order_amount,json=orderAmount,proto3" json:"order_amount,omitempty"`           // 订单金额（预估价格）
+	StartCity      string                 `protobuf:"bytes,4,opt,name=start_city,json=startCity,proto3" json:"start_city,omitempty"`                   // 起点城市
+	EndCity        string                 `protobuf:"bytes,5,opt,name=end_city,json=endCity,proto3" json:"end_city,omitempty"`                         // 终点城市
+	StartArea      string                 `protobuf:"bytes,6,opt,name=start_area,json=startArea,proto3" json:"start_area,omitempty"`                   // 起点区域（可选）
+	EndArea        string                 `protobuf:"bytes,7,opt,name=end_area,json=endArea,proto3" json:"end_area,omitempty"`                         // 终点区域（可选）
+	CarType        string                 `protobuf:"bytes,8,opt,name=car_type,json=carType,proto3" json:"car_type,omitempty"`                         // 车型（如：经济型、舒适型、商务型）
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -736,6 +655,11 @@ func (x *CouponValidateReq) ProtoReflect() protoreflect.Message {
 		return ms
 	}
 	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CouponValidateReq.ProtoReflect.Descriptor instead.
+func (*CouponValidateReq) Descriptor() ([]byte, []int) {
+	return file_coupon_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CouponValidateReq) GetUserId() int64 {
@@ -796,13 +720,13 @@ func (x *CouponValidateReq) GetCarType() string {
 
 type CouponValidateResp struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	Available      bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
-	Message        string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	OriginalAmount float64                `protobuf:"fixed64,3,opt,name=original_amount,json=originalAmount,proto3" json:"original_amount,omitempty"`
-	DiscountAmount float64                `protobuf:"fixed64,4,opt,name=discount_amount,json=discountAmount,proto3" json:"discount_amount,omitempty"`
-	FinalAmount    float64                `protobuf:"fixed64,5,opt,name=final_amount,json=finalAmount,proto3" json:"final_amount,omitempty"`
-	CouponType     int32                  `protobuf:"varint,6,opt,name=coupon_type,json=couponType,proto3" json:"coupon_type,omitempty"`
-	CouponName     string                 `protobuf:"bytes,7,opt,name=coupon_name,json=couponName,proto3" json:"coupon_name,omitempty"`
+	Available      bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`                                  // 是否可用
+	Message        string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`                                       // 校验结果消息（可用原因或不可用原因）
+	OriginalAmount float64                `protobuf:"fixed64,3,opt,name=original_amount,json=originalAmount,proto3" json:"original_amount,omitempty"` // 订单原价
+	DiscountAmount float64                `protobuf:"fixed64,4,opt,name=discount_amount,json=discountAmount,proto3" json:"discount_amount,omitempty"` // 抵扣金额
+	FinalAmount    float64                `protobuf:"fixed64,5,opt,name=final_amount,json=finalAmount,proto3" json:"final_amount,omitempty"`          // 最终应付金额
+	CouponType     int32                  `protobuf:"varint,6,opt,name=coupon_type,json=couponType,proto3" json:"coupon_type,omitempty"`              // 优惠券类型
+	CouponName     string                 `protobuf:"bytes,7,opt,name=coupon_name,json=couponName,proto3" json:"coupon_name,omitempty"`               // 优惠券名称
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -830,6 +754,11 @@ func (x *CouponValidateResp) ProtoReflect() protoreflect.Message {
 		return ms
 	}
 	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CouponValidateResp.ProtoReflect.Descriptor instead.
+func (*CouponValidateResp) Descriptor() ([]byte, []int) {
+	return file_coupon_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CouponValidateResp) GetAvailable() bool {
@@ -881,6 +810,107 @@ func (x *CouponValidateResp) GetCouponName() string {
 	return ""
 }
 
+var File_coupon_proto protoreflect.FileDescriptor
+
+const file_coupon_proto_rawDesc = "" +
+	"\n" +
+	"\fcoupon.proto\x12\x06coupon\"\xec\x01\n" +
+	"\fCouponAddReq\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04type\x18\x02 \x01(\x05R\x04type\x12\x14\n" +
+	"\x05value\x18\x03 \x01(\x01R\x05value\x12\x1d\n" +
+	"\n" +
+	"min_amount\x18\x04 \x01(\x01R\tminAmount\x12F\n" +
+	"\x12time_location_rule\x18\x05 \x01(\v2\x18.coupon.TimeLocationRuleR\x10timeLocationRule\x12\x1f\n" +
+	"\vissue_count\x18\x06 \x01(\x05R\n" +
+	"issueCount\x12\x16\n" +
+	"\x06status\x18\a \x01(\x05R\x06status\")\n" +
+	"\rCouponAddResp\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"3\n" +
+	"\tTimeRange\x12\x14\n" +
+	"\x05start\x18\x01 \x01(\tR\x05start\x12\x10\n" +
+	"\x03end\x18\x02 \x01(\tR\x03end\"\x91\x01\n" +
+	"\x10TimeLocationRule\x12\x16\n" +
+	"\x06cities\x18\x01 \x03(\tR\x06cities\x12\x14\n" +
+	"\x05areas\x18\x02 \x03(\tR\x05areas\x122\n" +
+	"\vtime_ranges\x18\x03 \x03(\v2\x11.coupon.TimeRangeR\n" +
+	"timeRanges\x12\x1b\n" +
+	"\tcar_types\x18\x04 \x03(\tR\bcarTypes\"\xb6\x01\n" +
+	"\x0eCouponIssueReq\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
+	"\x10time_location_id\x18\x02 \x01(\x03R\x0etimeLocationId\x12\x1f\n" +
+	"\vobtain_time\x18\x03 \x01(\tR\n" +
+	"obtainTime\x12\x1f\n" +
+	"\vexpire_time\x18\x04 \x01(\tR\n" +
+	"expireTime\x12\x1f\n" +
+	"\vsource_type\x18\x05 \x01(\x03R\n" +
+	"sourceType\"+\n" +
+	"\x0fCouponIssueResp\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"`\n" +
+	"\x10CouponDisplayReq\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
+	"\vsource_type\x18\x03 \x01(\x03R\n" +
+	"sourceType\"B\n" +
+	"\x11CouponDisplayResp\x12-\n" +
+	"\x04data\x18\x01 \x03(\v2\x19.coupon.CouponDisplayDataR\x04data\"\xbe\x02\n" +
+	"\x11CouponDisplayData\x12\x1f\n" +
+	"\vobtain_time\x18\x01 \x01(\tR\n" +
+	"obtainTime\x12\x1f\n" +
+	"\vexpire_time\x18\x02 \x01(\tR\n" +
+	"expireTime\x12\x1f\n" +
+	"\vsource_type\x18\x03 \x01(\tR\n" +
+	"sourceType\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x14\n" +
+	"\x05value\x18\x05 \x01(\tR\x05value\x12\x1d\n" +
+	"\n" +
+	"min_amount\x18\x06 \x01(\x01R\tminAmount\x12\x14\n" +
+	"\x05areas\x18\a \x03(\tR\x05areas\x12\x16\n" +
+	"\x06cities\x18\b \x03(\tR\x06cities\x12\x1b\n" +
+	"\tcar_types\x18\t \x03(\tR\bcarTypes\x122\n" +
+	"\vtime_ranges\x18\n" +
+	" \x03(\v2\x11.coupon.TimeRangeR\n" +
+	"timeRanges\"\x88\x02\n" +
+	"\x11CouponValidateReq\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
+	"\x10coupon_record_id\x18\x02 \x01(\x03R\x0ecouponRecordId\x12!\n" +
+	"\forder_amount\x18\x03 \x01(\x01R\vorderAmount\x12\x1d\n" +
+	"\n" +
+	"start_city\x18\x04 \x01(\tR\tstartCity\x12\x19\n" +
+	"\bend_city\x18\x05 \x01(\tR\aendCity\x12\x1d\n" +
+	"\n" +
+	"start_area\x18\x06 \x01(\tR\tstartArea\x12\x19\n" +
+	"\bend_area\x18\a \x01(\tR\aendArea\x12\x19\n" +
+	"\bcar_type\x18\b \x01(\tR\acarType\"\x83\x02\n" +
+	"\x12CouponValidateResp\x12\x1c\n" +
+	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12'\n" +
+	"\x0foriginal_amount\x18\x03 \x01(\x01R\x0eoriginalAmount\x12'\n" +
+	"\x0fdiscount_amount\x18\x04 \x01(\x01R\x0ediscountAmount\x12!\n" +
+	"\ffinal_amount\x18\x05 \x01(\x01R\vfinalAmount\x12\x1f\n" +
+	"\vcoupon_type\x18\x06 \x01(\x05R\n" +
+	"couponType\x12\x1f\n" +
+	"\vcoupon_name\x18\a \x01(\tR\n" +
+	"couponName2\x98\x02\n" +
+	"\rCouponService\x128\n" +
+	"\tCouponAdd\x12\x14.coupon.CouponAddReq\x1a\x15.coupon.CouponAddResp\x12>\n" +
+	"\vCouponIssue\x12\x16.coupon.CouponIssueReq\x1a\x17.coupon.CouponIssueResp\x12D\n" +
+	"\rCouponDisplay\x12\x18.coupon.CouponDisplayReq\x1a\x19.coupon.CouponDisplayResp\x12G\n" +
+	"\x0eCouponValidate\x12\x19.coupon.CouponValidateReq\x1a\x1a.coupon.CouponValidateRespB\x17Z\x15./proto/coupon/couponb\x06proto3"
+
+var (
+	file_coupon_proto_rawDescOnce sync.Once
+	file_coupon_proto_rawDescData []byte
+)
+
+func file_coupon_proto_rawDescGZIP() []byte {
+	file_coupon_proto_rawDescOnce.Do(func() {
+		file_coupon_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_coupon_proto_rawDesc), len(file_coupon_proto_rawDesc)))
+	})
+	return file_coupon_proto_rawDescData
+}
+
+var file_coupon_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_coupon_proto_goTypes = []any{
 	(*CouponAddReq)(nil),       // 0: coupon.CouponAddReq
 	(*CouponAddResp)(nil),      // 1: coupon.CouponAddResp
