@@ -42,6 +42,13 @@ type BaiDuFace struct {
 	Score     int
 }
 
+type RealName struct {
+	AppCode string
+	AppKey  string
+	AppSec  string
+	BaseURL string
+}
+
 type Config struct {
 	Mysql
 	Redis
@@ -50,4 +57,5 @@ type Config struct {
 	Es
 	QiNiuYun
 	BaiDuFace
+	RealName
 }

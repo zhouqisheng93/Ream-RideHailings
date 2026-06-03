@@ -11,7 +11,9 @@ import (
 	"taxi25k/RabbitMQ"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
+	"taxi25k/common/models"
 	"taxi25k/common/pkg"
+	"taxi25k/common/pkg/consts"
 	pbu "taxi25k/common/proto/user"
 	"time"
 )
@@ -81,11 +83,24 @@ func Login(c *gin.Context) {
 	if err != nil {
 		pkg.FailResponse(c, err.Error())
 		return
-	} else {
-		token, _ := pkg.TokenHandler(strconv.FormatInt(r.Id, 10))
-		pkg.SuccessResponse(c, token)
-		return
 	}
+
+	// 查询用户角色，注入 JWT
+	role := consts.RolePassenger
+	var user models.User
+	if err := config.DB.First(&user, r.Id).Error; err == nil {
+		role = user.Role
+	}
+
+	token, _ := pkg.TokenHandler(strconv.FormatInt(r.Id, 10), role)
+	pkg.SuccessResponse(c, gin.H{
+		"token": token,
+		"user": gin.H{
+			"id":       r.Id,
+			"role":     role,
+			"roleName": consts.RoleName[role],
+		},
+	})
 }
 
 func UserUp(c *gin.Context) {
@@ -123,6 +138,32 @@ func UserSearch(c *gin.Context) {
 	} else {
 		pkg.SuccessResponse(c, r)
 		return
+	}
+}
+
+func RealNameRegister(c *gin.Context) {
+	var form request.RealNameRegisterRequest
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(200, gin.H{
+			"code": 500,
+			"msg":  "请求参数缺失",
+			"data": nil,
+		})
+		return
+	}
+	r, err := config.UserClient.RealNameRegister(c, &pbu.RealNameRegisterReq{
+		UserId: int64(form.UserId),
+		IsName: form.IsName,
+		IdCard: form.IdCard,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
 	}
 }
 
@@ -218,4 +259,53 @@ func BaiDuFace(c *gin.Context) {
 		"code": 200,
 		"msg":  "人脸添加成功",
 	})
+}
+
+// EmergencyContact 紧急救援
+func EmergencyContact(c *gin.Context) {
+	var form request.EmergencyContactRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.UserClient.EmergencyContact(c, &pbu.EmergencyContactReq{
+		UserId:        int64(form.UserId),
+		OrderNo:       form.OrderNo,
+		EmergencyType: int32(form.EmergencyType),
+		Latitude:      form.Latitude,
+		Longitude:     form.Longitude,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
+	}
+}
+
+// TripShare 行程分享
+func TripShare(c *gin.Context) {
+	var form request.TripShareRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.UserClient.TripShare(c, &pbu.TripShareReq{
+		UserId:  int64(form.UserId),
+		OrderNo: form.OrderNo,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Success {
+		pkg.SuccessResponse(c, r)
+	} else {
+		pkg.FailResponse(c, r.Message)
+	}
 }

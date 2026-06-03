@@ -10,6 +10,7 @@ import (
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
 	pbo "taxi25k/common/proto/order"
+	"taxi25k/order_srv/dao"
 )
 
 // OrderPassengerAdd 乘客下单
@@ -132,7 +133,7 @@ func TripPublish(c *gin.Context) {
 	resp, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
 		UserId:        int64(form.UserId),
 		DepartureTime: form.DepartureTime,
-		// 修正：把地址字符串包装成 proto 的 *Point 结构体
+		SpecialNeeds:  form.SpecialNeeds,
 		StartPoint: &pbo.Point{
 			Desc: form.StartAddress, // 起点地址文本
 		},
@@ -224,6 +225,263 @@ func GetHistoryOrders(c *gin.Context) {
 		pkg.SuccessResponse(c, r)
 		return
 	}
+}
+
+// CreateComment 创建评价（乘客评价司机 / 司机评价乘客）
+func CreateComment(c *gin.Context) {
+	var form request.CreateCommentRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.OrderClient.CreateComment(c, &pbo.CreateCommentReq{
+		OrderId:  int64(form.OrderID),
+		OrderNo:  form.OrderNo,
+		UserId:   int64(form.UserID),
+		DriverId: int64(form.DriverID),
+		Role:     int32(form.Role),
+		Score:    int32(form.Score),
+		Content:  form.Content,
+		Tags:     form.Tags,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+	pkg.SuccessResponse(c, r)
+}
+
+// GetComments 查询评价列表
+func GetComments(c *gin.Context) {
+	var form request.GetCommentsRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	r, err := config.OrderClient.GetComments(c, &pbo.GetCommentsReq{
+		OrderId:  int64(form.OrderID),
+		DriverId: int64(form.DriverID),
+		UserId:   int64(form.UserID),
+		Role:     int32(form.Role),
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+	pkg.SuccessResponse(c, r.List)
+}
+
+// ReDispatchOrder 订单改派 — 触发派单引擎重算，记录完整改派链路
+// @Summary POST /api/v1/orders/{order_id}/re-dispatch
+// @Description 订单改派（幂等键防重提交，重置订单回待接单状态，记录改派链路）
+// @Tags Orders
+// @Param order_id path string true "订单编号"
+// @Param idempotency_key formData string true "客户端生成UUID幂等键"
+// @Param reason formData int true "改派原因 1-司机拒单 2-司机超时 3-乘客要求 4-系统调度"
+// @Param remark formData string false "备注"
+// @Success 200 {object} map[string]interface{}
+// @Router /api/v1/orders/{order_id}/re-dispatch [post]
+func ReDispatchOrder(c *gin.Context) {
+	var form request.ReDispatchOrderRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.ReDispatchOrder(c, &pbo.ReDispatchOrderReq{
+		OrderNo:        form.OrderNo,
+		UserId:         int64(uid),
+		Reason:         form.Reason,
+		IdempotencyKey: form.IdempotencyKey,
+		Remark:         form.Remark,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "订单改派失败: "+err.Error())
+		return
+	}
+
+	if !r.Success {
+		c.JSON(200, gin.H{
+			"code": r.Code,
+			"msg":  r.Msg,
+		})
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"msg":              r.Msg,
+		"dispatch_round":   r.DispatchRound,
+		"old_driver_id":    r.OldDriverId,
+		"old_order_status": r.OldOrderStatus,
+		"idempotency_key":  form.IdempotencyKey,
+	})
+}
+
+// SearchOrders 订单组合搜索
+// @Summary GET /api/v1/orders — 支持按订单来源、状态、创建时间、车牌号组合搜索与多字段排序
+// @Description 利用MySQL联合索引idx_order_full_search(source, order_status, created_at)进行加速查询
+// @Tags Orders
+// @Param source query int false "订单来源 1-普通打车 2-顺风车"
+// @Param status query int false "订单状态 1-待接单 2-行程中 3-已完成 4-已取消"
+// @Param start_time query int false "创建时间起始(Unix秒)"
+// @Param end_time query int false "创建时间截止(Unix秒)"
+// @Param plate_no query string false "车牌号（模糊搜索）"
+// @Param sort query string false "排序字段：created_at/order_status/source/estimate_price/actual_price/distance/duration/plate_no"
+// @Param order query string false "排序方向：asc/desc，默认desc"
+// @Param page query int false "页码，默认1"
+// @Param page_size query int false "每页条数，默认20，最大100"
+// @Success 200 {object} map[string]interface{}
+// @Router /api/v1/orders [get]
+func SearchOrders(c *gin.Context) {
+	var form request.SearchOrdersRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 默认值
+	if form.Page <= 0 {
+		form.Page = 1
+	}
+	if form.PageSize <= 0 {
+		form.PageSize = 20
+	}
+	if form.PageSize > 100 {
+		form.PageSize = 100
+	}
+
+	orderDAO := dao.NewOrderDAO(config.DB)
+	result, err := orderDAO.SearchOrders(
+		int32(form.Source),
+		int32(form.Status),
+		form.StartTime,
+		form.EndTime,
+		form.PlateNo,
+		form.SortField,
+		form.SortOrder,
+		form.Page,
+		form.PageSize,
+	)
+	if err != nil {
+		pkg.FailResponse(c, "订单搜索失败: "+err.Error())
+		return
+	}
+
+	// 构建包含车牌号的响应列表
+	type OrderItem struct {
+		ID            uint    `json:"id"`
+		OrderNo       string  `json:"order_no"`
+		UserId        int     `json:"user_id"`
+		DriverId      int     `json:"driver_id"`
+		CarId         int     `json:"car_id"`
+		PlateNo       string  `json:"plate_no"`
+		Source        int     `json:"source"`
+		StatusAddress string  `json:"status_address"`
+		StartLng      float64 `json:"start_lng"`
+		StartLat      float64 `json:"start_lat"`
+		EndAddress    string  `json:"end_address"`
+		EstimatePrice float64 `json:"estimate_price"`
+		ActualPrice   float64 `json:"actual_price"`
+		Distance      int     `json:"distance"`
+		Duration      int     `json:"duration"`
+		OrderStatus   int     `json:"order_status"`
+		PayStatus     int     `json:"pay_status"`
+		CreatedAt     string  `json:"created_at"`
+		UpdatedAt     string  `json:"updated_at"`
+	}
+
+	var items []OrderItem
+	for _, o := range result.List {
+		items = append(items, OrderItem{
+			ID:            o.ID,
+			OrderNo:       o.OrderNo,
+			UserId:        o.UserId,
+			DriverId:      o.DriverId,
+			CarId:         o.CarId,
+			PlateNo:       o.PlateNo,
+			Source:        o.Source,
+			StatusAddress: o.StatusAddress,
+			StartLng:      o.StartLng,
+			StartLat:      o.StartLat,
+			EndAddress:    o.EndAddress,
+			EstimatePrice: o.EstimatePrice,
+			ActualPrice:   o.ActualPrice,
+			Distance:      o.Distance,
+			Duration:      o.Duration,
+			OrderStatus:   o.OrderStatus,
+			PayStatus:     o.PayStatus,
+			CreatedAt:     o.CreatedAt.Format("2006-01-02 15:04:05"),
+			UpdatedAt:     o.UpdatedAt.Format("2006-01-02 15:04:05"),
+		})
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"list":      items,
+		"total":     result.Total,
+		"page":      result.Page,
+		"page_size": result.PageSize,
+	})
+}
+
+// CancelOrderV2 取消订单V2 — 支持幂等键 + 取消原因枚举 + 审计记录
+// @Summary PUT /api/v1/orders/{order_id}/cancel
+// @Description 取消订单（幂等键防重提交，支持取消原因枚举，操作记录写入审计表）
+// @Tags Orders
+// @Param order_id path string true "订单编号"
+// @Param idempotency_key formData string true "客户端生成UUID幂等键"
+// @Param cancel_reason formData int true "取消原因 1-行程有变 2-等待太久 3-司机联系不上 4-价格过高 5-误下单 6-其他"
+// @Param remark formData string false "备注"
+// @Success 200 {object} map[string]interface{}
+// @Router /api/v1/orders/{order_id}/cancel [put]
+func CancelOrderV2(c *gin.Context) {
+	var form request.CancelOrderV2Request
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+	//
+	//orderNo := c.Param("order_id")
+	//if orderNo == "" {
+	//	pkg.FailResponse(c, "订单编号不能为空")
+	//	return
+	//}
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.CancelOrder(c, &pbo.CancelOrderReq{
+		OrderNo:        form.OrderNo,
+		UserId:         int64(uid),
+		IdempotencyKey: form.IdempotencyKey,
+		CancelReason:   form.CancelReason,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "取消订单失败: "+err.Error())
+		return
+	}
+
+	if !r.Success {
+		c.JSON(200, gin.H{
+			"code": r.Code,
+			"msg":  r.Msg,
+		})
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"msg":             r.Msg,
+		"idempotency_key": form.IdempotencyKey,
+	})
 }
 
 // InitiatePayment 发起支付

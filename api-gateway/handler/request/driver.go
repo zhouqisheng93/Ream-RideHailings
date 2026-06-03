@@ -32,3 +32,33 @@ type DriverListRequest struct {
 	Phone    string `form:"Phone"    json:"Phone"    xml:"Phone"`
 	Status   int    `form:"Status"   json:"Status"   xml:"Status"`
 }
+
+// CarRegisterRequest 车辆备案请求
+type CarRegisterRequest struct {
+	DriverId int    `form:"driver_id"  json:"driver_id"  binding:"required"`
+	PlateNo  string `form:"plate_no"   json:"plate_no"   binding:"required"`
+	CarBrand string `form:"car_brand"  json:"car_brand"  binding:"required"`
+	CarModel string `form:"car_model"  json:"car_model"  binding:"required"`
+	CarColor string `form:"car_color"  json:"car_color"`
+	CarYear  int    `form:"car_year"   json:"car_year"`
+	SeatNum  int    `form:"seat_num"   json:"seat_num"`
+	CarType  int    `form:"car_type"   json:"car_type"`
+}
+
+// ComplianceAuditRequest 合规审核请求
+type ComplianceAuditRequest struct {
+	DriverId     int    `json:"driver_id"     binding:"required"`
+	AuditAction  int    `json:"audit_action"  binding:"required"` // 1-提交审核 2-审核通过 3-审核驳回
+	RejectReason string `json:"reject_reason"`
+}
+
+// ComplianceStatusRequest 合规状态查询请求
+type ComplianceStatusRequest struct {
+	DriverId int `json:"driver_id" binding:"required"`
+}
+
+// TriggerRemindRequest 手动触发到期提醒请求
+type TriggerRemindRequest struct {
+	Scope    string `json:"scope"     binding:"required"` // all:全量扫描, driver:指定司机
+	DriverId int    `json:"driver_id"`                    // scope=driver时必填
+}

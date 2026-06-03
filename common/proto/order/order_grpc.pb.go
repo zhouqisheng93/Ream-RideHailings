@@ -28,9 +28,18 @@ const (
 	Order_GetHistoryOrders_FullMethodName  = "/order.Order/GetHistoryOrders"
 	Order_InitiatePayment_FullMethodName   = "/order.Order/InitiatePayment"
 	Order_TripPublish_FullMethodName       = "/order.Order/TripPublish"
+	Order_OrderSettle_FullMethodName       = "/order.Order/OrderSettle"
+	Order_OrderPay_FullMethodName          = "/order.Order/OrderPay"
+	Order_OrderCancel_FullMethodName       = "/order.Order/OrderCancel"
 	Order_CompleteOrder_FullMethodName     = "/order.Order/CompleteOrder"
+<<<<<<< HEAD
 	Order_FinancialControl_FullMethodName  = "/order.Order/FinancialControl"
 	Order_OrderDetails_FullMethodName      = "/order.Order/OrderDetails"
+=======
+	Order_CreateComment_FullMethodName     = "/order.Order/CreateComment"
+	Order_GetComments_FullMethodName       = "/order.Order/GetComments"
+	Order_ReDispatchOrder_FullMethodName   = "/order.Order/ReDispatchOrder"
+>>>>>>> master
 )
 
 // OrderClient is the client API for Order service.
@@ -54,12 +63,23 @@ type OrderClient interface {
 	InitiatePayment(ctx context.Context, in *InitiatePaymentReq, opts ...grpc.CallOption) (*InitiatePaymentResp, error)
 	// 发布行程
 	TripPublish(ctx context.Context, in *TripPublishRequest, opts ...grpc.CallOption) (*CommonResponse, error)
+	OrderSettle(ctx context.Context, in *OrderSettleReq, opts ...grpc.CallOption) (*OrderSettleResp, error)
+	OrderPay(ctx context.Context, in *OrderPayReq, opts ...grpc.CallOption) (*OrderPayResp, error)
+	OrderCancel(ctx context.Context, in *OrderCancelReq, opts ...grpc.CallOption) (*OrderCancelResp, error)
 	// 行程结束结算
 	CompleteOrder(ctx context.Context, in *CompleteOrderReq, opts ...grpc.CallOption) (*CompleteOrderResp, error)
+<<<<<<< HEAD
 	// 账单管理
 	FinancialControl(ctx context.Context, in *FinancialControlReq, opts ...grpc.CallOption) (*FinancialControlResp, error)
 	// 订单详细查询
 	OrderDetails(ctx context.Context, in *OrderDetailsReq, opts ...grpc.CallOption) (*OrderDetailsResp, error)
+=======
+	// 评价反馈
+	CreateComment(ctx context.Context, in *CreateCommentReq, opts ...grpc.CallOption) (*CreateCommentResp, error)
+	GetComments(ctx context.Context, in *GetCommentsReq, opts ...grpc.CallOption) (*GetCommentsResp, error)
+	// 订单改派
+	ReDispatchOrder(ctx context.Context, in *ReDispatchOrderReq, opts ...grpc.CallOption) (*ReDispatchOrderResp, error)
+>>>>>>> master
 }
 
 type orderClient struct {
@@ -160,6 +180,36 @@ func (c *orderClient) TripPublish(ctx context.Context, in *TripPublishRequest, o
 	return out, nil
 }
 
+func (c *orderClient) OrderSettle(ctx context.Context, in *OrderSettleReq, opts ...grpc.CallOption) (*OrderSettleResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderSettleResp)
+	err := c.cc.Invoke(ctx, Order_OrderSettle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orderClient) OrderPay(ctx context.Context, in *OrderPayReq, opts ...grpc.CallOption) (*OrderPayResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderPayResp)
+	err := c.cc.Invoke(ctx, Order_OrderPay_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orderClient) OrderCancel(ctx context.Context, in *OrderCancelReq, opts ...grpc.CallOption) (*OrderCancelResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderCancelResp)
+	err := c.cc.Invoke(ctx, Order_OrderCancel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orderClient) CompleteOrder(ctx context.Context, in *CompleteOrderReq, opts ...grpc.CallOption) (*CompleteOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CompleteOrderResp)
@@ -170,20 +220,44 @@ func (c *orderClient) CompleteOrder(ctx context.Context, in *CompleteOrderReq, o
 	return out, nil
 }
 
+<<<<<<< HEAD
 func (c *orderClient) FinancialControl(ctx context.Context, in *FinancialControlReq, opts ...grpc.CallOption) (*FinancialControlResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(FinancialControlResp)
 	err := c.cc.Invoke(ctx, Order_FinancialControl_FullMethodName, in, out, cOpts...)
+=======
+func (c *orderClient) CreateComment(ctx context.Context, in *CreateCommentReq, opts ...grpc.CallOption) (*CreateCommentResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateCommentResp)
+	err := c.cc.Invoke(ctx, Order_CreateComment_FullMethodName, in, out, cOpts...)
+>>>>>>> master
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
+<<<<<<< HEAD
 func (c *orderClient) OrderDetails(ctx context.Context, in *OrderDetailsReq, opts ...grpc.CallOption) (*OrderDetailsResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OrderDetailsResp)
 	err := c.cc.Invoke(ctx, Order_OrderDetails_FullMethodName, in, out, cOpts...)
+=======
+func (c *orderClient) GetComments(ctx context.Context, in *GetCommentsReq, opts ...grpc.CallOption) (*GetCommentsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCommentsResp)
+	err := c.cc.Invoke(ctx, Order_GetComments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orderClient) ReDispatchOrder(ctx context.Context, in *ReDispatchOrderReq, opts ...grpc.CallOption) (*ReDispatchOrderResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReDispatchOrderResp)
+	err := c.cc.Invoke(ctx, Order_ReDispatchOrder_FullMethodName, in, out, cOpts...)
+>>>>>>> master
 	if err != nil {
 		return nil, err
 	}
@@ -211,12 +285,23 @@ type OrderServer interface {
 	InitiatePayment(context.Context, *InitiatePaymentReq) (*InitiatePaymentResp, error)
 	// 发布行程
 	TripPublish(context.Context, *TripPublishRequest) (*CommonResponse, error)
+	OrderSettle(context.Context, *OrderSettleReq) (*OrderSettleResp, error)
+	OrderPay(context.Context, *OrderPayReq) (*OrderPayResp, error)
+	OrderCancel(context.Context, *OrderCancelReq) (*OrderCancelResp, error)
 	// 行程结束结算
 	CompleteOrder(context.Context, *CompleteOrderReq) (*CompleteOrderResp, error)
+<<<<<<< HEAD
 	// 账单管理
 	FinancialControl(context.Context, *FinancialControlReq) (*FinancialControlResp, error)
 	// 订单详细查询
 	OrderDetails(context.Context, *OrderDetailsReq) (*OrderDetailsResp, error)
+=======
+	// 评价反馈
+	CreateComment(context.Context, *CreateCommentReq) (*CreateCommentResp, error)
+	GetComments(context.Context, *GetCommentsReq) (*GetCommentsResp, error)
+	// 订单改派
+	ReDispatchOrder(context.Context, *ReDispatchOrderReq) (*ReDispatchOrderResp, error)
+>>>>>>> master
 	mustEmbedUnimplementedOrderServer()
 }
 
@@ -253,15 +338,38 @@ func (UnimplementedOrderServer) InitiatePayment(context.Context, *InitiatePaymen
 }
 func (UnimplementedOrderServer) TripPublish(context.Context, *TripPublishRequest) (*CommonResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method TripPublish not implemented")
+<<<<<<< HEAD
+=======
+}
+func (UnimplementedOrderServer) OrderSettle(context.Context, *OrderSettleReq) (*OrderSettleResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderSettle not implemented")
+}
+func (UnimplementedOrderServer) OrderPay(context.Context, *OrderPayReq) (*OrderPayResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderPay not implemented")
+}
+func (UnimplementedOrderServer) OrderCancel(context.Context, *OrderCancelReq) (*OrderCancelResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderCancel not implemented")
+>>>>>>> master
 }
 func (UnimplementedOrderServer) CompleteOrder(context.Context, *CompleteOrderReq) (*CompleteOrderResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CompleteOrder not implemented")
 }
+<<<<<<< HEAD
 func (UnimplementedOrderServer) FinancialControl(context.Context, *FinancialControlReq) (*FinancialControlResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method FinancialControl not implemented")
 }
 func (UnimplementedOrderServer) OrderDetails(context.Context, *OrderDetailsReq) (*OrderDetailsResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method OrderDetails not implemented")
+=======
+func (UnimplementedOrderServer) CreateComment(context.Context, *CreateCommentReq) (*CreateCommentResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateComment not implemented")
+}
+func (UnimplementedOrderServer) GetComments(context.Context, *GetCommentsReq) (*GetCommentsResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetComments not implemented")
+}
+func (UnimplementedOrderServer) ReDispatchOrder(context.Context, *ReDispatchOrderReq) (*ReDispatchOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReDispatchOrder not implemented")
+>>>>>>> master
 }
 func (UnimplementedOrderServer) mustEmbedUnimplementedOrderServer() {}
 func (UnimplementedOrderServer) testEmbeddedByValue()               {}
@@ -446,6 +554,60 @@ func _Order_TripPublish_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Order_OrderSettle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderSettleReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).OrderSettle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_OrderSettle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).OrderSettle(ctx, req.(*OrderSettleReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Order_OrderPay_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderPayReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).OrderPay(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_OrderPay_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).OrderPay(ctx, req.(*OrderPayReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Order_OrderCancel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderCancelReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).OrderCancel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_OrderCancel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).OrderCancel(ctx, req.(*OrderCancelReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Order_CompleteOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CompleteOrderReq)
 	if err := dec(in); err != nil {
@@ -464,12 +626,18 @@ func _Order_CompleteOrder_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+<<<<<<< HEAD
 func _Order_FinancialControl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(FinancialControlReq)
+=======
+func _Order_CreateComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCommentReq)
+>>>>>>> master
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
+<<<<<<< HEAD
 		return srv.(OrderServer).FinancialControl(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
@@ -478,16 +646,32 @@ func _Order_FinancialControl_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OrderServer).FinancialControl(ctx, req.(*FinancialControlReq))
+=======
+		return srv.(OrderServer).CreateComment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_CreateComment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).CreateComment(ctx, req.(*CreateCommentReq))
+>>>>>>> master
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
+<<<<<<< HEAD
 func _Order_OrderDetails_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(OrderDetailsReq)
+=======
+func _Order_GetComments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCommentsReq)
+>>>>>>> master
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
+<<<<<<< HEAD
 		return srv.(OrderServer).OrderDetails(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
@@ -496,6 +680,34 @@ func _Order_OrderDetails_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OrderServer).OrderDetails(ctx, req.(*OrderDetailsReq))
+=======
+		return srv.(OrderServer).GetComments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_GetComments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).GetComments(ctx, req.(*GetCommentsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Order_ReDispatchOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReDispatchOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).ReDispatchOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_ReDispatchOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).ReDispatchOrder(ctx, req.(*ReDispatchOrderReq))
+>>>>>>> master
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -544,16 +756,41 @@ var Order_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Order_TripPublish_Handler,
 		},
 		{
+			MethodName: "OrderSettle",
+			Handler:    _Order_OrderSettle_Handler,
+		},
+		{
+			MethodName: "OrderPay",
+			Handler:    _Order_OrderPay_Handler,
+		},
+		{
+			MethodName: "OrderCancel",
+			Handler:    _Order_OrderCancel_Handler,
+		},
+		{
 			MethodName: "CompleteOrder",
 			Handler:    _Order_CompleteOrder_Handler,
 		},
 		{
+<<<<<<< HEAD
 			MethodName: "FinancialControl",
 			Handler:    _Order_FinancialControl_Handler,
 		},
 		{
 			MethodName: "OrderDetails",
 			Handler:    _Order_OrderDetails_Handler,
+=======
+			MethodName: "CreateComment",
+			Handler:    _Order_CreateComment_Handler,
+		},
+		{
+			MethodName: "GetComments",
+			Handler:    _Order_GetComments_Handler,
+		},
+		{
+			MethodName: "ReDispatchOrder",
+			Handler:    _Order_ReDispatchOrder_Handler,
+>>>>>>> master
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

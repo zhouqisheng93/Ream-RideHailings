@@ -9,7 +9,7 @@ Redis:
   Host: "101.126.150.157"
   Port: 6379
   Password: "4ay1nkal3u8ed77y"
-  Database: 0
+  Database: 1
 
 Zhi:
   APPID: "9021000159624108"
@@ -37,3 +37,9 @@ BaiDuFace:
   BaseUrl: "https://aip.baidubce.com"
   GroupId: "taxi_25k"
   Score: 80
+
+RealName:
+  AppCode: ""
+  AppKey: ""
+  AppSec: ""
+  BaseURL: ""

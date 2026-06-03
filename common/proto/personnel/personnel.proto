@@ -1,0 +1,227 @@
+syntax = "proto3";
+
+package personnel;
+
+option go_package = "./proto/personnel";
+
+message StreamReq {
+  string name = 1;
+}
+
+message StreamResp {
+  string greet = 1;
+}
+// ===================== 基础消息 =====================
+// 人员基础信息
+message PersonnelInfo {
+  int64  id         = 1;
+  string user_no    = 2;
+  string name       = 3;
+  string phone      = 4;
+  string id_card    = 5;
+  int32  status     = 6; // 0禁用 1启用
+  string created_at = 7;
+  repeated int32 roles = 8; // 关联的角色列表
+}
+
+// 司机详情
+message DriverDetail {
+  int64  personnel_id   = 1;
+  int32  driver_type    = 2; // DriverType
+  int32  online_status  = 3; // DriverOnlineStatus
+  double score          = 4;
+  string driver_license = 5;
+  string car_no         = 6;
+  string car_model      = 7;
+  string register_time  = 8;
+}
+
+// 车辆信息
+message VehicleInfo {
+  int64  id        = 1;
+  string car_no    = 2;
+  string car_model = 3;
+  string color     = 4;
+}
+
+// 导入错误项
+message ImportError {
+  int64  line_no = 1;
+  string reason  = 2;
+}
+
+// ===================== 1. 司机列表查询 =====================
+message ListDriversReq {
+  int32  page       = 1;
+  int32  page_size  = 2;
+  string keyword    = 3; // 姓名/手机号模糊搜索
+  int32  driver_type   = 4; // 按司机类型筛选
+  int32  online_status = 5; // 按在线状态筛选
+  // 权限上下文（由拦截器注入，客户端不传）
+  repeated int32 caller_roles = 6;
+}
+
+message ListDriversResp {
+  int32                code     = 1;
+  string               message  = 2;
+  repeated DriverItem  list     = 3;
+  int64                total    = 4;
+}
+
+message DriverItem {
+  int64  id           = 1;
+  string name         = 2;
+  string phone        = 3;
+  int32  driver_type  = 4;
+  int32  online_status = 5;
+  double score        = 6;
+  string register_time = 7;
+}
+
+// ===================== 2. 人员详情查询 =====================
+message GetPersonnelDetailReq {
+  int64 id = 1;
+}
+
+message GetPersonnelDetailResp {
+  int32          code      = 1;
+  string         message   = 2;
+  PersonnelInfo  personnel = 3;
+  DriverDetail   driver    = 4; // 非司机时为空
+}
+
+// ===================== 3. 批量更新司机在线状态 =====================
+message BatchUpdateStatusReq {
+  repeated int64 ids           = 1;
+  int32          online_status = 2; // 0离线 1在线
+  int64          operator_id   = 3;
+}
+
+message BatchUpdateStatusResp {
+  int32  code       = 1;
+  string message    = 2;
+  int64  updated_count = 3;
+}
+
+message DispatcherLoginReq {
+  string username = 1;
+  string password = 2;
+}
+
+message DispatcherLoginResp {
+  int32  code    = 1;
+  string message = 2;
+  string token   = 3;
+  int64  user_id = 4;
+}
+
+// ===================== 4. 批量删除人员 =====================
+message BatchDeleteReq {
+  repeated int64 ids         = 1;
+  int64          operator_id = 2;
+}
+
+message BatchDeleteResp {
+  int32  code          = 1;
+  string message       = 2;
+  int64  deleted_count = 3;
+}
+
+// ===================== 5. 批量启用/禁用账号 =====================
+message BatchSwitchAccountReq {
+  repeated int64 ids         = 1;
+  int32          status      = 2; // 0禁用 1启用
+  int64          operator_id = 3;
+}
+
+message BatchSwitchAccountResp {
+  int32  code          = 1;
+  string message       = 2;
+  int64  updated_count = 3;
+}
+
+// ===================== 6. 按角色查询人员列表 =====================
+message ListPersonnelByRoleReq {
+  int32          page       = 1;
+  int32          page_size  = 2;
+  repeated int32 role_types = 3; // 支持多角色查询
+  string         keyword    = 4; // 姓名/手机号模糊搜索
+}
+
+message ListPersonnelByRoleResp {
+  int32                code    = 1;
+  string               message = 2;
+  repeated PersonnelInfo list  = 3;
+  int64                total   = 4;
+}
+
+// ===================== 7. 为用户分配角色 =====================
+message AssignEmployeeRoleReq {
+  int64          personnel_id = 1;
+  repeated int32 role_types   = 2; // 角色类型数组
+  int64          operator_id  = 3;
+}
+
+message AssignEmployeeRoleResp {
+  int32  code    = 1;
+  string message = 2;
+}
+
+// ===================== 8. 创建人员 =====================
+message CreatePersonnelReq {
+  string         name       = 1;
+  string         phone      = 2;
+  string         id_card    = 3;
+  string         password   = 4;
+  repeated int32 role_types = 5; // 初始角色
+  int32          driver_type = 6; // 如果是司机，填司机类型
+  string         driver_license = 7;
+  string         car_no     = 8;
+  string         car_model  = 9;
+}
+
+message CreatePersonnelResp {
+  int32  code    = 1;
+  string message = 2;
+  int64  id      = 3; // 新建人员ID
+}
+
+
+
+message SearchPersonnelReq {
+  int32  page      = 1;
+  int32  page_size = 2;
+  string keyword   = 3; // 姓名/手机号模糊搜索
+  int32  role_type = 4; // 可选角色过滤
+}
+
+message SearchPersonnelResp {
+  int32                code    = 1;
+  string               message = 2;
+  repeated PersonnelInfo list  = 3;
+  int64                total   = 4;
+}
+
+service Personnel {
+  rpc Greet(StreamReq) returns (StreamResp);
+  // 司机列表查询（员工、调度员）
+  rpc ListDrivers(ListDriversReq) returns (ListDriversResp);
+  // 人员详情查询（员工、调度员）
+  rpc GetPersonnelDetail(GetPersonnelDetailReq) returns (GetPersonnelDetailResp);
+  // 批量更新司机在线状态（调度员）
+  rpc BatchUpdateStatus(BatchUpdateStatusReq) returns (BatchUpdateStatusResp);
+  // 调度员账号密码登录
+  rpc DispatcherLogin(DispatcherLoginReq) returns (DispatcherLoginResp);
+  // 批量删除人员
+  rpc BatchDelete(BatchDeleteReq) returns (BatchDeleteResp);
+  // 批量启用/禁用账号
+  rpc BatchSwitchAccount(BatchSwitchAccountReq) returns (BatchSwitchAccountResp);
+  // 按角色查询人员列表
+  rpc ListPersonnelByRole(ListPersonnelByRoleReq) returns (ListPersonnelByRoleResp);
+  // 为用户分配角色
+  rpc AssignEmployeeRole(AssignEmployeeRoleReq) returns (AssignEmployeeRoleResp);
+  // 创建人员
+  rpc CreatePersonnel(CreatePersonnelReq) returns (CreatePersonnelResp);
+  // 通用人员搜索
+  rpc SearchPersonnel(SearchPersonnelReq) returns (SearchPersonnelResp);
+}

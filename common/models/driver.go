@@ -22,6 +22,7 @@ type Driver struct {
 	OnlineStatus  int     `gorm:"type:int;comment:在线状态 1-离线 2-在线 3-接单中" json:"online_status"`
 	CurrentLng    float64 `gorm:"type:decimal(10,6);comment:当前经度" json:"current_lng"`
 	CurrentLat    float64 `gorm:"type:decimal(10,6);comment:当前纬度" json:"current_lat"`
+	RejectReason  string  `gorm:"type:varchar(500);comment:合规审核驳回原因" json:"reject_reason"`
 }
 
 func (d *Driver) FindById(db *gorm.DB, id int32) error {

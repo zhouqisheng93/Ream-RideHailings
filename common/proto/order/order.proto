@@ -11,6 +11,7 @@ message OrderPassengerAddReq {
   float StartLat = 4;
   int64 distance = 5;
   int64 duration = 6;
+  int64 type     = 7;
 }
 
 message OrderPassengerAddResp {
@@ -75,9 +76,13 @@ message GetOngoingOrdersResp {
 message CancelOrderReq {
   string order_no = 1;
   int64 user_id = 2;
+  string idempotency_key = 3; // 幂等键 防重提交（客户端生成UUID）
+  int32 cancel_reason = 4;    // 取消原因枚举 1-行程有变 2-等待太久 3-司机联系不上 4-价格过高 5-误下单 6-其他
 }
 message CancelOrderResp {
   bool success = 1;
+  int32 code = 2;
+  string msg = 3;
 }
 
 // 5. 订单详情
@@ -139,8 +144,10 @@ message TripPublishRequest {
   Point start_point = 2;
   Point end_point = 3;
   int64 departure_time = 4; // 时间戳
+  string special_needs = 5; // 特殊需求（如：需要儿童座椅、携带宠物等）
 }
 
+<<<<<<< HEAD
 // 账单管理
 message FinancialControlReq {
   string AirTime = 1;
@@ -185,6 +192,118 @@ message OrderDetailsResp {
   float ActualPrice =10;
   int64 OrderStatus = 11;
   int64 PayStatus =12;
+=======
+// 评价请求
+message CreateCommentReq {
+  int64 order_id = 1;     // 订单ID
+  string order_no = 2;    // 订单编号
+  int64 user_id = 3;      // 评价人用户ID
+  int64 driver_id = 4;    // 被评价方ID
+  int32 role = 5;         // 评价角色 1-乘客评价司机 2-司机评价乘客
+  int32 score = 6;        // 评分 1-5
+  string content = 7;     // 评价内容
+  string tags = 8;        // 评价标签（如：准时,态度好）
+}
+
+// 评价响应
+message CreateCommentResp {
+  int32 code = 1;
+  string msg = 2;
+  int64 comment_id = 3;
+}
+
+// 查询评价请求
+message GetCommentsReq {
+  int64 order_id = 1;   // 按订单查询
+  int64 driver_id = 2;  // 按司机查询（查司机收到的乘客评价）
+  int64 user_id = 3;    // 按用户查询（查用户收到的司机评价）
+  int32 role = 4;       // 按角色过滤 1-乘客评价 2-司机评价
+}
+
+// 评价信息
+message CommentInfo {
+  int64 id = 1;
+  int64 order_id = 2;
+  string order_no = 3;
+  int64 user_id = 4;
+  int64 driver_id = 5;
+  int32 role = 6;
+  int32 score = 7;
+  string content = 8;
+  string tags = 9;
+  string created_at = 10;
+}
+
+// 查询评价响应
+message GetCommentsResp {
+  int32 code = 1;
+  string msg = 2;
+  repeated CommentInfo list = 3;
+}
+
+
+message OrderSettleReq {
+  int64 orderId = 1;
+  int64 driverId = 2;
+  double endLng = 3;
+  double endLat = 4;
+  int64 distance = 5;
+  int64 duration = 6;
+}
+
+message OrderSettleResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+  float actualPrice = 6;
+}
+
+message OrderPayReq {
+  int64 orderId = 1;
+  int64 userId = 2;
+}
+
+message OrderPayResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+  float actualPrice = 6;
+}
+
+message OrderCancelReq {
+  int64 orderId = 1;
+  int64 userId = 2;
+}
+
+message OrderCancelResp {
+  int32 code = 1;
+  string message = 2;
+  int64 orderId = 3;
+  int64 orderStatus = 4;
+  int64 payStatus = 5;
+}
+
+
+// 8. 订单改派
+message ReDispatchOrderReq {
+  string order_no = 1;
+  int64 user_id = 2;
+  int32 reason = 3;            // 改派原因 1-司机拒单 2-司机超时 3-乘客要求 4-系统调度
+  string idempotency_key = 4;  // 幂等键（客户端生成UUID）
+  string remark = 5;            // 备注
+}
+message ReDispatchOrderResp {
+  bool success = 1;
+  int32 code = 2;
+  string msg = 3;
+  int32 dispatch_round = 4;   // 当前改派轮次
+  int64 old_driver_id = 5;    // 原司机ID（0表示未分配司机）
+  int32 old_order_status = 6;  // 改派前订单状态
+>>>>>>> master
 }
 
 
@@ -206,8 +325,15 @@ service Order {
   rpc InitiatePayment (InitiatePaymentReq) returns (InitiatePaymentResp);
   // 发布行程
   rpc TripPublish(TripPublishRequest) returns (CommonResponse);
+
+
+  rpc OrderSettle(OrderSettleReq) returns (OrderSettleResp);
+  rpc OrderPay(OrderPayReq) returns (OrderPayResp);
+  rpc OrderCancel(OrderCancelReq) returns (OrderCancelResp);
+
   // 行程结束结算
   rpc CompleteOrder(CompleteOrderReq) returns (CompleteOrderResp);
+<<<<<<< HEAD
   // 账单管理
   rpc FinancialControl(FinancialControlReq) returns (FinancialControlResp);
   //订单详细查询
@@ -215,4 +341,13 @@ service Order {
   // 每日生成订单接口
   
   
+=======
+
+  // 评价反馈
+  rpc CreateComment(CreateCommentReq) returns (CreateCommentResp);
+  rpc GetComments(GetCommentsReq) returns (GetCommentsResp);
+
+  // 订单改派
+  rpc ReDispatchOrder(ReDispatchOrderReq) returns (ReDispatchOrderResp);
+>>>>>>> master
 }

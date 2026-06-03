@@ -12,7 +12,11 @@ require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/nacos-group/nacos-sdk-go/v2 v2.3.5
 	github.com/olivere/elastic/v7 v7.0.32
+<<<<<<< HEAD
 	github.com/robfig/cron/v3 v3.0.1
+=======
+	github.com/rabbitmq/amqp091-go v1.11.0
+>>>>>>> master
 	github.com/smartwalle/alipay/v3 v3.2.29
 	github.com/spf13/viper v1.21.0
 	github.com/streadway/amqp v1.1.0
