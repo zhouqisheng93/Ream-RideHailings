@@ -30,6 +30,8 @@ func Router(r *gin.Engine) {
 		auth.POST("/user/seckill", api.Seckill)          //秒杀
 		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
 		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
+
 	}
+	r.POST("/notify", api.Notify) //支付宝回调
 
 }

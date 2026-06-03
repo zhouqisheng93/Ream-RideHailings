@@ -1,10 +1,13 @@
 package api
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
+	"strconv"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
 	"taxi25k/common/middleware"
+	"taxi25k/common/models"
 	"taxi25k/common/pkg"
 	pbo "taxi25k/common/proto/order"
 )
@@ -247,5 +250,39 @@ func InitiatePayment(c *gin.Context) {
 		pkg.SuccessResponse(c, r)
 
 		return
+	}
+}
+
+// 支付宝回调
+func Notify(c *gin.Context) {
+	err := c.Request.ParseForm()
+	if err != nil {
+		pkg.FailResponse(c, "回调失败")
+		return
+	}
+	order_no := c.Request.FormValue("out_trade_no")
+	trade_status := c.Request.FormValue("trade_status")
+	fmt.Println("===========回调成功==============")
+	fmt.Println(c.Request.PostForm)
+	if order_no == "" {
+		fmt.Println("订单号为空")
+		return
+	}
+	if trade_status != "_SUCCESS" {
+		fmt.Println("订单状态不正确")
+		return
+	}
+	findOrder := models.Order{}
+	total_amount := c.Request.FormValue("total_amount")
+	err = findOrder.FindOrderDetails(config.DB, order_no)
+	str := strconv.FormatFloat(findOrder.ActualPrice, 'f', -1, 64)
+	if str != total_amount {
+		fmt.Println("订单金额异常")
+		return
+	}
+	findOrder.PayStatus = 2
+	err = findOrder.UpOrder(config.DB)
+	if err != nil {
+
 	}
 }

@@ -1,6 +1,10 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"gorm.io/gorm"
+	pbo "taxi25k/common/proto/order"
+	"time"
+)
 
 type Order struct {
 	gorm.Model
@@ -41,4 +45,41 @@ func (o *Order) FindDateByOrderNo(db *gorm.DB, id int64) error {
 
 func (o *Order) UpdateOrderStatus(tx *gorm.DB) error {
 	return tx.Updates(o).Error
+}
+
+/*
+财务管理搜索全部订单
+*/
+func (o *Order) FindOrder(db *gorm.DB, r *pbo.FinancialControlReq) []Order {
+	list := []Order{}
+	tx := db.Debug().Model(&Order{})
+	ent, _ := time.Parse("2006-01-02 15:04:05", r.EndTime)
+	Ait, _ := time.Parse("2006-01-02 15:04:05", r.AirTime)
+	if r.EndTime != "" {
+		tx.Where("created_at < ?", ent)
+	}
+	if r.AirTime != "" {
+		tx.Where("created_at > ?", Ait)
+	}
+	if r.Status != 0 {
+		tx.Where("order_status = ?", r.Status)
+	}
+	tx.Debug().Model(&Order{}).Find(&list)
+	return list
+}
+
+// 查询订单详细
+func (o *Order) FindOrderDetails(db *gorm.DB, no string) error {
+	return db.Debug().Where("order_no=?", no).Find(&o).Error
+}
+
+func (o *Order) UpOrder(db *gorm.DB) error {
+	return db.Debug().Updates(&o).Error
+}
+
+// 查询一天的订单
+func (o *Order) FindOrderScheduled(db *gorm.DB, i int64, startTime time.Time, endTime time.Time) []Order {
+	list := []Order{}
+	db.Debug().Where("created_at > ? and created_at < ? and user_id = ?", startTime, endTime, i).Find(&list)
+	return list
 }

@@ -1,7 +1,8 @@
 package config
 
 import (
-	"context"                         //Go标准库上下文
+	"context" //Go标准库上下文
+	"github.com/go-pay/gopay/alipay/v3"
 	"github.com/go-redis/redis/v8"    //Redis客户端库V8版本,用于缓存.分布式锁等操作
 	"github.com/olivere/elastic/v7"   //Elastic客户端V7版本,用于日志.数据的全文检索和存储
 	"gorm.io/gorm"                    //Gorm ORM库,用于数据库操作
@@ -21,4 +22,5 @@ var (
 	DriverClient pbd.DriverClient
 	OrderClient  pbo.OrderClient
 	MapClient    pbs.MapClient
+	GoPayClient  *alipay.ClientV3
 )

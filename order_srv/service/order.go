@@ -454,3 +454,54 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		},
 	}, nil
 }
+
+// 后台财务管理
+func (s *Service) FinancialControl(ctx context.Context, r *pbo.FinancialControlReq) (*pbo.FinancialControlResp, error) {
+	findOrder := models.Order{}
+	list := findOrder.FindOrder(config.DB, r)
+	plist := []*pbo.FinancialControlData{}
+	fmt.Println(list)
+	for _, v := range list {
+		pone := pbo.FinancialControlData{
+			OrderNo:       v.OrderNo,
+			UserId:        int64(v.UserId),
+			DriverId:      int64(v.DriverId),
+			CarId:         int64(v.CarId),
+			StatusAddress: v.StatusAddress,
+			EndAddress:    v.EndAddress,
+			Distance:      int64(v.Distance),
+			Duration:      int64(v.Duration),
+			EstimatePrice: float32(v.EstimatePrice),
+			ActualPrice:   float32(v.ActualPrice),
+			OrderStatus:   int64(v.OrderStatus),
+			PayStatus:     int64(v.PayStatus),
+		}
+		plist = append(plist, &pone)
+	}
+	return &pbo.FinancialControlResp{
+		List: plist,
+	}, nil
+}
+
+// 查询订单详细
+func (s *Service) OrderDetails(ctx context.Context, r *pbo.OrderDetailsReq) (*pbo.OrderDetailsResp, error) {
+	findOrderDetails := models.Order{}
+	err := findOrderDetails.FindOrderDetails(config.DB, r.OrderNo)
+	if err != nil {
+		return nil, errors.New("订单详细查询失败")
+	}
+	return &pbo.OrderDetailsResp{
+		OrderNo:       findOrderDetails.OrderNo,
+		UserId:        int64(findOrderDetails.UserId),
+		DriverId:      int64(findOrderDetails.DriverId),
+		CarId:         int64(findOrderDetails.CarId),
+		StatusAddress: findOrderDetails.StatusAddress,
+		EndAddress:    findOrderDetails.EndAddress,
+		Distance:      int64(findOrderDetails.Distance),
+		Duration:      int64(findOrderDetails.Duration),
+		EstimatePrice: float32(findOrderDetails.EstimatePrice),
+		ActualPrice:   float32(findOrderDetails.ActualPrice),
+		OrderStatus:   int64(findOrderDetails.OrderStatus),
+		PayStatus:     int64(findOrderDetails.PayStatus),
+	}, nil
+}

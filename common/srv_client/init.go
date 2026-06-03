@@ -23,7 +23,6 @@ func GrpcInit() {
 
 // 用户微服务
 func userGrpcInit() {
-
 	conn, err := grpc.Dial("127.0.0.1:50051", grpc.WithInsecure())
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
@@ -58,12 +57,10 @@ func orderGrpcInit() {
 
 } // 订单服务端
 func mapGrpcInit() {
-
 	conn, err := grpc.Dial("127.0.0.1:50059", grpc.WithInsecure())
 	if err != nil {
 		fmt.Printf("连接异常： %s\n", err)
 	}
-
 	// 2. 实例化gRPC客户端
 	config.MapClient = pbs.NewMapClient(conn)
 
