@@ -1,12 +1,12 @@
 Mysql:
-  Host: "115.190.238.76"
+  Host: "101.126.150.157"
   Port: 3306
   User: "root"
   Password: "4ay1nkal3u8ed77y"
   Database: "cart"
 
 Redis:
-  Host: "115.190.238.76"
+  Host: "101.126.150.157"
   Port: 6379
   Password: "4ay1nkal3u8ed77y"
   Database: 1
