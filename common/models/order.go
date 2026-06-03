@@ -1,16 +1,15 @@
 package models
 
 import (
-<<<<<<< HEAD
-	"gorm.io/gorm"
-	pbo "taxi25k/common/proto/order"
-	"time"
-=======
 	"errors"
 	"fmt"
+	"math"
+	"time"
+
+	pbo "taxi25k/common/proto/order"
+
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"math"
 )
 
 const (
@@ -30,12 +29,12 @@ const (
 	OrderSourceCarpool = 2 // 顺风车
 
 	// 取消原因
-	CancelReasonPlanChanged      = 1 // 行程有变
-	CancelReasonWaitTooLong      = 2 // 等待太久
-	CancelReasonDriverUnreach    = 3 // 司机联系不上
-	CancelReasonPriceTooHigh     = 4 // 价格过高
-	CancelReasonMistake          = 5 // 误下单
-	CancelReasonOther            = 6 // 其他
+	CancelReasonPlanChanged   = 1 // 行程有变
+	CancelReasonWaitTooLong   = 2 // 等待太久
+	CancelReasonDriverUnreach = 3 // 司机联系不上
+	CancelReasonPriceTooHigh  = 4 // 价格过高
+	CancelReasonMistake       = 5 // 误下单
+	CancelReasonOther         = 6 // 其他
 
 	// 改派原因
 	ReDispatchReasonDriverReject   = 1 // 司机拒单
@@ -48,7 +47,6 @@ const (
 	orderBaseFare       = 8.0
 	orderPricePerKM     = 2.5
 	orderPricePerMinute = 0.5
->>>>>>> master
 )
 
 type Order struct {
@@ -95,7 +93,6 @@ func (o *Order) UpdateOrderStatus(tx *gorm.DB) error {
 	return tx.Updates(o).Error
 }
 
-<<<<<<< HEAD
 /*
 财务管理搜索全部订单
 */
@@ -131,7 +128,8 @@ func (o *Order) FindOrderScheduled(db *gorm.DB, i int64, startTime time.Time, en
 	list := []Order{}
 	db.Debug().Where("created_at > ? and created_at < ? and user_id = ?", startTime, endTime, i).Find(&list)
 	return list
-=======
+}
+
 func CalculateOrderPrice(distanceMeter, durationSecond int) float64 {
 	if distanceMeter < 0 {
 		distanceMeter = 0
@@ -268,5 +266,4 @@ func (o *Order) updateColumns(tx *gorm.DB, columns map[string]interface{}) error
 		return errors.New("订单不存在")
 	}
 	return tx.Debug().Model(&Order{}).Where("id = ?", o.ID).Updates(columns).Error
->>>>>>> master
 }

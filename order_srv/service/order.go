@@ -631,7 +631,6 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 	}, nil
 }
 
-<<<<<<< HEAD
 // 后台财务管理
 func (s *Service) FinancialControl(ctx context.Context, r *pbo.FinancialControlReq) (*pbo.FinancialControlResp, error) {
 	findOrder := models.Order{}
@@ -680,7 +679,9 @@ func (s *Service) OrderDetails(ctx context.Context, r *pbo.OrderDetailsReq) (*pb
 		ActualPrice:   float32(findOrderDetails.ActualPrice),
 		OrderStatus:   int64(findOrderDetails.OrderStatus),
 		PayStatus:     int64(findOrderDetails.PayStatus),
-=======
+	}, nil
+}
+
 // CreateComment 创建评价（支持乘客评价司机 / 司机评价乘客双向）
 // yxy 6-1
 func (s *Service) CreateComment(ctx context.Context, req *pbo.CreateCommentReq) (*pbo.CreateCommentResp, error) {
@@ -900,6 +901,5 @@ func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq
 		DispatchRound:  int32(dispatchRecord.Round),
 		OldDriverId:    int64(dispatchRecord.OldDriverId),
 		OldOrderStatus: int32(dispatchRecord.StatusBefore),
->>>>>>> master
 	}, nil
 }
