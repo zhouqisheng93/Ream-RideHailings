@@ -489,7 +489,6 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		},
 	}, nil
 }
-<<<<<<< HEAD
 
 // CreateComment 创建评价（支持乘客评价司机 / 司机评价乘客双向）
 // yxy 6-1
@@ -711,5 +710,3 @@ func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq
 		OldOrderStatus: int32(dispatchRecord.StatusBefore),
 	}, nil
 }
-=======
->>>>>>> master

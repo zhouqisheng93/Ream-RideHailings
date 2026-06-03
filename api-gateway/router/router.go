@@ -45,6 +45,11 @@ func Router(r *gin.Engine) {
 		// 订单改派（POST方法，触发重新派单）
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
 
+		// 司机位置追踪
+		auth.POST("/api/v1/tracking/report", api.ReportLocation)     // 司机位置上报（POST）
+		auth.GET("/api/v1/tracking/location", api.GetLatestLocation) // 查询司机最新位置（GET）
+		auth.GET("/api/v1/tracking/track", api.GetTrack)             // 查询司机历史轨迹（GET）
+
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
 

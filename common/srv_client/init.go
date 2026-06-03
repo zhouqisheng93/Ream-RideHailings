@@ -13,17 +13,18 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 
 	pbo "taxi25k/common/proto/order"
+	pbt "taxi25k/common/proto/tracking"
 
 	pb "taxi25k/common/proto/user"
 )
 
 func GrpcInit() {
-	userGrpcInit()   //用户服务端
-	driverGrpcInit() //司机服务端
-	orderGrpcInit()  //订单服务端
+	userGrpcInit()     //用户服务端
+	driverGrpcInit()   //司机服务端
+	orderGrpcInit()    //订单服务端
 	mapGrpcInit()
 	couponGrpcInit()
-
+	trackingGrpcInit() //追踪服务端
 }
 
 // 用户微服务
@@ -74,7 +75,7 @@ func couponGrpcInit() {
 	config.CouponClient = couponPb.NewCouponServiceClient(conn)
 }
 
-// 订单服务端
+// 地图服务端
 func mapGrpcInit() {
 
 	conn, err := grpc.Dial("127.0.0.1:50059", grpc.WithInsecure())
@@ -85,4 +86,14 @@ func mapGrpcInit() {
 	// 2. 实例化gRPC客户端
 	config.MapClient = pbs.NewMapClient(conn)
 
+}
+
+// 追踪服务端（司机位置上报）
+func trackingGrpcInit() {
+	conn, err := grpc.Dial("127.0.0.1:50056", grpc.WithInsecure())
+	if err != nil {
+		fmt.Printf("追踪服务连接异常： %s\n", err)
+	}
+
+	config.TrackingClient = pbt.NewTrackingClient(conn)
 }

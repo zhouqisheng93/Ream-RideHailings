@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package tracking;
+
+option go_package = "./";
+
+// 司机位置上报请求
+message ReportLocationReq {
+  int64 driver_id = 1;    // 司机ID
+  double longitude = 2;   // 经度
+  double latitude = 3;    // 纬度
+  double speed = 4;       // 速度 km/h
+  double direction = 5;   // 方向角 0-360°
+  double accuracy = 6;    // GPS精度 米
+  int32 source = 7;       // 来源 1-GPS 2-基站 3-WiFi
+  int64 order_id = 8;     // 关联订单ID（行程中时必填）
+}
+
+// 司机位置上报响应
+message ReportLocationResp {
+  int32 code = 1;
+  string msg = 2;
+}
+
+// 查询司机最新位置请求
+message GetLatestLocationReq {
+  int64 driver_id = 1;    // 司机ID
+}
+
+// 司机位置信息
+message LocationInfo {
+  int64 driver_id = 1;
+  double longitude = 2;
+  double latitude = 3;
+  double speed = 4;
+  double direction = 5;
+  int64 report_time = 6;  // 上报时间戳
+  int32 online_status = 7; // 在线状态
+}
+
+// 查询司机最新位置响应
+message GetLatestLocationResp {
+  int32 code = 1;
+  string msg = 2;
+  LocationInfo location = 3;
+}
+
+// 查询司机轨迹请求
+message GetTrackReq {
+  int64 driver_id = 1;
+  int64 start_time = 2;   // 起始时间戳
+  int64 end_time = 3;     // 结束时间戳
+  int32 page = 4;
+  int32 page_size = 5;
+}
+
+// 轨迹点
+message TrackPoint {
+  double longitude = 1;
+  double latitude = 2;
+  double speed = 3;
+  double direction = 4;
+  int64 report_time = 5;
+}
+
+// 查询司机轨迹响应
+message GetTrackResp {
+  int32 code = 1;
+  string msg = 2;
+  repeated TrackPoint points = 3;
+  int64 total = 4;
+}
+
+service Tracking {
+  // 司机位置上报
+  rpc ReportLocation(ReportLocationReq) returns (ReportLocationResp);
+  // 查询司机最新位置
+  rpc GetLatestLocation(GetLatestLocationReq) returns (GetLatestLocationResp);
+  // 查询司机轨迹
+  rpc GetTrack(GetTrackReq) returns (GetTrackResp);
+}
