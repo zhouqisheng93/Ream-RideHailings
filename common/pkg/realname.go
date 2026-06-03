@@ -23,6 +23,7 @@ type RealNameVerifier struct {
 	httpClient *http.Client
 }
 
+// 图普科技（Tuputech）的第三方服务，具体是其人脸实名认证 / 身份核验 API
 // NewRealNameVerifier 创建实名认证客户端
 func NewRealNameVerifier(cfg RealNameConfig) *RealNameVerifier {
 	if cfg.BaseURL == "" {

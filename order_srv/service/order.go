@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gorm.io/gorm"
 	"log"
 	"strconv"
+	"strings"
 	rabiitmq "taxi25k/RabbitMQ"
 	"taxi25k/RabbitMQ/RabbitMQ"
 	"taxi25k/common/config"
@@ -15,6 +15,9 @@ import (
 	"taxi25k/common/pkg"
 	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
+	"taxi25k/order_srv/dao"
+
+	"gorm.io/gorm"
 
 	"time"
 
@@ -63,13 +66,59 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 		return nil, errors.New("订单号生成失败")
 	}
 
+	var discount float64
+
+	if r.Type == 1 {
+		var couponRecord models.CouponRecord
+		if err := couponRecord.CouponRecordFind(config.DB, r.UserId); err != nil {
+			return nil, fmt.Errorf("用户优惠券查询失败: %v", err)
+		}
+
+		var timeLocation models.TimeLocation
+		if err := timeLocation.FirstTimeLocation(config.DB, couponRecord.TimeLocationID); err != nil {
+			return nil, fmt.Errorf("优惠券规则查询失败: %v", err)
+		}
+
+		if len(timeLocation.TimeLocationRule.Cities) > 0 &&
+			timeLocation.TimeLocationRule.Cities[0] == "全国" {
+			discount = timeLocation.Value
+			couponRecord.Status = 2
+			if err := couponRecord.UpdateStatus(config.DB); err != nil {
+				return nil, fmt.Errorf("优惠券状态修改失败: %v", err)
+			}
+		} else {
+			city := pkg.ReverseGeocoding(r.StatusAddress)
+
+			matched := false
+			for _, c := range timeLocation.TimeLocationRule.Cities {
+				if strings.Contains(city, c) || strings.Contains(c, city) {
+					discount = timeLocation.Value
+					couponRecord.Status = 2
+					if err := couponRecord.UpdateStatus(config.DB); err != nil {
+						return nil, fmt.Errorf("优惠券状态修改失败: %v", err)
+					}
+					matched = true
+					break
+				}
+			}
+
+			if !matched {
+				// 地址不在可用城市范围内，明确处理
+				return nil, fmt.Errorf("当前地址(%s)不在优惠券适用范围内", city)
+			}
+		}
+	}
+
+	estimatePrice := float64(r.Distance) * 2.5
+	estimatePrice -= discount
+
 	fareCfg := pkg.FareConfig{
 		BasePrice: 10.0, // 起步价10元
 		BaseKM:    3.0,  // 前3公里
 		PerKM:     2.0,  // 每公里2元
 		MinPrice:  12.0, // 最低12元
 	}
-	estimatePrice := pkg.CalcFare(float64(r.Distance), fareCfg)
+	estimatePrice = pkg.CalcFare(float64(r.Distance), fareCfg)
 	order := models.Order{
 		OrderNo:       strconv.FormatInt(orderNo, 10),
 		UserId:        int(r.UserId),
@@ -246,26 +295,6 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 	}, nil
 }
 
-// CancelOrder 乘客取消订单业务
-// Tags CancelOrder
-// @summary 乘客取消指定订单
-// @parameter 取消订单请求参数（包含订单号、用户ID）
-// @produce 取消订单响应（取消结果）
-// @return error 业务错误信息（订单号不能为空/订单状态不允许取消/取消失败）
-func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
-	// 省略订单状态校验与更新逻辑
-	if r.OrderNo == "" {
-		return nil, errors.New("订单号不能为空")
-	}
-
-	// 示例：更新订单状态为已取消
-	// ...
-
-	return &pbo.CancelOrderResp{
-		Success: true,
-	}, nil
-}
-
 // GetOrderDetail 获取订单详情业务
 // Tags GetOrderDetail
 // @summary 根据订单号查询订单详细信息
@@ -298,20 +327,26 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	}, nil
 }
 
-// GetHistoryOrders 分页查询历史订单列表（已完结/已取消订单）
+// GetHistoryOrders 获取历史订单列表业务
+// Tags GetHistoryOrders
+// @summary 分页查询用户历史订单列表（已完结/已取消订单）
+// @parameter 获取历史订单请求参数（包含用户ID、页码、每页数量）
+// @produce 历史订单列表响应（订单信息数组、总记录数）
+// @return error 业务错误信息（查询订单总数失败/查询历史订单失败/参数不合法）
 func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersReq) (*pbo.GetHistoryOrdersResp, error) {
 	var list []models.Order
 	var total int64
 
-	tx := config.DB.Model(&models.Order{}).
-		Where("user_id = ? AND order_status IN (3,4)", r.UserId)
-	err := tx.Count(&total).Error
+	query := config.DB.Model(&models.Order{}).Where("user_id = ? AND order_status IN (3,4)", r.UserId)
+	err := query.Count(&total).Error
 	if err != nil {
 		return nil, errors.New("查询订单总数失败")
 	}
 
-	err = tx.Scopes(pkg.Paginate(int(r.Page), int(r.PageSize))).
+	err = query.
 		Order("created_at DESC").
+		Offset(int((r.Page - 1) * r.PageSize)).
+		Limit(int(r.PageSize)).
 		Find(&list).Error
 	if err != nil {
 		return nil, errors.New("查询历史订单失败")
@@ -332,7 +367,6 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 			OrderStatus:   int32(o.OrderStatus),
 			PayStatus:     int32(o.PayStatus),
 			CreatedAt:     o.CreatedAt.Format(time.RFC3339),
-			UpdatedAt:     o.UpdatedAt.Format(time.RFC3339),
 		})
 	}
 
@@ -380,7 +414,6 @@ func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*
 
 // TripPublish 顺风车行程发布业务（整合地址解析）
 // Tags TripPublish
-// yxy 5-31
 // @summary 发布顺风车行程（解析起终点地址、创建订单）
 // @parameter 行程发布请求参数（包含用户ID、起点描述、终点描述）
 // @produce 行程发布响应（发布结果、订单号）
@@ -433,7 +466,6 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		OrderNo:       orderNo,
 		UserId:        int(req.UserId),
 		StatusAddress: req.StartPoint.Desc,
-		EndAddress:    req.EndPoint.Desc,
 		StartLng:      startLng,
 		StartLat:      startLat,
 		OrderStatus:   1, // 待接单
@@ -443,8 +475,6 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		Distance:      int(distanceKM),
 		Duration:      int(durationMin),
 		EstimatePrice: estimatedPrice,
-		DepartureTime: req.DepartureTime,
-		SpecialNeeds:  req.SpecialNeeds,
 	}
 
 	if err := config.DB.Create(order).Error; err != nil {
@@ -459,6 +489,7 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 		},
 	}, nil
 }
+<<<<<<< HEAD
 
 // CreateComment 创建评价（支持乘客评价司机 / 司机评价乘客双向）
 // yxy 6-1
@@ -566,3 +597,119 @@ func (s *Service) GetComments(ctx context.Context, req *pbo.GetCommentsReq) (*pb
 		List: result,
 	}, nil
 }
+
+// CancelOrder 乘客取消订单（带幂等键 + 取消原因枚举 + 审计记录）
+// Tags CancelOrder
+// @summary PUT /api/v1/orders/{order_id}/cancel — 支持幂等键防重与取消原因枚举
+// @parameter 取消订单请求（order_no, user_id, idempotency_key, cancel_reason, remark）
+// @produce code=200时Success=true，幂等命中或状态不符时返回对应code+msg
+// @return error 业务错误信息（订单号为空/无权限/状态不允许/取消失败）
+func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
+	if r.OrderNo == "" {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "订单号不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "用户ID不合法"}, nil
+	}
+	if r.IdempotencyKey == "" {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "幂等键（idempotency_key）不能为空"}, nil
+	}
+	// 取消原因校验：1-6
+	if r.CancelReason < 1 || r.CancelReason > 6 {
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "取消原因无效（取值1-6）"}, nil
+	}
+
+	dao := dao.NewOrderDAO(config.DB)
+	order, auditLog, err := dao.CancelOrderWithIdempotency(
+		r.OrderNo,
+		int32(r.UserId),
+		r.IdempotencyKey,
+		r.CancelReason,
+		"", // remark 暂不传入
+	)
+	if err != nil {
+		return &pbo.CancelOrderResp{
+			Success: false,
+			Code:    500,
+			Msg:     err.Error(),
+		}, nil
+	}
+
+	// 幂等命中：审计记录非本次新建
+	if auditLog.ID != 0 && order.ID == 0 {
+		return &pbo.CancelOrderResp{
+			Success: true,
+			Code:    200,
+			Msg:     "订单已取消（幂等命中）",
+		}, nil
+	}
+
+	log.Printf("订单取消成功：orderNo=%s, userId=%d, reason=%d, idempotencyKey=%s",
+		r.OrderNo, r.UserId, r.CancelReason, r.IdempotencyKey)
+
+	return &pbo.CancelOrderResp{
+		Success: true,
+		Code:    200,
+		Msg:     "取消成功",
+	}, nil
+}
+
+// ReDispatchOrder 订单改派（触发派单引擎重算，记录完整改派链路，事务内保证状态一致）
+// Tags ReDispatchOrder
+// @summary POST /api/v1/orders/{order_id}/re-dispatch — 订单改派
+// @parameter 改派请求（order_no, user_id, reason, idempotency_key, remark）
+// @produce 改派响应（success, code, msg, dispatch_round, old_driver_id）
+// @return error 业务错误信息
+func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq) (*pbo.ReDispatchOrderResp, error) {
+	if r.OrderNo == "" {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "订单号不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "用户ID不合法"}, nil
+	}
+	if r.IdempotencyKey == "" {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "幂等键（idempotency_key）不能为空"}, nil
+	}
+	if r.Reason < 1 || r.Reason > 4 {
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "改派原因无效（取值1-4）"}, nil
+	}
+
+	orderDAO := dao.NewOrderDAO(config.DB)
+	order, dispatchRecord, auditLog, err := orderDAO.ReDispatchOrder(
+		r.OrderNo,
+		int32(r.UserId),
+		r.Reason,
+		r.IdempotencyKey,
+		r.Remark,
+	)
+	if err != nil {
+		return &pbo.ReDispatchOrderResp{
+			Success: false,
+			Code:    500,
+			Msg:     err.Error(),
+		}, nil
+	}
+
+	// 幂等命中
+	if auditLog.ID != 0 && order.ID == 0 {
+		return &pbo.ReDispatchOrderResp{
+			Success: true,
+			Code:    200,
+			Msg:     "订单已改派（幂等命中）",
+		}, nil
+	}
+
+	log.Printf("订单改派成功：orderNo=%s, userId=%d, reason=%d, round=%d, oldDriverId=%d, idempotencyKey=%s",
+		r.OrderNo, r.UserId, r.Reason, dispatchRecord.Round, dispatchRecord.OldDriverId, r.IdempotencyKey)
+
+	return &pbo.ReDispatchOrderResp{
+		Success:        true,
+		Code:           200,
+		Msg:            "改派成功",
+		DispatchRound:  int32(dispatchRecord.Round),
+		OldDriverId:    int64(dispatchRecord.OldDriverId),
+		OldOrderStatus: int32(dispatchRecord.StatusBefore),
+	}, nil
+}
+=======
+>>>>>>> master

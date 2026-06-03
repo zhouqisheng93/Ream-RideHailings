@@ -380,7 +380,11 @@ func (s *PersonnelService) DispatcherLogin(ctx context.Context, req *pbp.Dispatc
 	}
 
 	// 生成Token
+<<<<<<< HEAD
 	token, err := pkg.TokenHandler(strconv.Itoa(int(p.ID)), consts.RoleDispatcher)
+=======
+	token, err := pkg.TokenHandler(strconv.Itoa(int(p.ID)), 10)
+>>>>>>> master
 	if err != nil {
 		return nil, errors.New("token生成失败")
 	}

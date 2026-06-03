@@ -1,9 +1,10 @@
 package dao
 
 import (
-	"gorm.io/gorm"
 	"taxi25k/common/models"
 	pbu "taxi25k/common/proto/user"
+
+	"gorm.io/gorm"
 )
 
 // UserDAO 提供用户数据访问操作

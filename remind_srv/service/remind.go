@@ -6,9 +6,9 @@ import (
 	"log"
 	"time"
 
+	"taxi25k/RabbitMQ"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
-	"taxi25k/RabbitMQ"
 )
 
 // 提醒阈值天数：到期前30天、15天、7天、3天、1天、过期当天触发
@@ -39,8 +39,8 @@ type RemindMessage struct {
 
 // RemindScanner 提醒扫描器
 type RemindScanner struct {
-	remindQueue  string // RabbitMQ 提醒消息队列
-	triggerKey   string // Redis Pub/Sub 触发通道
+	remindQueue string // RabbitMQ 提醒消息队列
+	triggerKey  string // Redis Pub/Sub 触发通道
 }
 
 // NewRemindScanner 创建扫描器实例
@@ -230,7 +230,7 @@ func (rs *RemindScanner) buildMessage(driver *models.Driver, car *models.Car, re
 	}
 
 	return &RemindMessage{
-		DriverID:    driver.ID,
+		DriverID:    int(driver.ID),
 		DriverPhone: driver.Phone,
 		DriverName:  driver.Name,
 		PlateNo:     car.PlateNo,

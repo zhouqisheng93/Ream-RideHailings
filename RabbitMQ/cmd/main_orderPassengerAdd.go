@@ -1,8 +1,8 @@
 package main
 
 import (
+	"taxi25k/RabbitMQ/RabbitMQ"
 	_ "taxi25k/common/init"
-	"taxi25k/rabbitmq/RabbitMQ"
 )
 
 func main() {
