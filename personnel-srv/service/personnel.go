@@ -3,10 +3,11 @@ package service
 import (
 	"context"
 	"errors"
-	"gorm.io/gorm"
 	"strconv"
 	"taxi25k/common/pkg"
 	"taxi25k/common/pkg/consts"
+
+	"gorm.io/gorm"
 
 	"taxi25k/common/models"
 
@@ -380,11 +381,9 @@ func (s *PersonnelService) DispatcherLogin(ctx context.Context, req *pbp.Dispatc
 	}
 
 	// 生成Token
-<<<<<<< HEAD
+
 	token, err := pkg.TokenHandler(strconv.Itoa(int(p.ID)), consts.RoleDispatcher)
-=======
-	token, err := pkg.TokenHandler(strconv.Itoa(int(p.ID)), 10)
->>>>>>> master
+
 	if err != nil {
 		return nil, errors.New("token生成失败")
 	}
