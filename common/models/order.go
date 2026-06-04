@@ -3,9 +3,13 @@ package models
 import (
 	"errors"
 	"fmt"
+	"math"
+	"time"
+
+	pbo "taxi25k/common/proto/order"
+
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"math"
 )
 
 const (
@@ -25,12 +29,12 @@ const (
 	OrderSourceCarpool = 2 // 顺风车
 
 	// 取消原因
-	CancelReasonPlanChanged      = 1 // 行程有变
-	CancelReasonWaitTooLong      = 2 // 等待太久
-	CancelReasonDriverUnreach    = 3 // 司机联系不上
-	CancelReasonPriceTooHigh     = 4 // 价格过高
-	CancelReasonMistake          = 5 // 误下单
-	CancelReasonOther            = 6 // 其他
+	CancelReasonPlanChanged   = 1 // 行程有变
+	CancelReasonWaitTooLong   = 2 // 等待太久
+	CancelReasonDriverUnreach = 3 // 司机联系不上
+	CancelReasonPriceTooHigh  = 4 // 价格过高
+	CancelReasonMistake       = 5 // 误下单
+	CancelReasonOther         = 6 // 其他
 
 	// 改派原因
 	ReDispatchReasonDriverReject   = 1 // 司机拒单
@@ -87,6 +91,43 @@ func (o *Order) FindDateByOrderNo(db *gorm.DB, id int64) error {
 
 func (o *Order) UpdateOrderStatus(tx *gorm.DB) error {
 	return tx.Updates(o).Error
+}
+
+/*
+财务管理搜索全部订单
+*/
+func (o *Order) FindOrder(db *gorm.DB, r *pbo.FinancialControlReq) []Order {
+	list := []Order{}
+	tx := db.Debug().Model(&Order{})
+	ent, _ := time.Parse("2006-01-02 15:04:05", r.EndTime)
+	Ait, _ := time.Parse("2006-01-02 15:04:05", r.AirTime)
+	if r.EndTime != "" {
+		tx.Where("created_at < ?", ent)
+	}
+	if r.AirTime != "" {
+		tx.Where("created_at > ?", Ait)
+	}
+	if r.Status != 0 {
+		tx.Where("order_status = ?", r.Status)
+	}
+	tx.Debug().Model(&Order{}).Find(&list)
+	return list
+}
+
+// 查询订单详细
+func (o *Order) FindOrderDetails(db *gorm.DB, no string) error {
+	return db.Debug().Where("order_no=?", no).Find(&o).Error
+}
+
+func (o *Order) UpOrder(db *gorm.DB) error {
+	return db.Debug().Updates(&o).Error
+}
+
+// 查询一天的订单
+func (o *Order) FindOrderScheduled(db *gorm.DB, i int64, startTime time.Time, endTime time.Time) []Order {
+	list := []Order{}
+	db.Debug().Where("created_at > ? and created_at < ? and user_id = ?", startTime, endTime, i).Find(&list)
+	return list
 }
 
 func CalculateOrderPrice(distanceMeter, durationSecond int) float64 {

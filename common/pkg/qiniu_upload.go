@@ -34,10 +34,10 @@ type QiniuUploader struct {
 // NewQiniuUploader 创建七牛云上传实例
 func NewQiniuUploader() *QiniuUploader {
 	return &QiniuUploader{
-		accessKey: config.ConfigData.AccessKey,
-		secretKey: config.ConfigData.AccessKey,
-		bucket:    config.ConfigData.Bucket,
-		domain:    config.ConfigData.Url,
+		accessKey: config.ConfigData.QiNiuYun.AccessKey,
+		secretKey: config.ConfigData.QiNiuYun.SecretKey,
+		bucket:    config.ConfigData.QiNiuYun.Bucket,
+		domain:    config.ConfigData.QiNiuYun.Url,
 		client: &http.Client{
 			Timeout: 30 * time.Second,
 		},
@@ -104,7 +104,8 @@ func (u *QiniuUploader) UploadReader(reader io.Reader, key string) (string, erro
 	}
 
 	// 发送POST请求到七牛云上传API
-	req, err := http.NewRequest("POST", "https://upload.qiniup.com", body)
+	req, err := http.NewRequest("POST", "https://up-z2.qiniup.com", body)
+
 	if err != nil {
 		return "", fmt.Errorf("创建请求失败: %w", err)
 	}

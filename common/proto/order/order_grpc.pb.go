@@ -4,7 +4,7 @@
 // - protoc             v3.19.4
 // source: order.proto
 
-package __
+package order
 
 import (
 	context "context"
@@ -32,6 +32,8 @@ const (
 	Order_OrderPay_FullMethodName          = "/order.Order/OrderPay"
 	Order_OrderCancel_FullMethodName       = "/order.Order/OrderCancel"
 	Order_CompleteOrder_FullMethodName     = "/order.Order/CompleteOrder"
+	Order_FinancialControl_FullMethodName  = "/order.Order/FinancialControl"
+	Order_OrderDetails_FullMethodName      = "/order.Order/OrderDetails"
 	Order_CreateComment_FullMethodName     = "/order.Order/CreateComment"
 	Order_GetComments_FullMethodName       = "/order.Order/GetComments"
 	Order_ReDispatchOrder_FullMethodName   = "/order.Order/ReDispatchOrder"
@@ -63,6 +65,11 @@ type OrderClient interface {
 	OrderCancel(ctx context.Context, in *OrderCancelReq, opts ...grpc.CallOption) (*OrderCancelResp, error)
 	// 行程结束结算
 	CompleteOrder(ctx context.Context, in *CompleteOrderReq, opts ...grpc.CallOption) (*CompleteOrderResp, error)
+	// 账单管理
+	FinancialControl(ctx context.Context, in *FinancialControlReq, opts ...grpc.CallOption) (*FinancialControlResp, error)
+	// 订单详细查询
+	OrderDetails(ctx context.Context, in *OrderDetailsReq, opts ...grpc.CallOption) (*OrderDetailsResp, error)
+	// 每日生成订单接口
 	// 评价反馈
 	CreateComment(ctx context.Context, in *CreateCommentReq, opts ...grpc.CallOption) (*CreateCommentResp, error)
 	GetComments(ctx context.Context, in *GetCommentsReq, opts ...grpc.CallOption) (*GetCommentsResp, error)
@@ -208,6 +215,26 @@ func (c *orderClient) CompleteOrder(ctx context.Context, in *CompleteOrderReq, o
 	return out, nil
 }
 
+func (c *orderClient) FinancialControl(ctx context.Context, in *FinancialControlReq, opts ...grpc.CallOption) (*FinancialControlResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FinancialControlResp)
+	err := c.cc.Invoke(ctx, Order_FinancialControl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orderClient) OrderDetails(ctx context.Context, in *OrderDetailsReq, opts ...grpc.CallOption) (*OrderDetailsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderDetailsResp)
+	err := c.cc.Invoke(ctx, Order_OrderDetails_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orderClient) CreateComment(ctx context.Context, in *CreateCommentReq, opts ...grpc.CallOption) (*CreateCommentResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateCommentResp)
@@ -264,6 +291,11 @@ type OrderServer interface {
 	OrderCancel(context.Context, *OrderCancelReq) (*OrderCancelResp, error)
 	// 行程结束结算
 	CompleteOrder(context.Context, *CompleteOrderReq) (*CompleteOrderResp, error)
+	// 账单管理
+	FinancialControl(context.Context, *FinancialControlReq) (*FinancialControlResp, error)
+	// 订单详细查询
+	OrderDetails(context.Context, *OrderDetailsReq) (*OrderDetailsResp, error)
+	// 每日生成订单接口
 	// 评价反馈
 	CreateComment(context.Context, *CreateCommentReq) (*CreateCommentResp, error)
 	GetComments(context.Context, *GetCommentsReq) (*GetCommentsResp, error)
@@ -317,6 +349,12 @@ func (UnimplementedOrderServer) OrderCancel(context.Context, *OrderCancelReq) (*
 }
 func (UnimplementedOrderServer) CompleteOrder(context.Context, *CompleteOrderReq) (*CompleteOrderResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CompleteOrder not implemented")
+}
+func (UnimplementedOrderServer) FinancialControl(context.Context, *FinancialControlReq) (*FinancialControlResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method FinancialControl not implemented")
+}
+func (UnimplementedOrderServer) OrderDetails(context.Context, *OrderDetailsReq) (*OrderDetailsResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderDetails not implemented")
 }
 func (UnimplementedOrderServer) CreateComment(context.Context, *CreateCommentReq) (*CreateCommentResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateComment not implemented")
@@ -582,6 +620,42 @@ func _Order_CompleteOrder_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Order_FinancialControl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinancialControlReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).FinancialControl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_FinancialControl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).FinancialControl(ctx, req.(*FinancialControlReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Order_OrderDetails_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderDetailsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServer).OrderDetails(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Order_OrderDetails_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServer).OrderDetails(ctx, req.(*OrderDetailsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Order_CreateComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateCommentReq)
 	if err := dec(in); err != nil {
@@ -694,6 +768,14 @@ var Order_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CompleteOrder",
 			Handler:    _Order_CompleteOrder_Handler,
+		},
+		{
+			MethodName: "FinancialControl",
+			Handler:    _Order_FinancialControl_Handler,
+		},
+		{
+			MethodName: "OrderDetails",
+			Handler:    _Order_OrderDetails_Handler,
 		},
 		{
 			MethodName: "CreateComment",

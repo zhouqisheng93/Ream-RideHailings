@@ -6,11 +6,15 @@ import (
 	"taxi25k/api-gateway/router"
 	_ "taxi25k/common/init"
 	"taxi25k/common/srv_client"
+	"taxi25k/common/ws"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	// 初始化 WebSocket Hub
+	ws.InitHub()
+
 
 	srv_client.GrpcInit()
 

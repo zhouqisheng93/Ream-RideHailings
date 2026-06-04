@@ -27,15 +27,18 @@ func MysqlInit() {
 	})
 	fmt.Println("数据库连接成功")
 	err = config.DB.AutoMigrate(
-		&models.User{},           //用户表
-		&models.Car{},            //汽车表
-		&models.Order{},          //订单/下单表
-		&models.Comment{},        //评价表
-		&models.Driver{},         //司机表
-		&models.Payment{},        //支付表
-		&models.DriverDocument{}, //司机证件表
-		&models.SafetyEvent{},    //安全事件表
+		&models.User{},             //用户表
+		&models.Car{},              //汽车表
+		&models.Order{},            //订单/下单表
+		&models.Comment{},          //评价表
+		&models.Driver{},           //司机表
+		&models.Payment{},          //支付表
+		&models.DriverDocument{},   //司机证件表
+		&models.SafetyEvent{},      //安全事件表
+		&models.CouponCollection{}, //优惠券收藏表
 		//&models.Message{}, //消息表
+		&models.TimeLocation{},     //优惠卷表
+		&models.CouponRecord{},     //优惠券发放记录表
 		&models.Personnel{},        //统一人员基础表
 		&models.Role{},             //角色表
 		&models.UserRole{},         //用户角色关联表
@@ -45,23 +48,23 @@ func MysqlInit() {
 		&models.Permission{},       //接口权限配置表
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
-		&models.TimeLocation{},     //优惠卷表
-		&models.CouponRecord{},     //优惠券发放记录表
+		&models.TrackingRecord{},   //司机位置轨迹表
+		&models.FloodReport{},      //道路积水上报表（report_flooding）
 	)
 	if err != nil {
 		panic(err)
 	}
 	fmt.Println("数据库迁移成功")
 
-	// 创建联合索引：来源+状态+创建时间，用于订单组合搜索加速
-	// 注意：MySQL 不支持 CREATE INDEX IF NOT EXISTS，此处忽略索引已存在的错误
-	if err := config.DB.Exec("CREATE INDEX idx_order_full_search ON orders (source, order_status, created_at)").Error; err != nil {
-		fmt.Printf("[INFO] 索引 idx_order_full_search 已存在，跳过创建: %v\n", err)
-	}
-	// 车牌号索引，用于关联查询加速
-	if err := config.DB.Exec("CREATE INDEX idx_car_plate_no ON cars (plate_no)").Error; err != nil {
-		fmt.Printf("[INFO] 索引 idx_car_plate_no 已存在，跳过创建: %v\n", err)
-	}
+	//// 创建联合索引：来源+状态+创建时间，用于订单组合搜索加速
+	//// 注意：MySQL 不支持 CREATE INDEX IF NOT EXISTS，此处忽略索引已存在的错误
+	//if err := config.DB.Exec("CREATE INDEX idx_order_full_search ON orders (source, order_status, created_at)").Error; err != nil {
+	//	fmt.Printf("[INFO] 索引 idx_order_full_search 已存在，跳过创建: %v\n", err)
+	//}
+	//// 车牌号索引，用于关联查询加速
+	//if err := config.DB.Exec("CREATE INDEX idx_car_plate_no ON cars (plate_no)").Error; err != nil {
+	//	fmt.Printf("[INFO] 索引 idx_car_plate_no 已存在，跳过创建: %v\n", err)
+	//}
 
 	sqlDB, err := config.DB.DB()
 

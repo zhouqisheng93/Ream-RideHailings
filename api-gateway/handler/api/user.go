@@ -6,8 +6,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/goccy/go-json"
 	"io"
+	"log"
 	"net/http"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"taxi25k/RabbitMQ"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
@@ -285,6 +288,165 @@ func EmergencyContact(c *gin.Context) {
 	} else {
 		pkg.FailResponse(c, r.Message)
 	}
+}
+
+// RainAdaption AI出行推荐策略接口（rain_adaption）
+// @summary   雨天出行AI推荐
+// @description  向用户反馈避雨点建议、费用上浮区间及预计等待时间
+// @tags     前台交互接口（Coze技能）
+// @accept    application/json
+// @produce   application/json
+// @param     city      查询参数 城市名称（必填），如"深圳市"
+// @param     longitude 查询参数 用户当前经度（可选）
+// @param     latitude  查询参数 用户当前纬度（可选）
+// @success   200 {object} pkg.RainAdaptionResp "AI推荐数据"
+// @router    /auth/user/rain_adaption [post]
+func RainAdaption(c *gin.Context) {
+	// 1. 绑定请求参数
+	var form request.RainAdaptionRequest
+	if err := c.ShouldBind(&form); err != nil {
+		// 参数绑定失败：返回参数缺失提示
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 2. 城市名称兜底校验
+	if form.City == "" {
+		pkg.FailResponse(c, "城市名称(city)不能为空")
+		return
+	}
+
+	// 3. 调用核心推荐引擎生成雨天出行建议
+	resp := pkg.RainAdaption(form.City, form.Longitude, form.Latitude)
+
+	// 4. 返回成功响应
+	pkg.SuccessResponse(c, resp)
+}
+
+// ReportFlooding 道路积水上报接口（report_flooding）
+// @summary   道路积水上报
+// @description  接收用户上传的照片和坐标，实时触发系统风险评估
+// @tags     前台数据采集接口
+// @accept    multipart/form-data
+// @produce   application/json
+// @param     file        表单字段  积水现场照片（必填，支持jpg/png）
+// @param     user_id     表单字段  用户ID（必填）
+// @param     longitude   表单字段  积水点经度（必填，GCJ-02坐标系）
+// @param     latitude    表单字段  积水点纬度（必填）
+// @param     city        表单字段  城市名称（必填，如"深圳市"）
+// @param     description 表单字段  备注描述（可选，如"水深约20cm"）
+// @success   200 {object} pkg.FloodReportResponse "风险评估结果"
+// @router    /auth/user/report_flooding [post]
+func ReportFlooding(c *gin.Context) {
+	// ==================== Step 1: 获取上传文件 ====================
+	file, err := c.FormFile("file")
+	if err != nil {
+		pkg.FailResponse(c, "请选择要上传的积水现场照片")
+		return
+	}
+
+	// ==================== Step 2: 获取表单参数 ====================
+	userIdStr := c.PostForm("user_id")
+	longitudeStr := c.PostForm("longitude")
+	latitudeStr := c.PostForm("latitude")
+	city := c.PostForm("city")
+	description := c.PostForm("description")
+
+	// 必填参数校验
+	if userIdStr == "" || longitudeStr == "" || latitudeStr == "" || city == "" {
+		pkg.FailResponse(c, "参数缺失: user_id、longitude、latitude、city 为必填项")
+		return
+	}
+
+	// userId 转换
+	userId, err := strconv.ParseInt(userIdStr, 10, 64)
+	if err != nil || userId <= 0 {
+		pkg.FailResponse(c, "user_id 格式错误，必须为正整数")
+		return
+	}
+
+	// 经纬度转换
+	longitude, err := strconv.ParseFloat(longitudeStr, 64)
+	if err != nil || longitude < -180 || longitude > 180 {
+		pkg.FailResponse(c, "longitude 格式错误，合法范围: -180 ~ 180")
+		return
+	}
+	latitude, err := strconv.ParseFloat(latitudeStr, 64)
+	if err != nil || latitude < -90 || latitude > 90 {
+		pkg.FailResponse(c, "latitude 格式错误，合法范围: -90 ~ 90")
+		return
+	}
+
+	// ==================== Step 3: 校验文件大小（最大10MB） ====================
+	const maxFileSize = 10 * 1024 * 1024 // 10MB
+	if file.Size > maxFileSize {
+		pkg.FailResponse(c, fmt.Sprintf("文件大小不能超过%dMB", maxFileSize/(1024*1024)))
+		return
+	}
+
+	// ==================== Step 4: 校验文件扩展名（安全校验） ====================
+	ext := strings.ToLower(filepath.Ext(file.Filename))
+	allowedExts := map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".bmp": true, ".webp": true}
+	if !allowedExts[ext] {
+		pkg.FailResponse(c, "不支持的文件格式，仅支持 jpg/jpeg/png/bmp/webp")
+		return
+	}
+
+	// ==================== Step 5: 上传文件到七牛云存储 ====================
+	// 路径格式: flood_reports/{user_id}/{timestamp}{ext}
+	key := fmt.Sprintf("flood_reports/%d/%d%s", userId, time.Now().UnixMilli(), ext)
+
+	uploader := pkg.NewQiniuUploader()
+	fileURL, err := uploader.UploadFile(file, key)
+	if err != nil {
+		pkg.FailResponse(c, "文件上传到云存储失败: "+err.Error())
+		return
+	}
+
+	// ==================== Step 6: 调用积水微服务 gRPC ====================
+	// 通过 gRPC → flooding_srv 进行风险评估
+	floodClient := getFloodClient()
+	rpcResp, err := floodClient.ReportFlooding(c, &pkg.FloodReportRequest{
+		UserId:      userId,
+		FileURL:     fileURL,
+		FileName:    file.Filename,
+		FileSize:    file.Size,
+		Longitude:   longitude,
+		Latitude:    latitude,
+		Description: description,
+		City:        city,
+	})
+	if err != nil {
+		// gRPC 调用失败时返回降级提示（文件已上传成功，但评估未完成）
+		pkg.FailResponse(c, "风险评估服务暂时不可用，您的照片已保存: "+err.Error())
+		return
+	}
+
+	// 服务端返回业务错误
+	if rpcResp.Code != 200 {
+		pkg.FailResponse(c, rpcResp.Msg)
+		return
+	}
+
+	// ==================== Step 7: 返回成功响应（含风险评估结果） ====================
+	pkg.SuccessResponse(c, gin.H{
+		"report_id":        rpcResp.ReportId,
+		"file_url":         fileURL,
+		"risk_level":       rpcResp.RiskLevel,
+		"risk_description": rpcResp.RiskDescription,
+		"safety_tips":      rpcResp.SafetyTips,
+		"alert_triggered":  rpcResp.AlertTriggered,
+		"alert_message":    rpcResp.AlertMessage,
+	})
+
+	// 日志记录：用于运维审计
+	log.Printf("[积水上报] userId=%d city=%s lng=%f lat=%f risk=%s reportId=%d", userId, city, longitude, latitude, rpcResp.RiskLevel, rpcResp.ReportId)
+}
+
+// getFloodClient 创建积水服务 gRPC 客户端
+// 复用 driver-srv 的 gRPC 连接（积水服务注册在 driver-srv 上）
+func getFloodClient() pkg.FloodClient {
+	return pkg.NewFloodClient(config.FloodConn)
 }
 
 // TripShare 行程分享

@@ -9,6 +9,10 @@ import (
 )
 
 func Router(r *gin.Engine) {
+	// ==================== WebSocket 实时追踪 ====================
+	r.GET("/api/v1/ws/tracking", api.WsTracking) // WebSocket 建立长连接
+	r.GET("/api/v1/ws/health", api.WsHealth)     // WebSocket 服务健康检查
+
 	r.POST("/sms", api.Sms)                        //短信验证码
 	r.POST("/register", api.Register)              //用户注册
 	r.POST("/login", api.Login)                    //用户登录
@@ -23,7 +27,15 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/get/detail", api.GetOrderDetail)           // 获取订单详情
 		auth.POST("/order/get/history", api.GetHistoryOrders)        // 分页获取历史订单
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
+
+		auth.POST("/user/weather", api.Weather)          //天气预报
+		auth.POST("/user/seckill", api.Seckill)          //秒杀
+		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
+		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
+
 		auth.POST("/user/weather", api.Weather)                    //天气预报
+		auth.POST("/user/rain_adaption", api.RainAdaption)        //AI雨天出行推荐
+		auth.POST("/user/report_flooding", api.ReportFlooding)    //道路积水上报
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
 		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表
@@ -41,6 +53,11 @@ func Router(r *gin.Engine) {
 		auth.PUT("/api/v1/orders/:order_id/cancel", api.CancelOrderV2) // 取消订单V2
 		// 订单改派（POST方法，触发重新派单）
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
+
+		// 司机位置追踪
+		auth.POST("/api/v1/tracking/report", api.ReportLocation)     // 司机位置上报（POST）
+		auth.GET("/api/v1/tracking/location", api.GetLatestLocation) // 查询司机最新位置（GET）
+		auth.GET("/api/v1/tracking/track", api.GetTrack)             // 查询司机历史轨迹（GET）
 
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
@@ -70,6 +87,8 @@ func Router(r *gin.Engine) {
 			passenger.POST("/coupon/display", api.CouponDisplay)          //优惠卷展示
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
 		}
+
 	}
+	r.POST("/notify", api.Notify) //支付宝回调
 
 }

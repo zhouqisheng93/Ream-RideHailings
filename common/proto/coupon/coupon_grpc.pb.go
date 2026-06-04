@@ -8,7 +8,6 @@ package coupon
 
 import (
 	context "context"
-
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -20,10 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CouponService_CouponAdd_FullMethodName      = "/coupon.CouponService/CouponAdd"
-	CouponService_CouponIssue_FullMethodName    = "/coupon.CouponService/CouponIssue"
-	CouponService_CouponDisplay_FullMethodName  = "/coupon.CouponService/CouponDisplay"
-	CouponService_CouponValidate_FullMethodName = "/coupon.CouponService/CouponValidate"
+	CouponService_CouponAdd_FullMethodName        = "/coupon.CouponService/CouponAdd"
+	CouponService_CouponIssue_FullMethodName      = "/coupon.CouponService/CouponIssue"
+	CouponService_CouponDisplay_FullMethodName    = "/coupon.CouponService/CouponDisplay"
+	CouponService_CouponValidate_FullMethodName   = "/coupon.CouponService/CouponValidate"
+	CouponService_CouponCollection_FullMethodName = "/coupon.CouponService/CouponCollection"
 )
 
 // CouponServiceClient is the client API for CouponService service.
@@ -34,6 +34,7 @@ type CouponServiceClient interface {
 	CouponIssue(ctx context.Context, in *CouponIssueReq, opts ...grpc.CallOption) (*CouponIssueResp, error)
 	CouponDisplay(ctx context.Context, in *CouponDisplayReq, opts ...grpc.CallOption) (*CouponDisplayResp, error)
 	CouponValidate(ctx context.Context, in *CouponValidateReq, opts ...grpc.CallOption) (*CouponValidateResp, error)
+	CouponCollection(ctx context.Context, in *CouponCollectionReq, opts ...grpc.CallOption) (*CouponCollectionResp, error)
 }
 
 type couponServiceClient struct {
@@ -84,6 +85,16 @@ func (c *couponServiceClient) CouponValidate(ctx context.Context, in *CouponVali
 	return out, nil
 }
 
+func (c *couponServiceClient) CouponCollection(ctx context.Context, in *CouponCollectionReq, opts ...grpc.CallOption) (*CouponCollectionResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CouponCollectionResp)
+	err := c.cc.Invoke(ctx, CouponService_CouponCollection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CouponServiceServer is the server API for CouponService service.
 // All implementations must embed UnimplementedCouponServiceServer
 // for forward compatibility.
@@ -92,6 +103,7 @@ type CouponServiceServer interface {
 	CouponIssue(context.Context, *CouponIssueReq) (*CouponIssueResp, error)
 	CouponDisplay(context.Context, *CouponDisplayReq) (*CouponDisplayResp, error)
 	CouponValidate(context.Context, *CouponValidateReq) (*CouponValidateResp, error)
+	CouponCollection(context.Context, *CouponCollectionReq) (*CouponCollectionResp, error)
 	mustEmbedUnimplementedCouponServiceServer()
 }
 
@@ -113,6 +125,9 @@ func (UnimplementedCouponServiceServer) CouponDisplay(context.Context, *CouponDi
 }
 func (UnimplementedCouponServiceServer) CouponValidate(context.Context, *CouponValidateReq) (*CouponValidateResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CouponValidate not implemented")
+}
+func (UnimplementedCouponServiceServer) CouponCollection(context.Context, *CouponCollectionReq) (*CouponCollectionResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method CouponCollection not implemented")
 }
 func (UnimplementedCouponServiceServer) mustEmbedUnimplementedCouponServiceServer() {}
 func (UnimplementedCouponServiceServer) testEmbeddedByValue()                       {}
@@ -207,6 +222,24 @@ func _CouponService_CouponValidate_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CouponService_CouponCollection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CouponCollectionReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CouponServiceServer).CouponCollection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CouponService_CouponCollection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CouponServiceServer).CouponCollection(ctx, req.(*CouponCollectionReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CouponService_ServiceDesc is the grpc.ServiceDesc for CouponService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -229,6 +262,10 @@ var CouponService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CouponValidate",
 			Handler:    _CouponService_CouponValidate_Handler,
+		},
+		{
+			MethodName: "CouponCollection",
+			Handler:    _CouponService_CouponCollection_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

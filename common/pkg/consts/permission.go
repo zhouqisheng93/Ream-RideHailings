@@ -3,7 +3,6 @@ package consts
 // 用户角色定义
 const (
 	RoleAdmin = 1 // 管理员
-
 )
 
 // RoleName 角色中文名映射

@@ -256,7 +256,8 @@ const (
 //   - 处理支付异步回调通知
 //   - 查询支付详情
 //   - 司机收入结算与平台抽成
-type PaymentBusiness struct{}
+type PaymentBusiness struct {
+}
 
 // NewPaymentBusiness 创建支付业务实例。
 func NewPaymentBusiness() *PaymentBusiness {
