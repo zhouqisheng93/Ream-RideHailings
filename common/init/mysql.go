@@ -48,6 +48,9 @@ func MysqlInit() {
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
 		&models.TrackingRecord{},   //司机位置轨迹表
+		&models.FixedRoute{},       //固定路线表
+		&models.RouteWaypoint{},    //路线途经点表
+		&models.RouteAssignment{},  //路线分配记录表
 	)
 	if err != nil {
 		panic(err)

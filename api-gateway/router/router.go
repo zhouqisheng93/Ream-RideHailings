@@ -9,6 +9,10 @@ import (
 )
 
 func Router(r *gin.Engine) {
+	// ==================== WebSocket 实时追踪 ====================
+	r.GET("/api/v1/ws/tracking", api.WsTracking) // WebSocket 建立长连接
+	r.GET("/api/v1/ws/health", api.WsHealth)     // WebSocket 服务健康检查
+
 	r.POST("/sms", api.Sms)                        //短信验证码
 	r.POST("/register", api.Register)              //用户注册
 	r.POST("/login", api.Login)                    //用户登录
@@ -25,7 +29,6 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/cancel", api.CancelOrder)                  // 取消订单
 		auth.POST("/order/get/detail", api.GetOrderDetail)           // 获取订单详情
 		auth.POST("/order/get/history", api.GetHistoryOrders)        // 分页获取历史订单
-		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
 		auth.POST("/user/weather", api.Weather)                    //天气预报
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
@@ -44,12 +47,10 @@ func Router(r *gin.Engine) {
 		auth.PUT("/api/v1/orders/:order_id/cancel", api.CancelOrderV2) // 取消订单V2
 		// 订单改派（POST方法，触发重新派单）
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
-
 		// 司机位置追踪
 		auth.POST("/api/v1/tracking/report", api.ReportLocation)     // 司机位置上报（POST）
 		auth.GET("/api/v1/tracking/location", api.GetLatestLocation) // 查询司机最新位置（GET）
 		auth.GET("/api/v1/tracking/track", api.GetTrack)             // 查询司机历史轨迹（GET）
-
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
 
@@ -60,6 +61,12 @@ func Router(r *gin.Engine) {
 			admin.POST("/driver/compliance/audit", api.ComplianceAudit)   // 统一合规审核
 			admin.POST("/driver/remind/trigger", api.TriggerRemind)       // 手动触发到期提醒
 			admin.POST("/user/seckill", api.Seckill)                      // 秒杀管理
+			// 固定路线管理
+			admin.POST("/route/create", api.CreateFixedRoute)    // 创建固定路线
+			admin.POST("/route/update", api.UpdateFixedRoute)    // 更新固定路线
+			admin.POST("/route/delete", api.DeleteFixedRoute)    // 删除固定路线
+			admin.GET("/route/list", api.ListFixedRoutes)        // 查询所有固定路线
+			admin.POST("/route/assign", api.AssignRouteToOrder)  // 为订单分配路线
 		}
 
 		// ── 仅司机 (RoleDriver) ──
@@ -68,13 +75,16 @@ func Router(r *gin.Engine) {
 			driver.POST("/update/location", api.DriverUpdateLocation)        // 司机更新位置
 			driver.POST("/driver/document/upload", api.DriverUploadDocument) // 司机上传证件文件
 			driver.POST("/driver/car/register", api.CarRegister)             // 车辆信息备案
+			driver.GET("/route/current", api.GetDriverCurrentRoute)          // 查询当前分配的路线
+			driver.POST("/route/report", api.ReportRouteProgress)            // 上报路线行驶进度
 		}
 
 		// ── 仅乘客 (RolePassenger) ──
 		passenger := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RolePassenger))
 		{
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
+			passenger.GET("/route/order/:order_id", api.GetOrderRoute)    // 查看订单固定路线
 		}
 	}
-
+	r.POST("/notify", api.Notify) //支付宝回调
 }

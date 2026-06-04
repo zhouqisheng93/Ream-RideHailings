@@ -120,6 +120,23 @@ func (s *Service) ReportLocation(ctx context.Context, r *pbt.ReportLocationReq) 
 		log.Printf("[追踪服务] 缓冲区已满，丢弃一条记录: driver=%d", r.DriverId)
 	}
 
+	// 5. 发布位置变更到 Redis Pub/Sub（供 WebSocket Hub 消费）
+	if r.OrderId > 0 {
+		wsPayload, _ := json.Marshal(map[string]interface{}{
+			"order_id":  r.OrderId,
+			"driver_id": r.DriverId,
+			"lng":       r.Longitude,
+			"lat":       r.Latitude,
+			"speed":     r.Speed,
+			"direction": r.Direction,
+			"accuracy":  r.Accuracy,
+			"status":    "en_route",
+		})
+		if err := config.RDB.Publish(ctx, "channel:ws:location_update", string(wsPayload)).Err(); err != nil {
+			log.Printf("[追踪服务] 位置推送发布失败: %v", err)
+		}
+	}
+
 	return &pbt.ReportLocationResp{Code: 0, Msg: "位置上报成功"}, nil
 }
 

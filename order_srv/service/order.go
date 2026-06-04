@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+
 	"strconv"
 	"strings"
 	rabiitmq "taxi25k/RabbitMQ"
@@ -279,9 +280,16 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 			OrderNo:       o.OrderNo,
 			UserId:        int64(o.UserId),
 			CarId:         int64(o.CarId),
+			DriverId:      int64(o.DriverId),
 			StartAddress:  o.StatusAddress,
+			EndAddress:    o.EndAddress,
 			StartLng:      o.StartLng,
 			StartLat:      o.StartLat,
+			EndLng:        strconv.FormatFloat(o.EngLng, 'f', 6, 64),
+			EndLat:        strconv.FormatFloat(o.EngLat, 'f', 6, 64),
+			Distance:      int32(o.Distance),
+			Duration:      int32(o.Duration),
+			Source:        int32(o.Source),
 			EstimatePrice: o.EstimatePrice,
 			ActualPrice:   o.ActualPrice,
 			OrderStatus:   int32(o.OrderStatus),
@@ -297,9 +305,9 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 
 // GetOrderDetail 获取订单详情业务
 // Tags GetOrderDetail
-// @summary 根据订单号查询订单详细信息
+// @summary 根据订单号查询订单详细信息（含乘客信息脱敏、费用明细、状态变更记录）
 // @parameter 获取订单详情请求参数（包含订单号）
-// @produce 订单详情响应（完整订单信息）
+// @produce 订单详情响应（完整订单信息 + 乘客信息 + 费用明细 + 状态变更时间线）
 // @return error 业务错误信息（订单不存在/订单号为空/查询失败）
 func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) (*pbo.GetOrderDetailResp, error) {
 	var order models.Order
@@ -308,7 +316,7 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 		return nil, errors.New("订单不存在")
 	}
 
-	return &pbo.GetOrderDetailResp{
+	resp := &pbo.GetOrderDetailResp{
 		Order: &pbo.OrderInfo{
 			Id:            int64(order.ID),
 			OrderNo:       order.OrderNo,
@@ -317,14 +325,140 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 			StartAddress:  order.StatusAddress,
 			StartLng:      order.StartLng,
 			StartLat:      order.StartLat,
+			EndAddress:    order.EndAddress,
+			EndLng:        strconv.FormatFloat(order.EngLng, 'f', 6, 64),
+			EndLat:        strconv.FormatFloat(order.EngLat, 'f', 6, 64),
 			EstimatePrice: order.EstimatePrice,
 			ActualPrice:   order.ActualPrice,
 			OrderStatus:   int32(order.OrderStatus),
 			PayStatus:     int32(order.PayStatus),
+			Distance:      int32(order.Distance),
+			Duration:      int32(order.Duration),
+			DriverId:      int64(order.DriverId),
+			Source:        int32(order.Source),
 			CreatedAt:     strconv.FormatInt(order.CreatedAt.Unix(), 10),
 			UpdatedAt:     strconv.FormatInt(order.UpdatedAt.Unix(), 10),
 		},
-	}, nil
+	}
+
+	// === 1. 乘客信息（脱敏） ===
+	if order.UserId > 0 {
+		var user models.User
+		if err := config.DB.Where("id = ?", order.UserId).First(&user).Error; err == nil {
+			resp.Passenger = &pbo.PassengerInfo{
+				UserId:   int64(user.ID),
+				NickName: user.NickName,
+				RealName: pkg.MaskRealName(user.IsName),
+				Phone:    pkg.MaskPhone(user.Phone),
+				Avatar:   user.Avatar,
+			}
+		} else {
+			log.Printf("[GetOrderDetail] 查询乘客信息失败: userId=%d, err=%v", order.UserId, err)
+		}
+	}
+
+	// === 2. 费用明细（仅已完结订单展示） ===
+	if order.OrderStatus == models.OrderStatusFinished || order.ActualPrice > 0 {
+		distanceKM := float64(order.Distance) / 1000.0
+		durationMin := float64(order.Duration) / 60.0
+		breakdown := CalcFareBreakdown(distanceKM, durationMin, false, 0)
+		resp.FareBreakdown = &pbo.FareBreakdownInfo{
+			BaseFee:      breakdown.BaseFee,
+			MileageFee:   breakdown.MileageFee,
+			DurationFee:  breakdown.DurationFee,
+			NightFee:     breakdown.NightFee,
+			TollFee:      breakdown.TollFee,
+			Total:        breakdown.Total,
+			PlatformFee:  breakdown.PlatformFee,
+			DriverIncome: breakdown.DriverIncome,
+		}
+	}
+
+	// === 3. 状态变更记录（从审计日志 + 改派记录中提取） ===
+	var idempotencyLogs []models.IdempotencyLog
+	config.DB.Where("order_no = ?", r.OrderNo).Order("created_at ASC").Find(&idempotencyLogs)
+
+	var reDispatchRecords []models.ReDispatchRecord
+	config.DB.Where("order_no = ?", r.OrderNo).Order("created_at ASC").Find(&reDispatchRecords)
+
+	// 合并状态变更时间线
+	type statusEntry struct {
+		createdAt time.Time
+		log       *pbo.StatusChangeLog
+	}
+	var entries []statusEntry
+
+	// 从幂等审计日志提取
+	for _, logEntry := range idempotencyLogs {
+		entries = append(entries, statusEntry{
+			createdAt: logEntry.CreatedAt,
+			log: &pbo.StatusChangeLog{
+				Action:     logEntry.Action,
+				ActionDesc: getActionDesc(logEntry.Action),
+				PrevStatus: int32(logEntry.PrevStatus),
+				NewStatus:  int32(logEntry.NewStatus),
+				Reason:     int32(logEntry.Reason),
+				Remark:     logEntry.Remark,
+				CreatedAt:  logEntry.CreatedAt.Format(time.RFC3339),
+			},
+		})
+	}
+
+	// 从改派记录提取
+	for _, rd := range reDispatchRecords {
+		reasonStr := ""
+		switch rd.Reason {
+		case 1:
+			reasonStr = "司机拒单"
+		case 2:
+			reasonStr = "司机超时未接"
+		case 3:
+			reasonStr = "乘客要求改派"
+		case 4:
+			reasonStr = "系统调度"
+		}
+		entries = append(entries, statusEntry{
+			createdAt: rd.CreatedAt,
+			log: &pbo.StatusChangeLog{
+				Action:     "redispatch_order",
+				ActionDesc: fmt.Sprintf("订单改派(第%d轮: %s)", rd.Round, reasonStr),
+				PrevStatus: int32(rd.StatusBefore),
+				NewStatus:  int32(rd.StatusAfter),
+				Reason:     int32(rd.Reason),
+				Remark:     rd.Remark,
+				CreatedAt:  rd.CreatedAt.Format(time.RFC3339),
+			},
+		})
+	}
+
+	// 按时间排序
+	//sort.Slice(entries, func(i, j int) bool {
+	//	return entries[i].createdAt.Before(entries[j].createdAt)
+	//})
+
+	for _, e := range entries {
+		resp.StatusLog = append(resp.StatusLog, e.log)
+	}
+
+	return resp, nil
+}
+
+// getActionDesc 操作类型转中文描述
+func getActionDesc(action string) string {
+	switch action {
+	case "cancel_order":
+		return "取消订单"
+	case "redispatch_order":
+		return "订单改派"
+	case "accept_by_driver":
+		return "司机接单"
+	case "complete_order":
+		return "行程完成"
+	case "create_order":
+		return "创建订单"
+	default:
+		return action
+	}
 }
 
 // GetHistoryOrders 获取历史订单列表业务
@@ -359,9 +493,16 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 			OrderNo:       o.OrderNo,
 			UserId:        int64(o.UserId),
 			CarId:         int64(o.CarId),
+			DriverId:      int64(o.DriverId),
 			StartAddress:  o.StatusAddress,
+			EndAddress:    o.EndAddress,
 			StartLng:      o.StartLng,
 			StartLat:      o.StartLat,
+			EndLng:        strconv.FormatFloat(o.EngLng, 'f', 6, 64),
+			EndLat:        strconv.FormatFloat(o.EngLat, 'f', 6, 64),
+			Distance:      int32(o.Distance),
+			Duration:      int32(o.Duration),
+			Source:        int32(o.Source),
 			EstimatePrice: o.EstimatePrice,
 			ActualPrice:   o.ActualPrice,
 			OrderStatus:   int32(o.OrderStatus),
@@ -490,6 +631,57 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 	}, nil
 }
 
+// 后台财务管理
+func (s *Service) FinancialControl(ctx context.Context, r *pbo.FinancialControlReq) (*pbo.FinancialControlResp, error) {
+	findOrder := models.Order{}
+	list := findOrder.FindOrder(config.DB, r)
+	plist := []*pbo.FinancialControlData{}
+	fmt.Println(list)
+	for _, v := range list {
+		pone := pbo.FinancialControlData{
+			OrderNo:       v.OrderNo,
+			UserId:        int64(v.UserId),
+			DriverId:      int64(v.DriverId),
+			CarId:         int64(v.CarId),
+			StatusAddress: v.StatusAddress,
+			EndAddress:    v.EndAddress,
+			Distance:      int64(v.Distance),
+			Duration:      int64(v.Duration),
+			EstimatePrice: float32(v.EstimatePrice),
+			ActualPrice:   float32(v.ActualPrice),
+			OrderStatus:   int64(v.OrderStatus),
+			PayStatus:     int64(v.PayStatus),
+		}
+		plist = append(plist, &pone)
+	}
+	return &pbo.FinancialControlResp{
+		List: plist,
+	}, nil
+}
+
+// 查询订单详细
+func (s *Service) OrderDetails(ctx context.Context, r *pbo.OrderDetailsReq) (*pbo.OrderDetailsResp, error) {
+	findOrderDetails := models.Order{}
+	err := findOrderDetails.FindOrderDetails(config.DB, r.OrderNo)
+	if err != nil {
+		return nil, errors.New("订单详细查询失败")
+	}
+	return &pbo.OrderDetailsResp{
+		OrderNo:       findOrderDetails.OrderNo,
+		UserId:        int64(findOrderDetails.UserId),
+		DriverId:      int64(findOrderDetails.DriverId),
+		CarId:         int64(findOrderDetails.CarId),
+		StatusAddress: findOrderDetails.StatusAddress,
+		EndAddress:    findOrderDetails.EndAddress,
+		Distance:      int64(findOrderDetails.Distance),
+		Duration:      int64(findOrderDetails.Duration),
+		EstimatePrice: float32(findOrderDetails.EstimatePrice),
+		ActualPrice:   float32(findOrderDetails.ActualPrice),
+		OrderStatus:   int64(findOrderDetails.OrderStatus),
+		PayStatus:     int64(findOrderDetails.PayStatus),
+	}, nil
+}
+
 // CreateComment 创建评价（支持乘客评价司机 / 司机评价乘客双向）
 // yxy 6-1
 func (s *Service) CreateComment(ctx context.Context, req *pbo.CreateCommentReq) (*pbo.CreateCommentResp, error) {
@@ -597,6 +789,7 @@ func (s *Service) GetComments(ctx context.Context, req *pbo.GetCommentsReq) (*pb
 	}, nil
 }
 
+// 同一个操作重复执行 N 次，结果和只执行 1 次完全一样，不会多出数据、不会重复扣费。
 // CancelOrder 乘客取消订单（带幂等键 + 取消原因枚举 + 审计记录）
 // Tags CancelOrder
 // @summary PUT /api/v1/orders/{order_id}/cancel — 支持幂等键防重与取消原因枚举
