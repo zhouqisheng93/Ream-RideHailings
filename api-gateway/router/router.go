@@ -38,6 +38,8 @@ func Router(r *gin.Engine) {
 
 =======
 		auth.POST("/user/weather", api.Weather)                    //天气预报
+		auth.POST("/user/rain_adaption", api.RainAdaption)        //AI雨天出行推荐
+		auth.POST("/user/report_flooding", api.ReportFlooding)    //道路积水上报
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
 		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表

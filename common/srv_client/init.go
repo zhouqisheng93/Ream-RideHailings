@@ -25,6 +25,7 @@ func GrpcInit() {
 	mapGrpcInit()
 	couponGrpcInit()
 	trackingGrpcInit() //追踪服务端
+	floodGrpcInit()    //积水上报服务端
 }
 
 // 用户微服务
@@ -93,4 +94,14 @@ func trackingGrpcInit() {
 	}
 
 	config.TrackingClient = pbt.NewTrackingClient(conn)
+}
+
+// 积水上报服务端（道路积水风险评估）
+func floodGrpcInit() {
+	conn, err := grpc.Dial("127.0.0.1:50057", grpc.WithInsecure())
+	if err != nil {
+		fmt.Printf("积水服务连接异常： %s\n", err)
+	}
+
+	config.FloodConn = conn
 }
