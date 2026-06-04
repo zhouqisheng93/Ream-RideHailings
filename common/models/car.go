@@ -16,6 +16,7 @@ type Car struct {
 	VehicleImg        string `gorm:"type:varchar(255);comment:行驶证照片Url" json:"vehicle_img"`
 	CarImg            string `gorm:"type:varchar(255);comment:车辆外观照片" json:"car_img"`
 	Status            int    `gorm:"type:int;comment:审核状态 1-待审核 2-审核通过 3-审核驳回 4-禁用"`
-	InspectionExpireAt string `gorm:"type:date;comment:车辆年检到期日" json:"inspection_expire_at"`
-	InsuranceExpireAt  string `gorm:"type:date;comment:保险到期日" json:"insurance_expire_at"`
+	InspectionExpireAt  string `gorm:"type:date;comment:车辆年检到期日" json:"inspection_expire_at"`
+	InsuranceExpireAt   string `gorm:"type:date;comment:保险到期日" json:"insurance_expire_at"`
+	MaintenanceExpireAt string `gorm:"type:date;comment:车辆保养/维修到期日" json:"maintenance_expire_at"`
 }

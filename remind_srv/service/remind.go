@@ -18,23 +18,27 @@ var remindThresholds = []int{30, 15, 7, 3, 1}
 type RemindType string
 
 const (
-	RemindInspection RemindType = "inspection" // 车辆年检
-	RemindInsurance  RemindType = "insurance"  // 车辆保险
+	RemindInspection  RemindType = "inspection"  // 车辆年检
+	RemindInsurance   RemindType = "insurance"   // 车辆保险
+	RemindMaintenance RemindType = "maintenance" // 车辆保养/维修
 )
 
 // RemindMessage 发送到提醒队列的消息结构
 type RemindMessage struct {
-	DriverID    int    `json:"driver_id"`
-	DriverPhone string `json:"driver_phone"`
-	DriverName  string `json:"driver_name"`
-	PlateNo     string `json:"plate_no"`
-	CarBrand    string `json:"car_brand"`
-	CarModel    string `json:"car_model"`
-	RemindType  string `json:"remind_type"` // inspection / insurance
-	ExpireDate  string `json:"expire_date"`
-	DaysLeft    int    `json:"days_left"`
-	Message     string `json:"message"`
-	CreatedAt   int64  `json:"created_at"`
+	DriverID            int    `json:"driver_id"`
+	DriverPhone         string `json:"driver_phone"`
+	DriverName          string `json:"driver_name"`
+	PlateNo             string `json:"plate_no"`
+	CarBrand            string `json:"car_brand"`
+	CarModel            string `json:"car_model"`
+	RemindType          string `json:"remind_type"` // inspection / insurance / maintenance
+	ExpireDate          string `json:"expire_date"`
+	DaysLeft            int    `json:"days_left"`
+	Message             string `json:"message"`
+	CreatedAt           int64  `json:"created_at"`
+	InspectionExpireAt  string `json:"inspection_expire_at,omitempty"`
+	InsuranceExpireAt   string `json:"insurance_expire_at,omitempty"`
+	MaintenanceExpireAt string `json:"maintenance_expire_at,omitempty"`
 }
 
 // RemindScanner 提醒扫描器
@@ -110,6 +114,11 @@ func (rs *RemindScanner) RunOnce() {
 				published++
 			}
 		}
+		if car.MaintenanceExpireAt != "" {
+			if rs.evaluateAndPublish(car, RemindMaintenance, car.MaintenanceExpireAt, today) {
+				published++
+			}
+		}
 	}
 
 	log.Printf("[提醒扫描器] 全量扫描完成，共推送 %d 条提醒", published)
@@ -133,6 +142,11 @@ func (rs *RemindScanner) ScanForDriver(driverID int) {
 	}
 	if car.InsuranceExpireAt != "" {
 		if rs.evaluateAndPublish(car, RemindInsurance, car.InsuranceExpireAt, today) {
+			published++
+		}
+	}
+	if car.MaintenanceExpireAt != "" {
+		if rs.evaluateAndPublish(car, RemindMaintenance, car.MaintenanceExpireAt, today) {
 			published++
 		}
 	}
@@ -208,8 +222,11 @@ func (rs *RemindScanner) evaluateAndPublish(car models.Car, remindType RemindTyp
 // buildMessage 构造提醒消息文本
 func (rs *RemindScanner) buildMessage(driver *models.Driver, car *models.Car, remindType, expireDate string, daysLeft int) *RemindMessage {
 	typeName := "车辆年检"
-	if remindType == "insurance" {
+	switch remindType {
+	case "insurance":
 		typeName = "车辆保险"
+	case "maintenance":
+		typeName = "车辆保养/维修"
 	}
 
 	var msg string
@@ -230,6 +247,22 @@ func (rs *RemindScanner) buildMessage(driver *models.Driver, car *models.Car, re
 	}
 
 	return &RemindMessage{
+<<<<<<< HEAD
+		DriverID:            int(driver.ID),
+		DriverPhone:         driver.Phone,
+		DriverName:          driver.Name,
+		PlateNo:             car.PlateNo,
+		CarBrand:            car.CarBrand,
+		CarModel:            car.CarModel,
+		RemindType:          remindType,
+		ExpireDate:          expireDate,
+		DaysLeft:            daysLeft,
+		Message:             msg,
+		CreatedAt:           time.Now().UnixMilli(),
+		InspectionExpireAt:  car.InspectionExpireAt,
+		InsuranceExpireAt:   car.InsuranceExpireAt,
+		MaintenanceExpireAt: car.MaintenanceExpireAt,
+=======
 		DriverID:    int(driver.ID),
 		DriverPhone: driver.Phone,
 		DriverName:  driver.Name,
@@ -241,6 +274,7 @@ func (rs *RemindScanner) buildMessage(driver *models.Driver, car *models.Car, re
 		DaysLeft:    daysLeft,
 		Message:     msg,
 		CreatedAt:   time.Now().UnixMilli(),
+>>>>>>> 6b48252f6ab1759d304959c82788b9b5628b8942
 	}
 }
 

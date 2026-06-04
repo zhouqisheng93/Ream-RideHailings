@@ -27,15 +27,14 @@ func MysqlInit() {
 	})
 	fmt.Println("数据库连接成功")
 	err = config.DB.AutoMigrate(
-		&models.User{},             //用户表
-		&models.Car{},              //汽车表
-		&models.Order{},            //订单/下单表
-		&models.Comment{},          //评价表
-		&models.Driver{},           //司机表
-		&models.Payment{},          //支付表
-		&models.DriverDocument{},   //司机证件表
-		&models.SafetyEvent{},      //安全事件表
-		&models.CouponCollection{}, //优惠券收藏表
+		&models.User{},           //用户表
+		&models.Car{},            //汽车表
+		&models.Order{},          //订单/下单表
+		&models.Comment{},        //评价表
+		&models.Driver{},         //司机表
+		&models.Payment{},        //支付表
+		&models.DriverDocument{}, //司机证件表
+		&models.SafetyEvent{},    //安全事件表
 		//&models.Message{}, //消息表
 		&models.TimeLocation{},     //优惠卷表
 		&models.CouponRecord{},     //优惠券发放记录表
@@ -49,7 +48,11 @@ func MysqlInit() {
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
 		&models.TrackingRecord{},   //司机位置轨迹表
-		&models.FloodReport{},      //道路积水上报表（report_flooding）
+		&models.FixedRoute{},       //固定路线表
+		&models.RouteWaypoint{},    //路线途经点表
+		&models.RouteAssignment{},  //路线分配记录表
+		&models.DriverShiftTask{},  //班次任务表
+		&models.StationCheckIn{},   //站点签到记录表
 	)
 	if err != nil {
 		panic(err)
