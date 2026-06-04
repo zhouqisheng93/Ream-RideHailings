@@ -82,19 +82,51 @@ func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.Register
 	if code != r.Code {
 		return nil, errors.New("短信验证码错误")
 	}
+
+	tx := config.DB.Begin()
+
+	if tx.Error != nil {
+		return nil, fmt.Errorf("事务开启失败: %w", err)
+	}
+
+	defer func() {
+		if rec := recover(); rec != nil {
+			tx.Rollback()
+			panic(rec)
+		} else if tx.Error != nil {
+			tx.Rollback()
+		}
+	}()
+
 	data := models.User{
 		Phone:    r.Phone,
 		Password: pkg.MD5(r.Password),
-		NickName: "",
-		Avatar:   "",
-		IdCard:   "",
-		IsName:   "",
 		Status:   1,
 	}
 	err = s.getUserDAO().CreateUser(&data)
 	if err != nil {
+		tx.Rollback()
 		return nil, errors.New("用户注册失败")
 	}
+
+	couponRecord := models.CouponRecord{
+		UserID:         int(data.ID),
+		TimeLocationID: 2,
+		ObtainTime:     time.Now(),
+		ExpireTime:     time.Now().Add(time.Hour * 24 * 7),
+		SourceType:     1,
+	}
+
+	if err = couponRecord.AddCouponRecord(tx); err != nil {
+		tx.Rollback()
+		return nil, errors.New("优惠卷领取失败")
+	}
+
+	if err = tx.Commit().Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("事务提交失败: %v", err)
+	}
+
 	return &pb.RegisterResp{Id: int64(data.ID)}, nil
 }
 

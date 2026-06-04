@@ -61,8 +61,7 @@ func initExpvar(cfg ExpvarConfig) {
 			}
 			metricsMu.Unlock()
 			time.Sleep(10 * time.Second)
-	
-	}
+		}
 	}()
 
 	mux := http.NewServeMux()

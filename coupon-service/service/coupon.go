@@ -420,7 +420,7 @@ func (s *Server) CouponSharing(_ context.Context, in *couponPb.CouponSharingReq)
 		return nil, fmt.Errorf("优惠卷查询失败: %v", err)
 	}
 
-	if couponRecordModel.SourceType == 2 || couponRecordModel.SourceType == 3 {
+	if couponRecordModel.Status == 2 || couponRecordModel.Status == 3 {
 		return nil, fmt.Errorf("优惠卷已被使用或已过期")
 	}
 

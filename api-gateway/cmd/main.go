@@ -21,7 +21,7 @@ func main() {
 	cfg := monitor.DefaultConfig()
 	cfg.Pprof.Username = "admin"
 	cfg.Pprof.Password = "change-me"
-	monitor.Init(monitor.DefaultConfig())
+	monitor.Init(cfg)
 
 	r := gin.Default()
 
