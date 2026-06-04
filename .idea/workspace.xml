@@ -4,32 +4,48 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
+<<<<<<< HEAD
+    <list default="true" id="6510fc82-c881-41b9-bf98-73be2ee77379" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/taxi25k.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/order_srv/service/order.go" beforeDir="false" afterPath="$PROJECT_DIR$/order_srv/service/order.go" afterDir="false" />
+=======
     <list default="true" id="9c6b848a-3a8c-4640-93a0-2b541fd5e6c1" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/api/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/api/user.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/handler/request/user.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/handler/request/user.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api-gateway/router/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/router/router.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/config/global.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/config/global.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/init/mysql.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/init/mysql.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/coupon/coupon.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/coupon/coupon.pb.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/coupon/coupon.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/coupon/coupon.proto" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/proto/coupon/coupon_grpc.pb.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/proto/coupon/coupon_grpc.pb.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coupon-service/service/coupon.go" beforeDir="false" afterPath="$PROJECT_DIR$/coupon-service/service/coupon.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/qiniu_upload.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/qiniu_upload.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/pkg/qiniuyun.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/pkg/qiniuyun.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/srv_client/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/common/srv_client/init.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/config.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
+>>>>>>> dev_zx
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
-  <component name="GOROOT" url="file://$PROJECT_DIR$/../../Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
+  <component name="GOROOT" url="file://D:/GoWork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="HttpClientOnboardingState">{
-  &quot;isOnboardingCommentShown&quot;: true
-}</component>
+<<<<<<< HEAD
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 3
+}]]></component>
+  <component name="ProjectId" id="3EcZ6WuPOUMJo517xosITNauuVe" />
+=======
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 0
 }</component>
   <component name="ProjectId" id="3EbiSsGNLaQmzs6C0mokMRQVTot" />
+>>>>>>> dev_zx
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -38,193 +54,43 @@
   "keyToString": {
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.GoLinterPluginOnboarding": "true",
-    "RunOnceActivity.GoLinterPluginOnboardingV2": "true",
     "RunOnceActivity.GoLinterPluginStorageMigration": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.go.analysis.ui.options.defaults": "true",
     "RunOnceActivity.go.formatter.settings.were.checked": "true",
     "RunOnceActivity.go.migrated.go.modules.settings": "true",
     "RunOnceActivity.go.modules.go.list.on.any.changes.was.set": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "deletionFromPopupRequiresConfirmation": "false",
     "git-widget-placeholder": "master",
     "go.import.settings.migrated": "true",
     "go.sdk.automatically.set": "true",
-    "last_opened_file_path": "C:/Users/21303",
+    "last_opened_file_path": "C:/Users/26221",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "run.configurations.included.in.services": "true",
-    "settings.editor.selected.configurable": "editor.preferences.completion.inline"
+    "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RecentsManager">
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\Lenovo\Desktop\zx3\taxi25k\common" />
-    </key>
-  </component>
-  <component name="RunDashboard">
-    <option name="configurationTypes">
-      <set>
-        <option value="GoApplicationRunConfiguration" />
-      </set>
-    </option>
-  </component>
-  <component name="RunManager" selected="Go 构建.go build taxi25k/tracking_srv/cmd">
-    <configuration name="go build taxi25k/RabbitMQ/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/RabbitMQ/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/RabbitMQ/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/api-gateway/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/api-gateway/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/api-gateway/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/common/scheduled_task" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/common/scheduled_task" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/common/scheduled_task" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/coupon-service/basic" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/coupon-service/basic" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/coupon-service/basic" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/driver_srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/driver_srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/driver_srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/map_srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/map_srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/map_srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/msg_srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/msg_srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/msg_srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/order_srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/order_srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/order_srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/personnel-srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/personnel-srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/personnel-srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/remind_srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/remind_srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/remind_srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/tcp/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/tcp/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/tcp/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/tracking_srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/tracking_srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/tracking_srv/cmd" />
-      <method v="2" />
-    </configuration>
-    <configuration name="go build taxi25k/user-srv/cmd" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
-      <module name="taxi25k" />
-      <working_directory value="$PROJECT_DIR$" />
-      <kind value="PACKAGE" />
-      <package value="taxi25k/user-srv/cmd" />
-      <directory value="$PROJECT_DIR$" />
-      <auto_managed_config_id value="$PROJECT_DIR$/user-srv/cmd" />
-      <method v="2" />
-    </configuration>
-  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-gosdk-72a9cf600ed8-3dd3895e5e08-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-261.24374.154" />
-        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-GO-261.24374.154" />
+        <option value="bundled-gosdk-3b128438d3f6-07d2d2d66b1e-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-251.27812.54" />
       </set>
     </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="默认任务">
-      <changelist id="9c6b848a-3a8c-4640-93a0-2b541fd5e6c1" name="更改" comment="" />
-      <created>1780453673751</created>
+      <changelist id="6510fc82-c881-41b9-bf98-73be2ee77379" name="更改" comment="" />
+      <created>1780479642717</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1780453673751</updated>
+      <updated>1780479642717</updated>
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
-  <component name="VgoModernizerVersionTracker">
-    <upgrades>
-      <map>
-        <entry key="$PROJECT_DIR$/go.mod">
-          <value>
-            <VersionUpgradeInfo>
-              <version>1.26.1</version>
-              <timestamp>1780478116906</timestamp>
-            </VersionUpgradeInfo>
-          </value>
-        </entry>
-      </map>
-    </upgrades>
+  <component name="VgoProject">
+    <settings-migrated>true</settings-migrated>
   </component>
 </project>

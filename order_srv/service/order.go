@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"sort"
+
 	"strconv"
 	"strings"
 	rabiitmq "taxi25k/RabbitMQ"
@@ -432,9 +432,9 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	}
 
 	// 按时间排序
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].createdAt.Before(entries[j].createdAt)
-	})
+	//sort.Slice(entries, func(i, j int) bool {
+	//	return entries[i].createdAt.Before(entries[j].createdAt)
+	//})
 
 	for _, e := range entries {
 		resp.StatusLog = append(resp.StatusLog, e.log)
