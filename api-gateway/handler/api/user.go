@@ -449,6 +449,111 @@ func getFloodClient() pkg.FloodClient {
 	return pkg.NewFloodClient(config.FloodConn)
 }
 
+// PushTrafficNotification 动态路线/交通提醒接口（push_traffic_notification）
+// @summary   动态路线/交通提醒
+// @description  在行程中实时预警事故或变道建议，刷新"动态路线面板"，支持"切换路线"/"锁定选择"
+// @tags     前台展示接口
+// @accept    application/json
+// @produce   application/json
+// @param     body  body  request.PushTrafficNotificationRequest  true  "交通提醒请求体"
+// @success   200   {object} pkg.PushTrafficNotificationResp "动态路线面板数据"
+// @router    /auth/user/push_traffic_notification [post]
+func PushTrafficNotification(c *gin.Context) {
+	var form request.PushTrafficNotificationRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// ==================== Step 1: 调用交通提醒微服务 gRPC ====================
+	trafficClient := pkg.NewTrafficClient(config.TrafficConn)
+	rpcResp, err := trafficClient.PushTrafficNotification(c, &pkg.PushTrafficNotificationReq{
+		UserId:    form.UserId,
+		OrderId:   form.OrderId,
+		DriverId:  form.DriverId,
+		Longitude: form.Longitude,
+		Latitude:  form.Latitude,
+		City:      form.City,
+		Action:    form.Action,
+		RouteId:   form.RouteId,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "交通提醒服务暂时不可用: "+err.Error())
+		return
+	}
+
+	// 服务端返回业务错误
+	if rpcResp.Code != 200 {
+		pkg.FailResponse(c, rpcResp.Msg)
+		return
+	}
+
+	// ==================== Step 2: 返回动态路线面板完整数据 ====================
+	pkg.SuccessResponse(c, gin.H{
+		"notifications":    rpcResp.Notifications,
+		"routes":           rpcResp.Routes,
+		"current_route_id": rpcResp.CurrentRouteId,
+		"route_locked":     rpcResp.RouteLocked,
+		"server_time":      rpcResp.ServerTime,
+		"action_result":    rpcResp.ActionResult,
+	})
+
+	// 日志记录
+	log.Printf("[交通提醒] userId=%d orderId=%d action=%s city=%s notifications=%d routes=%d",
+		form.UserId, form.OrderId, form.Action, form.City, len(rpcResp.Notifications), len(rpcResp.Routes))
+}
+
+// RainShelterPickup 避雨上车点导航接口（rain_shelter_pickup）
+// @summary   避雨上车点推荐
+// @description  引导用户前往带雨棚的推荐位置，展示步行距离、空车数量及专属优惠券
+// @tags     前台功能接口
+// @accept    application/json
+// @produce   application/json
+// @param     body  body  request.RainShelterPickupRequest  true  "避雨上车点查询请求"
+// @success   200   {object} pkg.RainShelterPickupResp "推荐上车点列表"
+// @router    /auth/user/rain_shelter_pickup [post]
+func RainShelterPickup(c *gin.Context) {
+	// ==================== Step 1: 绑定请求参数 ====================
+	var form request.RainShelterPickupRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// ==================== Step 2: 调用避雨上车点微服务 gRPC ====================
+	shelterClient := pkg.NewRainShelterClient(config.RainShelterConn)
+	rpcResp, err := shelterClient.GetPickupPoints(c, &pkg.RainShelterPickupReq{
+		UserId:    form.UserId,
+		Longitude: form.Longitude,
+		Latitude:  form.Latitude,
+		City:      form.City,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "避雨上车点服务暂时不可用: "+err.Error())
+		return
+	}
+
+	// 服务端返回业务错误
+	if rpcResp.Code != 200 {
+		pkg.FailResponse(c, rpcResp.Msg)
+		return
+	}
+
+	// ==================== Step 3: 返回推荐上车点列表 ====================
+	pkg.SuccessResponse(c, gin.H{
+		"pickup_points": rpcResp.PickupPoints,
+		"city":          rpcResp.City,
+		"total_cars":    rpcResp.TotalCars,
+		"weather_tip":   rpcResp.WeatherTip,
+		"server_time":   rpcResp.ServerTime,
+	})
+
+	// 日志记录
+	log.Printf("[避雨上车点] userId=%d city=%s lng=%f lat=%f 推荐点数=%d 总空车=%d",
+		form.UserId, form.City, form.Longitude, form.Latitude,
+		len(rpcResp.PickupPoints), rpcResp.TotalCars)
+}
+
 // TripShare 行程分享
 func TripShare(c *gin.Context) {
 	var form request.TripShareRequest

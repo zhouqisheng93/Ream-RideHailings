@@ -19,23 +19,22 @@ import (
 )
 
 var (
-	ConfigData     Config
-	DB             *gorm.DB
-	RDB            *redis.Client
-	Ctx            = context.Background()
-	EsClient       *elastic.Client
-	UserClient     pbu.UserClient
-	DriverClient   pbd.DriverClient
-	OrderClient    pbo.OrderClient
-	MapClient      pbs.MapClient
-	GoPayClient    *alipay.ClientV3
-	CouponClient   couponPb.CouponServiceClient
-<<<<<<< HEAD
+	ConfigData   Config
+	DB           *gorm.DB
+	RDB          *redis.Client
+	Ctx          = context.Background()
+	EsClient     *elastic.Client
+	UserClient   pbu.UserClient
+	DriverClient pbd.DriverClient
+	OrderClient  pbo.OrderClient
+	MapClient    pbs.MapClient
+	GoPayClient  *alipay.ClientV3
+	CouponClient couponPb.CouponServiceClient
+
 	TrackingClient pbt.TrackingClient // 位置追踪服务客户端
 	DriverConn     *grpc.ClientConn   // driver-srv的gRPC连接，供文档等服务复用
-=======
-	TrackingClient pbt.TrackingClient       // 位置追踪服务客户端
-	DriverConn     *grpc.ClientConn         // driver-srv的gRPC连接，供文档等服务复用
-	FloodConn      *grpc.ClientConn         // flooding-srv的gRPC连接，供积水上报服务复用
->>>>>>> dev_zx
+	FloodConn        *grpc.ClientConn   // flooding-srv的gRPC连接，供积水上报服务复用
+	TrafficConn      *grpc.ClientConn   // traffic-srv的gRPC连接，供交通提醒服务复用
+	RainShelterConn  *grpc.ClientConn   // rain_shelter_srv的gRPC连接，供避雨上车点服务复用
+
 )

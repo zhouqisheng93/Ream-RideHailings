@@ -30,21 +30,16 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/get/detail", api.GetOrderDetail)           // 获取订单详情
 		auth.POST("/order/get/history", api.GetHistoryOrders)        // 分页获取历史订单
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
-<<<<<<< HEAD
-		auth.POST("/user/weather", api.Weather)          //天气预报
-		auth.POST("/user/seckill", api.Seckill)          //秒杀
+
 		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
 		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
 
-=======
-		auth.POST("/user/weather", api.Weather)                    //天气预报
-		auth.POST("/user/rain_adaption", api.RainAdaption)        //AI雨天出行推荐
-		auth.POST("/user/report_flooding", api.ReportFlooding)    //道路积水上报
-		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
+		auth.POST("/user/weather", api.Weather) //天气预报
+
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
 		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表
 		auth.POST("/driver/document/list", api.DriverGetDocuments) // 查询司机证件
-		auth.POST("/order/TripPublish", api.TripPublish)           //行程发布
+
 		// 安全交互
 		auth.POST("/user/safety/emergency", api.EmergencyContact) // 紧急救援（联系客服/报警）
 		auth.POST("/user/safety/share/trip", api.TripShare)       // 行程分享
@@ -59,9 +54,13 @@ func Router(r *gin.Engine) {
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
 
 		// 司机位置追踪
-		auth.POST("/api/v1/tracking/report", api.ReportLocation)     // 司机位置上报（POST）
-		auth.GET("/api/v1/tracking/location", api.GetLatestLocation) // 查询司机最新位置（GET）
-		auth.GET("/api/v1/tracking/track", api.GetTrack)             // 查询司机历史轨迹（GET）
+		auth.POST("/api/v1/tracking/report", api.ReportLocation)                  // 司机位置上报（POST）
+		auth.GET("/api/v1/tracking/location", api.GetLatestLocation)              // 查询司机最新位置（GET）
+		auth.GET("/api/v1/tracking/track", api.GetTrack)                          // 查询司机历史轨迹（GET）
+		auth.POST("/user/rain_adaption", api.RainAdaption)                        //AI雨天出行推荐
+		auth.POST("/user/report_flooding", api.ReportFlooding)                    //道路积水上报
+		auth.POST("/user/push_traffic_notification", api.PushTrafficNotification) //动态路线/交通提醒
+		auth.POST("/user/rain_shelter_pickup", api.RainShelterPickup)             //避雨上车点导航
 
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
@@ -88,7 +87,7 @@ func Router(r *gin.Engine) {
 		{
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
 		}
->>>>>>> master
+
 	}
 	r.POST("/notify", api.Notify) //支付宝回调
 

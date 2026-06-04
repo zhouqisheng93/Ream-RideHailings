@@ -48,7 +48,10 @@ func MysqlInit() {
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
 		&models.TrackingRecord{},   //司机位置轨迹表
-		&models.FloodReport{},      //道路积水上报表（report_flooding）
+		&models.FloodReport{},              //道路积水上报表（report_flooding）
+		&models.TrafficNotification{},     //交通预警通知表（push_traffic_notification）
+		&models.TrafficRoute{},            //可选替代路线表（push_traffic_notification）
+		&models.RainShelterPickupPoint{}, //避雨上车点推荐记录表（rain_shelter_pickup）
 	)
 	if err != nil {
 		panic(err)
