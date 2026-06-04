@@ -4,7 +4,7 @@ package coupon;
 
 option go_package = "./proto/coupon/coupon";
 
-message CouponAddReq { //优惠卷添加请求 (Token大师)
+message CouponAddReq { //优惠卷添加请求 
   string name = 1;       // 优惠券名称（如:上海周中打车券）
   int32 type = 2;        // 类型: 1=折扣券, 2=现金券, 3=免费乘车
   double value = 3;      // 面值/折扣率（现金存金额，折扣存0-100的数值）
@@ -14,7 +14,7 @@ message CouponAddReq { //优惠卷添加请求 (Token大师)
   int32 status = 7;      // 状态: 1=草稿, 2=已发布, 3=已下架, 4=已结束
 }
 
-message CouponAddResp { //优惠卷添加响应 (Token大师)
+message CouponAddResp { //优惠卷添加响应 
   string message = 1;
 }
 
@@ -31,7 +31,7 @@ message TimeLocationRule {
   repeated string car_types   = 4; // 适用车型列表
 }
 
-message CouponIssueReq { //优惠卷发放请求 (Token大师)
+message CouponIssueReq { //优惠卷发放请求 
   int64  user_id          = 1;
   int64  time_location_id = 2;
   string obtain_time      = 3;
@@ -39,21 +39,21 @@ message CouponIssueReq { //优惠卷发放请求 (Token大师)
   int64  source_type      = 5;
 }
 
-message CouponIssueResp { //优惠卷发放响应 (Token大师)
+message CouponIssueResp { //优惠卷发放响应 
   string message = 1;
 }
 
-message CouponDisplayReq { //优惠卷展示请求 (Token大师)
+message CouponDisplayReq { //优惠卷展示请求 
   int64  user_id     = 1;
   string name        = 2;
   int64  source_type = 3;
 }
 
-message CouponDisplayResp { //优惠卷展示响应 (Token大师)
+message CouponDisplayResp { //优惠卷展示响应 
   repeated CouponDisplayData data = 1;
 }
 
-message CouponDisplayData { //优惠卷展示数据 (Token大师)
+message CouponDisplayData { //优惠卷展示数据 
   string obtain_time               = 1;
   string expire_time               = 2;
   string source_type               = 3;
@@ -87,9 +87,19 @@ message CouponValidateResp { //优惠券校验与试算响应
   string coupon_name     = 7;        // 优惠券名称
 }
 
+message CouponCollectionReq { //优惠券收藏请求
+  int64 user_id          = 1;
+  int64 time_location_id = 2;
+}
+
+message CouponCollectionResp { //优惠券收藏响应
+  string message = 1;
+}
+
 service CouponService {
-  rpc CouponAdd(CouponAddReq) returns (CouponAddResp); //优惠卷添加 (Token大师)
-  rpc CouponIssue(CouponIssueReq) returns (CouponIssueResp); //优惠卷发放 (Token大师)
-  rpc CouponDisplay(CouponDisplayReq) returns (CouponDisplayResp); //优惠卷展示 (Token大师)
+  rpc CouponAdd(CouponAddReq) returns (CouponAddResp); //优惠卷添加 
+  rpc CouponIssue(CouponIssueReq) returns (CouponIssueResp); //优惠卷发放 
+  rpc CouponDisplay(CouponDisplayReq) returns (CouponDisplayResp); //优惠卷展示 
   rpc CouponValidate(CouponValidateReq) returns (CouponValidateResp); //优惠券校验与试算
+  rpc CouponCollection(CouponCollectionReq) returns (CouponCollectionResp); //优惠券收藏
 }
