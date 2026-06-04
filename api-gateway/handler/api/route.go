@@ -150,6 +150,41 @@ func DeleteFixedRoute(c *gin.Context) {
 	pkg.SuccessResponse(c, gin.H{"msg": "删除成功"})
 }
 
+// GetRouteDetail 根据ID查询路线详情
+func GetRouteDetail(c *gin.Context) {
+	routeIDStr := c.Param("route_id")
+	routeID, err := strconv.ParseUint(routeIDStr, 10, 64)
+	if err != nil {
+		pkg.FailResponse(c, "路线ID参数错误")
+		return
+	}
+
+	var route models.FixedRoute
+	if err := config.DB.Preload("Waypoints", func(db *gorm.DB) *gorm.DB {
+		return db.Order("seq ASC")
+	}).First(&route, routeID).Error; err != nil {
+		pkg.FailResponse(c, "路线不存在")
+		return
+	}
+
+	resp := request.FixedRouteDetail{
+		ID:        route.ID,
+		Name:      route.Name,
+		StartLng:  route.StartLng,
+		StartLat:  route.StartLat,
+		StartAddr: route.StartAddr,
+		EndLng:    route.EndLng,
+		EndLat:    route.EndLat,
+		EndAddr:   route.EndAddr,
+		TotalDist: route.TotalDist,
+		Status:    route.Status,
+		Waypoints: route.Waypoints,
+		CreatedAt: route.CreatedAt.Format("2006-01-02 15:04:05"),
+	}
+
+	pkg.SuccessResponse(c, resp)
+}
+
 // ListFixedRoutes 查询所有固定路线
 func ListFixedRoutes(c *gin.Context) {
 	var routes []models.FixedRoute
@@ -332,6 +367,198 @@ func GetOrderRoute(c *gin.Context) {
 		EndLat:           route.EndLat,
 		Waypoints:        route.Waypoints,
 		AssignmentStatus: assignment.Status,
+	}
+
+	pkg.SuccessResponse(c, resp)
+}
+
+// ---------- 线路搜索与详情 ----------
+
+// SearchRouteLines 通过名称/起点/终点搜索可用线路（乘客端）
+//
+// 接口说明：
+//   - 方法：GET
+//   - 路径：/auth/route-line/search
+//   - 参数（Query String）：keyword（可选）、page（可选，默认1）、page_size（可选，默认10）
+//   - 权限：仅乘客（RolePassenger）
+//
+// 搜索逻辑：
+//   1. 只返回 status = 1（启用）的路线
+//   2. 当 keyword 不为空时，同时对 name / start_addr / end_addr 三个字段做 LIKE 模糊匹配
+//   3. 结果按 id 降序排列（最新创建的优先）
+//   4. 支持分页，同时返回总数 total 供前端分页组件使用
+//   5. 列表项为轻量级数据（不含途经点），只返回基本信息用于展示和选择
+func SearchRouteLines(c *gin.Context) {
+	var req request.SearchRouteLinesRequest
+	if err := c.ShouldBindQuery(&req); err != nil {
+		pkg.FailResponse(c, "参数错误: "+err.Error())
+		return
+	}
+
+	// 设置分页默认值（前端传 0 或负数时使用默认值）
+	if req.Page <= 0 {
+		req.Page = 1
+	}
+	if req.PageSize <= 0 {
+		req.PageSize = 10
+	}
+
+	// 构建查询：仅查询启用状态的路线
+	query := config.DB.Model(&models.FixedRoute{}).Where("status = ?", models.RouteStatusActive)
+
+	// 关键字模糊搜索：匹配路线名称、起点地址、终点地址中的任意一个
+	if req.Keyword != "" {
+		like := "%" + req.Keyword + "%"
+		query = query.Where("name LIKE ? OR start_addr LIKE ? OR end_addr LIKE ?", like, like, like)
+	}
+
+	// 查询总数（用于分页）
+	var total int64
+	query.Count(&total)
+
+	// 分页查询
+	var routes []models.FixedRoute
+	query.Order("id DESC").
+		Offset((req.Page - 1) * req.PageSize).
+		Limit(req.PageSize).
+		Find(&routes)
+
+	// 组装轻量级返回结果
+	var list []request.RouteLineItem
+	for _, r := range routes {
+		list = append(list, request.RouteLineItem{
+			ID:        r.ID,
+			Name:      r.Name,
+			StartAddr: r.StartAddr,
+			EndAddr:   r.EndAddr,
+			TotalDist: r.TotalDist,
+			Status:    r.Status,
+		})
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"total": total,
+		"page":  req.Page,
+		"size":  req.PageSize,
+		"list":  list,
+	})
+}
+
+// GetRouteLineDetail 查看线路详情（完整路径、沿途站点及预计到达时间）
+//
+// 接口说明：
+//   - 方法：GET
+//   - 路径：/auth/route-line/detail/:route_id
+//   - 参数：route_id（路径参数，路线ID）
+//   - 权限：仅乘客（RolePassenger）
+//
+// 返回数据说明：
+//   1. 基本信息：路线ID、名称、起点/终点坐标和地址
+//   2. stations：按行驶顺序排列的站点列表
+//      - 起点(seq=0)：出发位置，dist_from_start=0，eta=0
+//      - 途经点(seq=1~N)：数据库中的 RouteWaypoint 记录
+//      - 终点(seq=N+1)：到达位置
+//   3. 每个站点包含：
+//      - dist_from_prev：与上一站的距离（Haversine 球面直线距离，米）
+//      - dist_from_start：从起点累计行驶距离（米）
+//      - eta：从起点到该站的预计耗时（秒），基于 avgSpeed = 30km/h 估算
+//   4. total_eta：全程预计耗时（秒）
+//
+// 注意：因城市道路红绿灯、拥堵等影响因素，ETA 为粗略估算值
+func GetRouteLineDetail(c *gin.Context) {
+	routeIDStr := c.Param("route_id")
+	routeID, err := strconv.ParseUint(routeIDStr, 10, 64)
+	if err != nil {
+		pkg.FailResponse(c, "路线ID参数错误")
+		return
+	}
+
+	// 查询路线基本信息，并预加载途经点（按顺序排序）
+	var route models.FixedRoute
+	if err := config.DB.Preload("Waypoints", func(db *gorm.DB) *gorm.DB {
+		return db.Order("seq ASC")
+	}).First(&route, routeID).Error; err != nil {
+		pkg.FailResponse(c, "路线不存在")
+		return
+	}
+
+	// 构建站点列表：起点(seq=0) + 途经点(seq=1..N) + 终点(seq=N+1)
+	// avgSpeed: 城市道路平均行驶速度，30km/h ≈ 8.33 m/s
+	// 用于根据距离估算每站的预计到达时间
+	const avgSpeed = 8.33
+	stations := []request.RouteStationInfo{}
+	cumDist := 0         // 从起点累计行驶距离（米）
+	prevLng, prevLat := route.StartLng, route.StartLat // 上一站坐标，用于计算段距离
+
+	// 1) 添加起点（seq=0）
+	// 起点没有上一站，距离和ETA均为0
+	stations = append(stations, request.RouteStationInfo{
+		ID:           0,
+		Seq:          0,
+		Lng:          route.StartLng,
+		Lat:          route.StartLat,
+		Address:      route.StartAddr,
+		ETA:          0,
+		DistFromPrev: 0,
+		DistFromStart: 0,
+	})
+
+	// 2) 添加途经点（seq=1..N）
+	// 遍历每个途经点，使用 Haversine 公式计算与上一站的直线距离
+	for _, wp := range route.Waypoints {
+		segDist := haversine(prevLng, prevLat, wp.Lng, wp.Lat)
+		cumDist += int(segDist)
+		stations = append(stations, request.RouteStationInfo{
+			ID:           wp.ID,
+			Seq:          wp.Seq,
+			Lng:          wp.Lng,
+			Lat:          wp.Lat,
+			Address:      wp.Address,
+			ETA:          0,               // 暂填0，后续统一计算
+			DistFromPrev: int(segDist),
+			DistFromStart: cumDist,
+		})
+		prevLng, prevLat = wp.Lng, wp.Lat
+	}
+
+	// 3) 添加终点（seq=N+1）
+	// 计算最后一个途经点到终点的距离
+	lastSegDist := haversine(prevLng, prevLat, route.EndLng, route.EndLat)
+	cumDist += int(lastSegDist)
+	stations = append(stations, request.RouteStationInfo{
+		ID:           0,
+		Seq:          len(route.Waypoints) + 1,
+		Lng:          route.EndLng,
+		Lat:          route.EndLat,
+		Address:      route.EndAddr,
+		ETA:          0,
+		DistFromPrev: int(lastSegDist),
+		DistFromStart: cumDist,
+	})
+
+	// 4) 统一计算每站的预计到达时间
+	// 公式：ETA = 累计距离 / 平均速度
+	// 起点(seq=0)的ETA保持为0，从第1站（第一个途经点）开始计算
+	for i := 1; i < len(stations); i++ {
+		stations[i].ETA = int(float64(stations[i].DistFromStart) / avgSpeed)
+	}
+
+	// 全程预计耗时
+	totalETA := int(float64(cumDist) / avgSpeed)
+
+	// 组装完整响应
+	resp := request.RouteLineDetailResp{
+		ID:        route.ID,
+		Name:      route.Name,
+		StartLng:  route.StartLng,
+		StartLat:  route.StartLat,
+		StartAddr: route.StartAddr,
+		EndLng:    route.EndLng,
+		EndLat:    route.EndLat,
+		EndAddr:   route.EndAddr,
+		TotalDist: cumDist,
+		Stations:  stations,
+		TotalETA:  totalETA,
 	}
 
 	pkg.SuccessResponse(c, resp)

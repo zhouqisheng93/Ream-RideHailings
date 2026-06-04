@@ -297,9 +297,6 @@ func ComplianceStatus(c *gin.Context) {
 	pkg.SuccessResponse(c, r)
 }
 
-<<<<<<< HEAD
-
-=======
 // TriggerRemind 手动触发车辆到期提醒扫描
 // scope=all: 全量扫描所有车辆; scope=driver: 扫描指定司机
 //func TriggerRemind(c *gin.Context) {
@@ -336,9 +333,3 @@ func ComplianceStatus(c *gin.Context) {
 //}
 //
 //
-<<<<<<< HEAD
-=======
->>>>>>> master
->>>>>>> 6b48252f6ab1759d304959c82788b9b5628b8942
-=======
->>>>>>> 39e6afbe72cb8488cc00d0fd7be4356d7ee638a5

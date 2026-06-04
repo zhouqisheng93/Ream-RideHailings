@@ -51,11 +51,17 @@ func MysqlInit() {
 		&models.FixedRoute{},       //固定路线表
 		&models.RouteWaypoint{},    //路线途经点表
 		&models.RouteAssignment{},  //路线分配记录表
+		&models.DriverShiftTask{},  //班次任务表
+		&models.StationCheckIn{},   //站点签到记录表
 	)
 	if err != nil {
 		panic(err)
 	}
 	fmt.Println("数据库迁移成功")
+
+	// 为所有表添加 MySQL 表级注释（COMMENT ON TABLE）
+	// 注意：某些表可能尚不存在（首次运行），用 IF EXISTS 避免报错
+	setTableComments(config.DB)
 
 	//// 创建联合索引：来源+状态+创建时间，用于订单组合搜索加速
 	//// 注意：MySQL 不支持 CREATE INDEX IF NOT EXISTS，此处忽略索引已存在的错误
@@ -77,4 +83,60 @@ func MysqlInit() {
 
 	// SetConnMaxLifetime 设置了可以重新使用连接的最大时间。
 	sqlDB.SetConnMaxLifetime(time.Hour)
+}
+
+// setTableComments 为所有表添加表级注释
+// 使用 ALTER TABLE xxx COMMENT = 'yyy' 语句，在 MySQL 层面提供表描述
+func setTableComments(db *gorm.DB) {
+	tableComments := map[string]string{
+		// 用户体系
+		"users":               "用户表（旧体系，Phone+Password登录）",
+		"personnels":          "统一人员基础表（所有角色共用：员工/司机/调度/验票/乘客）",
+		"roles":               "角色表（系统固定5大角色：员工/司机/调度/验票/乘客）",
+		"user_roles":          "用户角色关联表（支持一人多角色）",
+		"driver_details":      "司机详情扩展表（新体系，关联personnels）",
+
+		// 司机与车辆
+		"drivers":             "司机表（旧体系，直接存储司机信息）",
+		"cars":                "车辆备案表（旧体系，司机关联车辆）",
+		"vehicles":            "车辆信息表（新体系）",
+		"driver_documents":    "司机证件表（驾驶证/行驶证/保险/年检/身份证）",
+		"import_logs":         "数据导入日志表",
+		"permissions":         "接口权限配置表（gRPC方法-角色映射）",
+
+		// 订单与支付
+		"orders":              "订单/下单表（打车订单核心，含行程及费用信息）",
+		"payments":            "支付表（记录微信/支付宝/余额支付明细）",
+		"re_dispatch_records": "改派链路记录表（记录每次改派的完整信息，形成可追溯的改派链）",
+		"idempotency_logs":    "幂等审计表（防止取消订单等关键操作重复提交）",
+
+		// 评价与安全
+		"comments":            "评价表（支持乘客→司机/司机→乘客双向评价）",
+		"safety_events":       "安全事件表（用户联系客服或一键报警记录）",
+
+		// 优惠券
+		"time_locations":      "优惠券定义表（含适用时间地点规则的JSON配置）",
+		"coupon_record":       "优惠券发放记录表（跟踪每张券的领取/使用/过期状态）",
+
+		// 位置追踪
+		"tracking_records":    "司机位置轨迹记录表（冷数据，MySQL持久化存储）",
+
+		// 固定路线
+		"fixed_routes":        "固定路线表（管理端设定，含起点/终点/途经点/里程）",
+		"route_waypoints":     "路线途经点表（固定路线上的顺序站点坐标集）",
+		"route_assignments":   "路线分配记录表（为订单分配固定路线及司机）",
+
+		// 班次任务
+		"driver_shift_tasks":  "班次任务表（管理员给司机分配的固定班次，含路线/排班日期/发车时间）",
+		"station_check_ins":   "站点签到记录表（班次任务中各站点的实际到达时间记录）",
+	}
+
+	for tableName, comment := range tableComments {
+		sql := fmt.Sprintf("ALTER TABLE `%s` COMMENT = '%s'", tableName, comment)
+		if err := db.Exec(sql).Error; err != nil {
+			// 表可能尚不存在（首次运行），忽略错误
+			fmt.Printf("[INFO] 表 `%s` 设置注释跳过: %v\n", tableName, err)
+		}
+	}
+	fmt.Println("表注释设置完成")
 }
