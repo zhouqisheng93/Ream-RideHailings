@@ -36,6 +36,7 @@ func MysqlInit() {
 		&models.DriverDocument{},   //司机证件表
 		&models.SafetyEvent{},      //安全事件表
 		&models.CouponCollection{}, //优惠券收藏表
+		&models.CouponSharing{},    //优惠券分享表
 		//&models.Message{}, //消息表
 		&models.TimeLocation{},     //优惠卷表
 		&models.CouponRecord{},     //优惠券发放记录表

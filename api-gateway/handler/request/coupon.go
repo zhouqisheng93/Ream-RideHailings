@@ -45,3 +45,15 @@ type CouponValidate struct {
 	EndArea        string  `form:"end_area" json:"end_area" xml:"end_area"`
 	CarType        string  `form:"car_type" json:"car_type" xml:"car_type" binding:"required"`
 }
+
+type CouponCollection struct {
+	UserID         int64 `form:"user_id" json:"user_id" xml:"user_id" binding:"required"`
+	TimeLocationID int64 `form:"time_location_id" json:"time_location_id" xml:"time_location_id" binding:"required"`
+}
+
+type CouponSharing struct {
+	UserID         int64  `form:"user_id" json:"user_id" xml:"user_id" binding:"required"`
+	TimeLocationID int64  `form:"time_location_id" json:"time_location_id" xml:"time_location_id" binding:"required"`
+	RecipientId    int64  `form:"recipient_id" json:"recipient_id" xml:"recipient_id" binding:"required"`
+	Remark         string `form:"remark" json:"remark" xml:"remark" binding:"required"`
+}

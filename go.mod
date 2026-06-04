@@ -9,6 +9,7 @@ require (
 	github.com/go-pay/util v0.0.4
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/goccy/go-json v0.10.6
+	github.com/google/gops v0.3.29
 	github.com/gorilla/websocket v1.5.3
 	github.com/nacos-group/nacos-sdk-go/v2 v2.3.5
 	github.com/olivere/elastic/v7 v7.0.32

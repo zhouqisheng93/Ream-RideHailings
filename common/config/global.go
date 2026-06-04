@@ -30,12 +30,7 @@ var (
 	MapClient      pbs.MapClient
 	GoPayClient    *alipay.ClientV3
 	CouponClient   couponPb.CouponServiceClient
-<<<<<<< HEAD
 	TrackingClient pbt.TrackingClient // 位置追踪服务客户端
 	DriverConn     *grpc.ClientConn   // driver-srv的gRPC连接，供文档等服务复用
-=======
-	TrackingClient pbt.TrackingClient       // 位置追踪服务客户端
-	DriverConn     *grpc.ClientConn         // driver-srv的gRPC连接，供文档等服务复用
-	FloodConn      *grpc.ClientConn         // flooding-srv的gRPC连接，供积水上报服务复用
->>>>>>> dev_zx
+	FloodConn      *grpc.ClientConn   // flooding-srv的gRPC连接，供积水上报服务复用
 )

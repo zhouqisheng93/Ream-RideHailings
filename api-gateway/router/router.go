@@ -10,9 +10,8 @@ import (
 
 func Router(r *gin.Engine) {
 	// ==================== WebSocket 实时追踪 ====================
-	r.GET("/api/v1/ws/tracking", api.WsTracking) // WebSocket 建立长连接
-	r.GET("/api/v1/ws/health", api.WsHealth)     // WebSocket 服务健康检查
-
+	r.GET("/api/v1/ws/tracking", api.WsTracking)   // WebSocket 建立长连接
+	r.GET("/api/v1/ws/health", api.WsHealth)       // WebSocket 服务健康检查
 	r.POST("/sms", api.Sms)                        //短信验证码
 	r.POST("/register", api.Register)              //用户注册
 	r.POST("/login", api.Login)                    //用户登录
@@ -28,19 +27,14 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/get/history", api.GetHistoryOrders)        // 分页获取历史订单
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
 
-		auth.POST("/user/weather", api.Weather)          //天气预报
-		auth.POST("/user/seckill", api.Seckill)          //秒杀
-		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
-		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
-
 		auth.POST("/user/weather", api.Weather)                    //天气预报
-		auth.POST("/user/rain_adaption", api.RainAdaption)        //AI雨天出行推荐
-		auth.POST("/user/report_flooding", api.ReportFlooding)    //道路积水上报
+		auth.POST("/order/TripPublish", api.TripPublish)           //行程发布
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
+		auth.POST("/user/rain_adaption", api.RainAdaption)         //AI雨天出行推荐
+		auth.POST("/user/report_flooding", api.ReportFlooding)     //道路积水上报
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
 		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表
 		auth.POST("/driver/document/list", api.DriverGetDocuments) // 查询司机证件
-		auth.POST("/order/TripPublish", api.TripPublish)           //行程发布
 		// 安全交互
 		auth.POST("/user/safety/emergency", api.EmergencyContact) // 紧急救援（联系客服/报警）
 		auth.POST("/user/safety/share/trip", api.TripShare)       // 行程分享
@@ -85,6 +79,8 @@ func Router(r *gin.Engine) {
 		passenger := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RolePassenger))
 		{
 			passenger.POST("/coupon/display", api.CouponDisplay)          //优惠卷展示
+			passenger.POST("/coupon/sharing", api.CouponSharing)          //优惠卷分享
+			passenger.POST("/coupon/collection", api.CouponCollection)    //优惠卷收藏
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
 		}
 

@@ -71,3 +71,11 @@ func (c *CouponRecord) CouponRecordFind(db *gorm.DB, id int64) error {
 func (c *CouponRecord) UpdateStatus(db *gorm.DB) error {
 	return db.Updates(c).Error
 }
+
+func (c *CouponRecord) FirstCouponRecord(db *gorm.DB, uid int, tid int) error {
+	return db.Where("user_id=? AND time_location_id=?", uid, tid).First(c).Error
+}
+
+func (c *CouponRecord) AddCouponRecord(tx *gorm.DB) error {
+	return tx.Create(c).Error
+}

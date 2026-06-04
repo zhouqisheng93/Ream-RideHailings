@@ -24,6 +24,7 @@ const (
 	CouponService_CouponDisplay_FullMethodName    = "/coupon.CouponService/CouponDisplay"
 	CouponService_CouponValidate_FullMethodName   = "/coupon.CouponService/CouponValidate"
 	CouponService_CouponCollection_FullMethodName = "/coupon.CouponService/CouponCollection"
+	CouponService_CouponSharing_FullMethodName    = "/coupon.CouponService/CouponSharing"
 )
 
 // CouponServiceClient is the client API for CouponService service.
@@ -35,6 +36,7 @@ type CouponServiceClient interface {
 	CouponDisplay(ctx context.Context, in *CouponDisplayReq, opts ...grpc.CallOption) (*CouponDisplayResp, error)
 	CouponValidate(ctx context.Context, in *CouponValidateReq, opts ...grpc.CallOption) (*CouponValidateResp, error)
 	CouponCollection(ctx context.Context, in *CouponCollectionReq, opts ...grpc.CallOption) (*CouponCollectionResp, error)
+	CouponSharing(ctx context.Context, in *CouponSharingReq, opts ...grpc.CallOption) (*CouponSharingResp, error)
 }
 
 type couponServiceClient struct {
@@ -95,6 +97,16 @@ func (c *couponServiceClient) CouponCollection(ctx context.Context, in *CouponCo
 	return out, nil
 }
 
+func (c *couponServiceClient) CouponSharing(ctx context.Context, in *CouponSharingReq, opts ...grpc.CallOption) (*CouponSharingResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CouponSharingResp)
+	err := c.cc.Invoke(ctx, CouponService_CouponSharing_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CouponServiceServer is the server API for CouponService service.
 // All implementations must embed UnimplementedCouponServiceServer
 // for forward compatibility.
@@ -104,6 +116,7 @@ type CouponServiceServer interface {
 	CouponDisplay(context.Context, *CouponDisplayReq) (*CouponDisplayResp, error)
 	CouponValidate(context.Context, *CouponValidateReq) (*CouponValidateResp, error)
 	CouponCollection(context.Context, *CouponCollectionReq) (*CouponCollectionResp, error)
+	CouponSharing(context.Context, *CouponSharingReq) (*CouponSharingResp, error)
 	mustEmbedUnimplementedCouponServiceServer()
 }
 
@@ -128,6 +141,9 @@ func (UnimplementedCouponServiceServer) CouponValidate(context.Context, *CouponV
 }
 func (UnimplementedCouponServiceServer) CouponCollection(context.Context, *CouponCollectionReq) (*CouponCollectionResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CouponCollection not implemented")
+}
+func (UnimplementedCouponServiceServer) CouponSharing(context.Context, *CouponSharingReq) (*CouponSharingResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method CouponSharing not implemented")
 }
 func (UnimplementedCouponServiceServer) mustEmbedUnimplementedCouponServiceServer() {}
 func (UnimplementedCouponServiceServer) testEmbeddedByValue()                       {}
@@ -240,6 +256,24 @@ func _CouponService_CouponCollection_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CouponService_CouponSharing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CouponSharingReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CouponServiceServer).CouponSharing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CouponService_CouponSharing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CouponServiceServer).CouponSharing(ctx, req.(*CouponSharingReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CouponService_ServiceDesc is the grpc.ServiceDesc for CouponService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +300,10 @@ var CouponService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CouponCollection",
 			Handler:    _CouponService_CouponCollection_Handler,
+		},
+		{
+			MethodName: "CouponSharing",
+			Handler:    _CouponService_CouponSharing_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

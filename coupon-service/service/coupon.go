@@ -361,6 +361,9 @@ func (s *Server) CouponCollection(_ context.Context, in *couponPb.CouponCollecti
 
 	var timeLocation models.TimeLocation
 	if err := timeLocation.FirstTimeLocation(config.DB, tid); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("优惠券不存在")
+		}
 		return nil, fmt.Errorf("优惠券查询失败: %v", err)
 	}
 
@@ -397,4 +400,80 @@ func (s *Server) CouponCollection(_ context.Context, in *couponPb.CouponCollecti
 		return nil, fmt.Errorf("优惠券收藏更新失败: %v", err)
 	}
 	return &couponPb.CouponCollectionResp{Message: message}, nil
+}
+
+func (s *Server) CouponSharing(_ context.Context, in *couponPb.CouponSharingReq) (*couponPb.CouponSharingResp, error) {
+	uid := int(in.UserId)
+	tid := int(in.TimeLocationId)
+	rid := int(in.RecipientId)
+
+	if err := s.GetCouponDAO().FirstUser(in.UserId); err != nil {
+		return nil, fmt.Errorf("用户查询失败: %v", err)
+	}
+
+	if err := s.GetCouponDAO().FirstUser(in.RecipientId); err != nil {
+		return nil, fmt.Errorf("接收者查询失败: %v", err)
+	}
+
+	var couponRecordModel models.CouponRecord
+	if err := couponRecordModel.FirstCouponRecord(config.DB, uid, tid); err != nil {
+		return nil, fmt.Errorf("优惠卷查询失败: %v", err)
+	}
+
+	if couponRecordModel.SourceType == 2 || couponRecordModel.SourceType == 3 {
+		return nil, fmt.Errorf("优惠卷已被使用或已过期")
+	}
+
+	tx := config.DB.Begin()
+
+	if tx.Error != nil {
+		return nil, fmt.Errorf("事务开启失败: %v", tx.Error)
+	}
+
+	defer func() {
+		if rec := recover(); rec != nil {
+			tx.Rollback()
+			panic(rec)
+		} else if tx.Error != nil {
+			tx.Rollback()
+		}
+	}()
+
+	sharing := models.CouponSharing{
+		UserId:         uid,
+		TimeLocationId: tid,
+		RecipientId:    rid,
+		Remark:         in.Remark,
+	}
+
+	if err := sharing.AddCouponSharing(tx); err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("优惠卷分享失败: %v", err)
+	}
+
+	couponRecord := models.CouponRecord{
+		UserID:         rid,
+		TimeLocationID: tid,
+		ObtainTime:     time.Now(),
+		ExpireTime:     couponRecordModel.ExpireTime,
+		SourceType:     4,
+	}
+
+	if err := couponRecord.AddCouponRecord(tx); err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("优惠卷分享添加失败: %v", err)
+	}
+
+	couponRecordModel.Status = 2
+	if err := couponRecordModel.UpdateStatus(tx); err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("优惠卷分享更新失败: %v", err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("事务提交失败: %v", err)
+	}
+
+	return &couponPb.CouponSharingResp{Message: "优惠券分享成功"}, nil
 }

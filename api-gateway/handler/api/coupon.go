@@ -145,3 +145,51 @@ func CouponValidate(c *gin.Context) {
 
 	pkg.SuccessResponse(c, res)
 }
+
+func CouponCollection(c *gin.Context) {
+	var form request.CouponCollection
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code": 500,
+			"msg":  "请求参数缺失",
+			"data": nil,
+		})
+		return
+	}
+
+	res, err := config.CouponClient.CouponCollection(c, &couponPb.CouponCollectionReq{
+		UserId:         form.UserID,
+		TimeLocationId: form.TimeLocationID,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+
+	pkg.SuccessResponse(c, res)
+}
+
+func CouponSharing(c *gin.Context) {
+	var form request.CouponSharing
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code": 500,
+			"msg":  "请求参数缺失",
+			"data": nil,
+		})
+		return
+	}
+
+	res, err := config.CouponClient.CouponSharing(c, &couponPb.CouponSharingReq{
+		UserId:         form.UserID,
+		TimeLocationId: form.TimeLocationID,
+		RecipientId:    form.RecipientId,
+		Remark:         form.Remark,
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+
+	pkg.SuccessResponse(c, res)
+}

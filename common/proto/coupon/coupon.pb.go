@@ -906,6 +906,118 @@ func (x *CouponCollectionResp) GetMessage() string {
 	return ""
 }
 
+type CouponSharingReq struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	TimeLocationId int64                  `protobuf:"varint,2,opt,name=time_location_id,json=timeLocationId,proto3" json:"time_location_id,omitempty"`
+	RecipientId    int64                  `protobuf:"varint,3,opt,name=recipient_id,json=recipientId,proto3" json:"recipient_id,omitempty"`
+	Remark         string                 `protobuf:"bytes,4,opt,name=remark,proto3" json:"remark,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CouponSharingReq) Reset() {
+	*x = CouponSharingReq{}
+	mi := &file_coupon_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CouponSharingReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CouponSharingReq) ProtoMessage() {}
+
+func (x *CouponSharingReq) ProtoReflect() protoreflect.Message {
+	mi := &file_coupon_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CouponSharingReq.ProtoReflect.Descriptor instead.
+func (*CouponSharingReq) Descriptor() ([]byte, []int) {
+	return file_coupon_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CouponSharingReq) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *CouponSharingReq) GetTimeLocationId() int64 {
+	if x != nil {
+		return x.TimeLocationId
+	}
+	return 0
+}
+
+func (x *CouponSharingReq) GetRecipientId() int64 {
+	if x != nil {
+		return x.RecipientId
+	}
+	return 0
+}
+
+func (x *CouponSharingReq) GetRemark() string {
+	if x != nil {
+		return x.Remark
+	}
+	return ""
+}
+
+type CouponSharingResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CouponSharingResp) Reset() {
+	*x = CouponSharingResp{}
+	mi := &file_coupon_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CouponSharingResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CouponSharingResp) ProtoMessage() {}
+
+func (x *CouponSharingResp) ProtoReflect() protoreflect.Message {
+	mi := &file_coupon_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CouponSharingResp.ProtoReflect.Descriptor instead.
+func (*CouponSharingResp) Descriptor() ([]byte, []int) {
+	return file_coupon_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CouponSharingResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 var File_coupon_proto protoreflect.FileDescriptor
 
 const file_coupon_proto_rawDesc = "" +
@@ -992,13 +1104,21 @@ const file_coupon_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
 	"\x10time_location_id\x18\x02 \x01(\x03R\x0etimeLocationId\"0\n" +
 	"\x14CouponCollectionResp\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage2\xe7\x02\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"\x90\x01\n" +
+	"\x10CouponSharingReq\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
+	"\x10time_location_id\x18\x02 \x01(\x03R\x0etimeLocationId\x12!\n" +
+	"\frecipient_id\x18\x03 \x01(\x03R\vrecipientId\x12\x16\n" +
+	"\x06remark\x18\x04 \x01(\tR\x06remark\"-\n" +
+	"\x11CouponSharingResp\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage2\xad\x03\n" +
 	"\rCouponService\x128\n" +
 	"\tCouponAdd\x12\x14.coupon.CouponAddReq\x1a\x15.coupon.CouponAddResp\x12>\n" +
 	"\vCouponIssue\x12\x16.coupon.CouponIssueReq\x1a\x17.coupon.CouponIssueResp\x12D\n" +
 	"\rCouponDisplay\x12\x18.coupon.CouponDisplayReq\x1a\x19.coupon.CouponDisplayResp\x12G\n" +
 	"\x0eCouponValidate\x12\x19.coupon.CouponValidateReq\x1a\x1a.coupon.CouponValidateResp\x12M\n" +
-	"\x10CouponCollection\x12\x1b.coupon.CouponCollectionReq\x1a\x1c.coupon.CouponCollectionRespB\x17Z\x15./proto/coupon/couponb\x06proto3"
+	"\x10CouponCollection\x12\x1b.coupon.CouponCollectionReq\x1a\x1c.coupon.CouponCollectionResp\x12D\n" +
+	"\rCouponSharing\x12\x18.coupon.CouponSharingReq\x1a\x19.coupon.CouponSharingRespB\x17Z\x15./proto/coupon/couponb\x06proto3"
 
 var (
 	file_coupon_proto_rawDescOnce sync.Once
@@ -1012,7 +1132,7 @@ func file_coupon_proto_rawDescGZIP() []byte {
 	return file_coupon_proto_rawDescData
 }
 
-var file_coupon_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_coupon_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_coupon_proto_goTypes = []any{
 	(*CouponAddReq)(nil),         // 0: coupon.CouponAddReq
 	(*CouponAddResp)(nil),        // 1: coupon.CouponAddResp
@@ -1027,6 +1147,8 @@ var file_coupon_proto_goTypes = []any{
 	(*CouponValidateResp)(nil),   // 10: coupon.CouponValidateResp
 	(*CouponCollectionReq)(nil),  // 11: coupon.CouponCollectionReq
 	(*CouponCollectionResp)(nil), // 12: coupon.CouponCollectionResp
+	(*CouponSharingReq)(nil),     // 13: coupon.CouponSharingReq
+	(*CouponSharingResp)(nil),    // 14: coupon.CouponSharingResp
 }
 var file_coupon_proto_depIdxs = []int32{
 	3,  // 0: coupon.CouponAddReq.time_location_rule:type_name -> coupon.TimeLocationRule
@@ -1038,13 +1160,15 @@ var file_coupon_proto_depIdxs = []int32{
 	6,  // 6: coupon.CouponService.CouponDisplay:input_type -> coupon.CouponDisplayReq
 	9,  // 7: coupon.CouponService.CouponValidate:input_type -> coupon.CouponValidateReq
 	11, // 8: coupon.CouponService.CouponCollection:input_type -> coupon.CouponCollectionReq
-	1,  // 9: coupon.CouponService.CouponAdd:output_type -> coupon.CouponAddResp
-	5,  // 10: coupon.CouponService.CouponIssue:output_type -> coupon.CouponIssueResp
-	7,  // 11: coupon.CouponService.CouponDisplay:output_type -> coupon.CouponDisplayResp
-	10, // 12: coupon.CouponService.CouponValidate:output_type -> coupon.CouponValidateResp
-	12, // 13: coupon.CouponService.CouponCollection:output_type -> coupon.CouponCollectionResp
-	9,  // [9:14] is the sub-list for method output_type
-	4,  // [4:9] is the sub-list for method input_type
+	13, // 9: coupon.CouponService.CouponSharing:input_type -> coupon.CouponSharingReq
+	1,  // 10: coupon.CouponService.CouponAdd:output_type -> coupon.CouponAddResp
+	5,  // 11: coupon.CouponService.CouponIssue:output_type -> coupon.CouponIssueResp
+	7,  // 12: coupon.CouponService.CouponDisplay:output_type -> coupon.CouponDisplayResp
+	10, // 13: coupon.CouponService.CouponValidate:output_type -> coupon.CouponValidateResp
+	12, // 14: coupon.CouponService.CouponCollection:output_type -> coupon.CouponCollectionResp
+	14, // 15: coupon.CouponService.CouponSharing:output_type -> coupon.CouponSharingResp
+	10, // [10:16] is the sub-list for method output_type
+	4,  // [4:10] is the sub-list for method input_type
 	4,  // [4:4] is the sub-list for extension type_name
 	4,  // [4:4] is the sub-list for extension extendee
 	0,  // [0:4] is the sub-list for field type_name
@@ -1061,7 +1185,7 @@ func file_coupon_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_coupon_proto_rawDesc), len(file_coupon_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
