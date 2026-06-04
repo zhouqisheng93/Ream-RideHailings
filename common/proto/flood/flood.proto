@@ -1,0 +1,33 @@
+// 道路积水上报服务 Proto 定义
+// 类型：前台数据采集接口
+// 目的：让用户通过拍摄照片主动反馈路况积水
+// 功能：接收用户上传的照片和坐标，实时触发系统的风险评估
+syntax = "proto3";
+
+package flood;
+
+option go_package = "./";
+
+// ==================== 积水上报请求 ====================
+message ReportFloodingReq {
+  int64 user_id = 1;       // 用户ID（必填）
+  string file_url = 2;     // 积水照片的七牛云存储URL（必填）
+  string file_name = 3;    // 原始文件名（仅用于记录）
+  int64 file_size = 4;     // 文件大小（字节）
+  double longitude = 5;    // 积水点经度（必填，GCJ-02坐标系）
+  double latitude = 6;     // 积水点纬度（必填）
+  string description = 7;  // 用户备注描述（可选，如"水深约20cm"）
+  string city = 8;         // 所属城市（必填）
+}
+
+// ==================== 积水上报响应 ====================
+message ReportFloodingResp {
+  int32 code = 1;                        // 状态码 200-成功 500-失败
+  string msg = 2;                        // 提示信息
+  int64 report_id = 3;                   // 上报记录ID
+  string risk_level = 4;                 // 风险评估等级：低风险/中风险/高风险/严重积水
+  string risk_description = 5;           // 风险评估详细说明
+  repeated string safety_tips = 6;       // 安全出行提示
+  bool alert_triggered = 7;              // 是否触发了区域预警
+  string alert_message = 8;              // 预警消息（若触发）
+}

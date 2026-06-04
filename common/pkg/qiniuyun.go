@@ -6,12 +6,14 @@ package pkg
 //	"github.com/qiniu/go-sdk/v7/storagev2/credentials"
 //	"github.com/qiniu/go-sdk/v7/storagev2/http_client"
 //	"github.com/qiniu/go-sdk/v7/storagev2/uploader"
+//	"mime/multipart"
 //	"taxi25k/common/config"
 //)
 //
-//func Qiniuyun() {
-//	accessKey := config.ConfigData.AccessKey
-//	secretKey := config.ConfigData.SecretKey
+//func Qiniuyun(file *multipart.FileHeader, s1 string) {
+//	r1 := config.ConfigData.QiNiuYun
+//	accessKey := r1.AccessKey
+//	secretKey := config.ConfigData.QiNiuYun.SecretKey
 //	mac := credentials.NewCredentials(accessKey, secretKey)
 //	bucket := "if-pbl"
 //	key := "github-x.png"

@@ -27,7 +27,7 @@ Sms:
 QiNiuYun:
   AccessKey: "-okbeXHryZzNMc8KXWWDVJ9gy3CnYGVtlCNuYvUz"
   SecretKey: "MnYqegecuyapQUe2IXG7QW1txDmpNCe2kPryr9UA"
-  Bucket: "zhangxiang123456"
+  Bucket: "zhangxiang12345"
   Url: "http://t7aq67lgz.hn-bkt.clouddn.com/"
 
 BaiDuFace:
