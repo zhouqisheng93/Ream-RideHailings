@@ -1,14 +1,16 @@
 package main
 
 import (
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"log"
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
+	"taxi25k/common/monitoring"
 	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 
 	"taxi25k/common/pkg" // 你的高德客户端包路径
 	pbo "taxi25k/common/proto/order"
@@ -17,6 +19,10 @@ import (
 )
 
 func main() {
+	// 初始化性能分析工具链
+	// 基础端口 6070，pprof 在 6070, expvar 在 6071, trace 在 6072, block 在 6073, prometheus 在 6074
+	monitoring.InitServiceMonitor("order-service", 6070)
+
 	// 1. 初始化高德客户端
 
 	amapClient := pkg.NewAmapClient(consts.AmapKey)

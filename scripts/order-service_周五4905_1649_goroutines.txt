@@ -1,0 +1,427 @@
+goroutine 148 [running]:
+runtime/pprof.writeGoroutineStacks({0x7ff7e5cb2b80, 0x3a15a42cc3c0})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/pprof/pprof.go:819 +0x6b
+runtime/pprof.writeGoroutine({0x7ff7e5cb2b80?, 0x3a15a42cc3c0?}, 0x3a15a460f8b8?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/pprof/pprof.go:782 +0x25
+runtime/pprof.(*Profile).WriteTo(0x7ff7e67fc8f0?, {0x7ff7e5cb2b80?, 0x3a15a42cc3c0?}, 0xc?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/pprof/pprof.go:408 +0x149
+net/http/pprof.handler.ServeHTTP({0x7ff7e5c43fbb, 0x9}, {0x7ff7e5cbae90, 0x3a15a42cc3c0}, 0x3a15a42f63c0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/pprof/pprof.go:273 +0x52a
+net/http.(*ServeMux).ServeHTTP(0x3a15a47a8154?, {0x7ff7e5cbae90, 0x3a15a42cc3c0}, 0x3a15a42f63c0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:2828 +0x1c7
+taxi25k/api-gateway/monitor.initPprof.initPprof.basicAuthMiddleware.func3.func4({0x7ff7e5cbae90, 0x3a15a42cc3c0}, 0x3a15a42f63c0)
+	D:/桌面/taxi25k/api-gateway/monitor/pprof.go:63 +0x174
+net/http.HandlerFunc.ServeHTTP(0x7ff7e4d07f19?, {0x7ff7e5cbae90?, 0x3a15a42cc3c0?}, 0x3a15a460fb68?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3a15a414c000?}, {0x7ff7e5cbae90?, 0x3a15a42cc3c0?}, 0x1?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3a15a42098c0, {0x7ff7e5cbc6d8, 0x3a15a4600300})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 83
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3464 +0x485
+
+goroutine 1 [IO wait, 11 minutes]:
+internal/poll.runtime_pollWait(0x21763954e00, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a41a8960?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a41a8960?, 0x3a15a46479f0?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a417e2a0, 0x72, 0x3a15a4647a60)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a417e2a0, 0x328, {0x3a15a4a1a1e0?, 0x3a15a4647afc?, 0x3a15a4647b28?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a417e2a0, 0x3a15a46e7c48)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a417e2a0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a461c400)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a461c400)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+google.golang.org/grpc.(*Server).Serve(0x3a15a4354008, {0x7ff7e5cba820, 0x3a15a461c400})
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/server.go:921 +0x41c
+main.main()
+	D:/桌面/taxi25k/order_srv/cmd/main.go:54 +0x428
+
+goroutine 21 [select, 12 minutes]:
+database/sql.(*DB).connectionOpener(0x3a15a418be10, {0x7ff7e5cbc710, 0x3a15a41ae6e0})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 1
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/database/sql/sql.go:841 +0x130
+
+goroutine 22 [select, 12 minutes]:
+github.com/go-sql-driver/mysql.(*mysqlConn).startWatcher.func1()
+	D:/Gowork/pkg/mod/github.com/go-sql-driver/mysql@v1.8.1/connection.go:628 +0x9a
+created by github.com/go-sql-driver/mysql.(*mysqlConn).startWatcher in goroutine 1
+	D:/Gowork/pkg/mod/github.com/go-sql-driver/mysql@v1.8.1/connection.go:625 +0xfa
+
+goroutine 33 [select, 12 minutes]:
+database/sql.(*DB).connectionCleaner(0x3a15a418be10, 0x0?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/database/sql/sql.go:1104 +0x9e
+created by database/sql.(*DB).startCleanerLocked in goroutine 1
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/database/sql/sql.go:1091 +0x105
+
+goroutine 66 [select]:
+github.com/go-redis/redis/v8/internal/pool.(*ConnPool).reaper(0x3a15a45da1e0, 0x0?)
+	D:/Gowork/pkg/mod/github.com/go-redis/redis/v8@v8.11.5/internal/pool/pool.go:485 +0xb9
+created by github.com/go-redis/redis/v8/internal/pool.NewConnPool in goroutine 1
+	D:/Gowork/pkg/mod/github.com/go-redis/redis/v8@v8.11.5/internal/pool/pool.go:111 +0x1e9
+
+goroutine 82 [select]:
+github.com/olivere/elastic/v7.(*Client).healthchecker(0x3a15a435c380)
+	D:/Gowork/pkg/mod/github.com/olivere/elastic/v7@v7.0.32/client.go:1082 +0x133
+created by github.com/olivere/elastic/v7.DialContext in goroutine 1
+	D:/Gowork/pkg/mod/github.com/olivere/elastic/v7@v7.0.32/client.go:413 +0x596
+
+goroutine 43 [IO wait]:
+internal/poll.runtime_pollWait(0x21763417000, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a41a8180?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x7ff7e680a320?, 0x3a15a45e3b10?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a417e0e0, 0x72, 0x3a15a45e3bf8)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).Read(0x3a15a417e0e0, {0x3a15a461e000, 0x1000, 0x1000})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:586 +0x20e
+net.(*netFD).Read(0x3a15a417e0e0, {0x3a15a461e000?, 0x0?, 0x1?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_posix.go:68 +0x25
+net.(*conn).Read(0x3a15a4434038, {0x3a15a461e000?, 0x3a15a45d30e0?, 0x7ff7e5ad0340?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/net.go:196 +0x45
+net/http.(*persistConn).Read(0x3a15a4314000, {0x3a15a461e000?, 0x7ff7e5cb0900?, 0x7ff7e67f6db0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/transport.go:2174 +0x47
+bufio.(*Reader).fill(0x3a15a41a4c60)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/bufio/bufio.go:113 +0x103
+bufio.(*Reader).Peek(0x3a15a41a4c60, 0x1)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/bufio/bufio.go:152 +0x53
+net/http.(*persistConn).readLoop(0x3a15a4314000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/transport.go:2330 +0x172
+created by net/http.(*Transport).dialConn in goroutine 67
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/transport.go:1994 +0x16ac
+
+goroutine 44 [select]:
+net/http.(*persistConn).writeLoop(0x3a15a4314000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/transport.go:2652 +0xe6
+created by net/http.(*Transport).dialConn in goroutine 67
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/transport.go:1995 +0x16fe
+
+goroutine 83 [IO wait]:
+internal/poll.runtime_pollWait(0x21763416e00, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a489c060?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a489c060?, 0x3a15a45ddab8?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a417e1c0, 0x72, 0x3a15a45ddb28)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a417e1c0, 0x28c, {0x3a15a462c4b0?, 0x3a15a45ddbc4?, 0x3a15a45ddbf0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a417e1c0, 0x3a15a45ddd10)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a417e1c0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a461c0c0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a461c0c0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x3a15a4054000, {0x7ff7e5cba820, 0x3a15a461c0c0})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3434 +0x30c
+net/http.(*Server).ListenAndServe(0x3a15a4054000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3360 +0x72
+net/http.ListenAndServe(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3675
+taxi25k/api-gateway/monitor.initPprof.func1()
+	D:/桌面/taxi25k/api-gateway/monitor/pprof.go:43 +0x14e
+created by taxi25k/api-gateway/monitor.initPprof in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/pprof.go:41 +0x3df
+
+goroutine 84 [IO wait, 12 minutes]:
+internal/poll.runtime_pollWait(0x21763416c00, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a41a8120?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a41a8120?, 0x3a15a46a9c48?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a46ba000, 0x72, 0x3a15a46a9cb8)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a46ba000, 0x2bc, {0x3a15a462c0f0?, 0x0?, 0x0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a46ba000, 0x3a15a46a9ea0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a46ba000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a4698180)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a4698180)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+github.com/google/gops/agent.listen({0x7ff7e5cba820, 0x3a15a4698180})
+	D:/Gowork/pkg/mod/github.com/google/gops@v0.3.29/agent/agent.go:120 +0x51
+created by github.com/google/gops/agent.Listen in goroutine 1
+	D:/Gowork/pkg/mod/github.com/google/gops@v0.3.29/agent/agent.go:113 +0x292
+
+goroutine 85 [sleep]:
+time.Sleep(0x2540be400)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/time.go:363 +0x167
+taxi25k/api-gateway/monitor.initExpvar.func4()
+	D:/桌面/taxi25k/api-gateway/monitor/expvar.go:65 +0x68
+created by taxi25k/api-gateway/monitor.initExpvar in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/expvar.go:54 +0x32f
+
+goroutine 86 [IO wait]:
+internal/poll.runtime_pollWait(0x21763955000, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a489c030?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a489c030?, 0x3a15a46c7ad8?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a46ba0e0, 0x72, 0x3a15a46c7b48)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a46ba0e0, 0x3a8, {0x3a15a4a1a2d0?, 0x3a15a46c7be4?, 0x3a15a46c7c10?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a46ba0e0, 0x3a15a46c7d30)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a46ba0e0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a490e100)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a490e100)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x3a15a46be100, {0x7ff7e5cba820, 0x3a15a490e100})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3434 +0x30c
+net/http.(*Server).ListenAndServe(0x3a15a46be100)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3360 +0x72
+net/http.ListenAndServe(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3675
+taxi25k/api-gateway/monitor.initExpvar.func5()
+	D:/桌面/taxi25k/api-gateway/monitor/expvar.go:75 +0x105
+created by taxi25k/api-gateway/monitor.initExpvar in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/expvar.go:73 +0x41a
+
+goroutine 87 [IO wait, 11 minutes]:
+internal/poll.runtime_pollWait(0x21763416800, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a408e360?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a408e360?, 0x3a15a46a7ad8?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a4a08000, 0x72, 0x3a15a46a7b48)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a4a08000, 0x320, {0x3a15a4a1a000?, 0x7ff7e4d090f3?, 0x26?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a4a08000, 0x3a15a46a7d30)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a4a08000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a4a0c000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a4a0c000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x3a15a4a00000, {0x7ff7e5cba820, 0x3a15a4a0c000})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3434 +0x30c
+net/http.(*Server).ListenAndServe(0x3a15a4a00000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3360 +0x72
+net/http.ListenAndServe(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3675
+taxi25k/api-gateway/monitor.initTrace.func4()
+	D:/桌面/taxi25k/api-gateway/monitor/trace.go:124 +0x105
+created by taxi25k/api-gateway/monitor.initTrace in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/trace.go:122 +0x186
+
+goroutine 88 [IO wait]:
+internal/poll.runtime_pollWait(0x21763416a00, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a4806030?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a4806030?, 0x3a15a46c3ad8?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a4812000, 0x72, 0x3a15a46c3b48)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a4812000, 0x388, {0x3a15a48201e0?, 0x3a15a46c3be4?, 0x3a15a46c3c10?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a4812000, 0x3a15a46c3d30)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a4812000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a4814000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a4814000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x3a15a480c000, {0x7ff7e5cba820, 0x3a15a4814000})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3434 +0x30c
+net/http.(*Server).ListenAndServe(0x3a15a480c000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3360 +0x72
+net/http.ListenAndServe(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3675
+taxi25k/api-gateway/monitor.initBlockProfile.func3()
+	D:/桌面/taxi25k/api-gateway/monitor/block.go:131 +0x105
+created by taxi25k/api-gateway/monitor.initBlockProfile in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/block.go:129 +0x179
+
+goroutine 89 [chan receive]:
+taxi25k/api-gateway/monitor.updatePrometheusMetrics()
+	D:/桌面/taxi25k/api-gateway/monitor/prometheus.go:62 +0xba
+created by taxi25k/api-gateway/monitor.initPrometheus in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/prometheus.go:38 +0x48
+
+goroutine 90 [IO wait]:
+internal/poll.runtime_pollWait(0x21763416600, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a4796030?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x3a15a4796030?, 0x3a15a46cfab8?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a48a4000, 0x72, 0x3a15a46cfb28)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).acceptOne(0x3a15a48a4000, 0x3a4, {0x3a15a462c3c0?, 0x3a15a46cfbc4?, 0x3a15a46cfbf0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1118 +0x79
+internal/poll.(*FD).Accept(0x3a15a48a4000, 0x3a15a46cfd10)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:1153 +0x190
+net.(*netFD).accept(0x3a15a48a4000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x3a15a4698000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x3a15a4698000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x3a15a48a2000, {0x7ff7e5cba820, 0x3a15a4698000})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3434 +0x30c
+net/http.(*Server).ListenAndServe(0x3a15a48a2000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3360 +0x72
+net/http.ListenAndServe(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:3675
+taxi25k/api-gateway/monitor.initPrometheus.func2()
+	D:/桌面/taxi25k/api-gateway/monitor/prometheus.go:51 +0x150
+created by taxi25k/api-gateway/monitor.initPrometheus in goroutine 1
+	D:/桌面/taxi25k/api-gateway/monitor/prometheus.go:49 +0x174
+
+goroutine 46 [chan receive, 11 minutes]:
+google.golang.org/grpc/internal/grpcsync.(*CallbackSerializer).run(0x3a15a4608390, {0x7ff7e5cbc710, 0x3a15a4626050})
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/grpcsync/callback_serializer.go:88 +0xe5
+created by google.golang.org/grpc/internal/grpcsync.NewCallbackSerializer in goroutine 1
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/grpcsync/callback_serializer.go:52 +0x11a
+
+goroutine 98 [chan receive, 11 minutes]:
+google.golang.org/grpc/internal/grpcsync.(*CallbackSerializer).run(0x3a15a488a020, {0x7ff7e5cbc710, 0x3a15a4888000})
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/grpcsync/callback_serializer.go:88 +0xe5
+created by google.golang.org/grpc/internal/grpcsync.NewCallbackSerializer in goroutine 1
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/grpcsync/callback_serializer.go:52 +0x11a
+
+goroutine 99 [chan receive, 11 minutes]:
+google.golang.org/grpc/internal/grpcsync.(*CallbackSerializer).run(0x3a15a488a050, {0x7ff7e5cbc710, 0x3a15a4888050})
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/grpcsync/callback_serializer.go:88 +0xe5
+created by google.golang.org/grpc/internal/grpcsync.NewCallbackSerializer in goroutine 1
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/grpcsync/callback_serializer.go:52 +0x11a
+
+goroutine 115 [IO wait, 11 minutes]:
+internal/poll.runtime_pollWait(0x21763954c00, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a47a8090?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x7ff7e680a320?, 0x7ff7e4d9083f?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a46ba1c0, 0x72, 0x3a15a4525bf0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).Read(0x3a15a46ba1c0, {0x3a15a42b0000, 0x8000, 0x8000})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:586 +0x20e
+net.(*netFD).Read(0x3a15a46ba1c0, {0x3a15a42b0000?, 0x1a4525d30?, 0x5000000000000?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_posix.go:68 +0x25
+net.(*conn).Read(0x3a15a4434190, {0x3a15a42b0000?, 0x28?, 0x7ff7e5b706c0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/net.go:196 +0x45
+bufio.(*Reader).Read(0x3a15a4150120, {0x3a15a46ba2e4, 0x9, 0x3a15a4434201?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/bufio/bufio.go:245 +0x197
+io.ReadAtLeast({0x7ff7e5cb1f20, 0x3a15a4150120}, {0x3a15a46ba2e4, 0x9, 0x9}, 0x9)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/io/io.go:335 +0x8e
+io.ReadFull(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/io/io.go:354
+golang.org/x/net/http2.readFrameHeader({0x3a15a46ba2e4, 0x9, 0x3a1500000000?}, {0x7ff7e5cb1f20?, 0x3a15a4150120?})
+	D:/Gowork/pkg/mod/golang.org/x/net@v0.54.0/http2/frame.go:250 +0x65
+golang.org/x/net/http2.(*Framer).ReadFrameHeader(0x3a15a46ba2a0)
+	D:/Gowork/pkg/mod/golang.org/x/net@v0.54.0/http2/frame.go:513 +0x6b
+google.golang.org/grpc/internal/transport.(*framer).readFrame(0x3a15a464a100)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http_util.go:493 +0x45
+google.golang.org/grpc/internal/transport.(*http2Client).reader(0x3a15a41aa908, 0x3a15a42f82a0)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_client.go:1669 +0x1ba
+created by google.golang.org/grpc/internal/transport.NewHTTP2Client in goroutine 47
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_client.go:413 +0x1c93
+
+goroutine 116 [select, 11 minutes]:
+google.golang.org/grpc/internal/transport.(*controlBuffer).get(0x3a15a490e240, 0x1)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/controlbuf.go:420 +0x10a
+google.golang.org/grpc/internal/transport.(*loopyWriter).run(0x3a15a42d2320)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/controlbuf.go:597 +0x78
+google.golang.org/grpc/internal/transport.NewHTTP2Client.func6()
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_client.go:471 +0xd2
+created by google.golang.org/grpc/internal/transport.NewHTTP2Client in goroutine 47
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_client.go:469 +0x225b
+
+goroutine 91 [select, 11 minutes]:
+google.golang.org/grpc/internal/transport.(*controlBuffer).get(0x3a15a4a0c080, 0x1)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/controlbuf.go:420 +0x10a
+google.golang.org/grpc/internal/transport.(*loopyWriter).run(0x3a15a43b0280)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/controlbuf.go:597 +0x78
+google.golang.org/grpc/internal/transport.NewServerTransport.func3()
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_server.go:342 +0xdc
+created by google.golang.org/grpc/internal/transport.NewServerTransport in goroutine 48
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_server.go:340 +0x1767
+
+goroutine 92 [select, 11 minutes]:
+google.golang.org/grpc/internal/transport.(*http2Server).keepalive(0x3a15a4555380)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_server.go:1203 +0x1e5
+created by google.golang.org/grpc/internal/transport.NewServerTransport in goroutine 48
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_server.go:363 +0x17a9
+
+goroutine 93 [IO wait, 11 minutes]:
+internal/poll.runtime_pollWait(0x21763954a00, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a4806090?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x7ff7e680a320?, 0x0?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a417e380, 0x72, 0x3a15a46e5b08)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).Read(0x3a15a417e380, {0x3a15a46d0000, 0x8000, 0x8000})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:586 +0x20e
+net.(*netFD).Read(0x3a15a417e380, {0x3a15a46d0000?, 0x0?, 0x5000000000000?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_posix.go:68 +0x25
+net.(*conn).Read(0x3a15a4182088, {0x3a15a46d0000?, 0x28?, 0x7ff7e5b706c0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/net.go:196 +0x45
+bufio.(*Reader).Read(0x3a15a4286060, {0x3a15a44fe124, 0x9, 0x1?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/bufio/bufio.go:245 +0x197
+io.ReadAtLeast({0x7ff7e5cb1f20, 0x3a15a4286060}, {0x3a15a44fe124, 0x9, 0x9}, 0x9)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/io/io.go:335 +0x8e
+io.ReadFull(...)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/io/io.go:354
+golang.org/x/net/http2.readFrameHeader({0x3a15a44fe124, 0x9, 0x0?}, {0x7ff7e5cb1f20?, 0x3a15a4286060?})
+	D:/Gowork/pkg/mod/golang.org/x/net@v0.54.0/http2/frame.go:250 +0x65
+golang.org/x/net/http2.(*Framer).ReadFrameHeader(0x3a15a44fe0e0)
+	D:/Gowork/pkg/mod/golang.org/x/net@v0.54.0/http2/frame.go:513 +0x6b
+google.golang.org/grpc/internal/transport.(*framer).readFrame(0x3a15a45d0000)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http_util.go:493 +0x45
+google.golang.org/grpc/internal/transport.(*http2Server).HandleStreams(0x3a15a4555380, {0x7ff7e5cbc6d8, 0x3a15a49801e0}, 0x3a15a4980210)
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/internal/transport/http2_server.go:638 +0xff
+google.golang.org/grpc.(*Server).serveStreams(0x3a15a4354008, {0x7ff7e5cbc4e0?, 0x7ff7e687a6e0?}, {0x7ff7e5cbca20, 0x3a15a4555380}, {0x7ff7e5cc6f38?, 0x3a15a4182088?})
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/server.go:1059 +0x368
+google.golang.org/grpc.(*Server).handleRawConn.func1()
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/server.go:993 +0x56
+created by google.golang.org/grpc.(*Server).handleRawConn in goroutine 48
+	D:/Gowork/pkg/mod/google.golang.org/grpc@v1.81.1/server.go:992 +0x1cb
+
+goroutine 119 [IO wait]:
+internal/poll.runtime_pollWait(0x21763417200, 0x72)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x3a15a47a8030?, 0x7ff7e4c98446?, 0x0)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x7ff7e680a320?, 0x7ff7e5a8d200?)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:214 +0x4c
+internal/poll.(*FD).execIO(0x3a15a4a080e0, 0x72, 0x3a15a43e7ea8)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:297 +0x365
+internal/poll.(*FD).Read(0x3a15a4a080e0, {0x3a15a414c021, 0x1, 0x1})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/internal/poll/fd_windows.go:586 +0x20e
+net.(*netFD).Read(0x3a15a4a080e0, {0x3a15a414c021?, 0x7ff7e67f8bd0?, 0x3a15a43e7f70?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/fd_posix.go:68 +0x25
+net.(*conn).Read(0x3a15a405a1b8, {0x3a15a414c021?, 0x0?, 0x0?})
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/net.go:196 +0x45
+net/http.(*connReader).backgroundRead(0x3a15a414c000)
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:702 +0x33
+created by net/http.(*connReader).startBackgroundRead in goroutine 148
+	D:/Gowork/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64/src/net/http/server.go:698 +0xb6

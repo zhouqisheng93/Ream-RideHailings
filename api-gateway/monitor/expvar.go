@@ -40,13 +40,15 @@ func initExpvar(cfg ExpvarConfig) {
 	var metricsMu sync.RWMutex
 
 	for _, s := range samples {
-		name := s.Name
-		expvar.Publish(name, expvar.Func(func() interface{} {
-			metricsMu.RLock()
-			v := metricsValues[name]
-			metricsMu.RUnlock()
-			return v
-		}))
+		metricName := s.Name
+		expvar.Publish(metricName, expvar.Func(func(name string) func() interface{} {
+			return func() interface{} {
+				metricsMu.RLock()
+				v := metricsValues[name]
+				metricsMu.RUnlock()
+				return v
+			}
+		}(metricName)))
 	}
 
 	go func() {

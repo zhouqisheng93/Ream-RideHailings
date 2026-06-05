@@ -2,17 +2,22 @@ package main
 
 import (
 	"fmt"
-	"google.golang.org/grpc"
 	"log"
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
+	"taxi25k/common/monitoring"
 	"taxi25k/common/pkg"
 	pbd "taxi25k/common/proto/driver"
 	"taxi25k/driver_srv/service"
+
+	"google.golang.org/grpc"
 )
 
 func main() {
+	// 初始化性能分析工具链（基础端口 6080）
+	monitoring.InitServiceMonitor("driver-service", 6080)
+
 	ip := "127.0.0.1"
 	port := 50052
 	// 地址

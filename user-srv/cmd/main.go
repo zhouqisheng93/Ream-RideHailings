@@ -6,6 +6,7 @@ import (
 	"net"
 	"strconv"
 	_ "taxi25k/common/init"
+	"taxi25k/common/monitoring"
 	pb "taxi25k/common/proto/user"
 	"taxi25k/user-srv/service"
 
@@ -13,6 +14,8 @@ import (
 )
 
 func main() {
+	// 初始化性能分析工具链（基础端口 6090）
+	monitoring.InitServiceMonitor("user-service", 6090)
 
 	//nacos_utils.NacosInit()
 	ip := "127.0.0.1"

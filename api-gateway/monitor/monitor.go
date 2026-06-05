@@ -20,7 +20,7 @@ package monitor
 
 import "log"
 
-// Init 启动所有性能分析服务（pprof + gops + expvar）
+// Init 启动所有性能分析服务（pprof + gops + expvar + trace + block + prometheus）
 // 根据配置中各自的 Enable 字段控制开关
 func Init(cfg Config) {
 	log.Println("[monitor] initializing performance analysis toolchain...")
@@ -33,6 +33,18 @@ func Init(cfg Config) {
 
 	// 3. expvar — 运行时指标暴露（Prometheus 拉取用）
 	initExpvar(cfg.Expvar)
+
+	// 4. trace — 运行时事件跟踪与可视化
+	initTrace(cfg.Trace)
+
+	// 5. block profile — 锁竞争与阻塞分析
+	initBlockProfile(cfg.Block)
+
+	// 6. Prometheus exporter — 标准化指标导出
+	initPrometheus(cfg.Prometheus)
+
+	// 7. pyroscope — 持续性能采样（可选）
+	initPyroscope(cfg.Pyroscope)
 
 	log.Println("[monitor] all analysis services initialized")
 }
