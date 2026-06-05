@@ -36,15 +36,15 @@ type SeckillRequest struct {
 
 // EmergencyContactRequest 紧急救援请求
 type EmergencyContactRequest struct {
-	UserId        int     `json:"user_id" binding:"required"`
-	OrderNo       string  `json:"order_no"`                          // 关联订单号（可选）
-	EmergencyType int     `json:"emergency_type" binding:"required"` // 1-联系客服 2-一键报警
-	Latitude      float64 `json:"latitude"`                          // 当前纬度
-	Longitude     float64 `json:"longitude"`                         // 当前经度
+	UserId        int     `form:"user_id" json:"user_id" binding:"required"`
+	OrderNo       string  ` form:"order_no" json:"order_no"`                               // 关联订单号（可选）
+	EmergencyType int     `form:"emergency_type" json:"emergency_type" binding:"required"` // 1-联系客服 2-一键报警
+	Latitude      float64 `form:"latitude" json:"latitude"`                                // 当前纬度
+	Longitude     float64 `form:"longitude" json:"longitude"`                              // 当前经度
 }
 
 // TripShareRequest 行程分享请求
 type TripShareRequest struct {
-	UserId  int    `json:"user_id" binding:"required"`
-	OrderNo string `json:"order_no" binding:"required"`
+	UserId  int    `form:"user_id" json:"user_id" binding:"required"`
+	OrderNo string `form:"order_no" json:"order_no" binding:"required"`
 }

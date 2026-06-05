@@ -42,30 +42,30 @@ type DrivingPath struct {
 	Distance      string        `json:"distance"`       // 距离(米)
 	Duration      string        `json:"duration"`       // 时长(秒)
 	Strategy      string        `json:"strategy"`       // 策略说明
-	Tolls         []string      `json:"tolls"`          // 过路费(分)
+	Tolls         string        `json:"tolls"`          // 过路费(分)
 	TollDistance  string        `json:"toll_distance"`  // 收费路段长度(米)
 	TrafficLights string        `json:"traffic_lights"` // 红绿灯数
 	Restriction   string        `json:"restriction"`    // 限行
 	Steps         []DrivingStep `json:"steps"`
 }
 
+// FlexStringArray 兼容 JSON 字符串或字符串数组
 type FlexStringArray []string
 
 func (f *FlexStringArray) UnmarshalJSON(data []byte) error {
+	// 先尝试解析为字符串
 	var s string
-	if err := json.Unmarshal(data, &s); err != nil {
-		if s == "" {
-			*f = []string{}
-		} else {
-			*f = []string{}
-		}
+	if err := json.Unmarshal(data, &s); err == nil {
+		*f = []string{s}
 		return nil
 	}
+	// 再尝试解析为字符串数组
 	var arr []string
-	if err := json.Unmarshal(data, &arr); err != nil {
+	if err := json.Unmarshal(data, &arr); err == nil {
 		*f = arr
 		return nil
 	}
+	// 都不是，设为空
 	*f = []string{}
 	return nil
 }
@@ -78,8 +78,8 @@ type DrivingStep struct {
 	Distance        string          `json:"distance"`         // 此段距离(米)
 	Duration        string          `json:"duration"`         // 此段耗时(秒)
 	Polyline        string          `json:"polyline"`         // 坐标点串
-	Action          string          `json:"action"`           // 到达动作
-	AssistantAction string          `json:"assistant_action"` // 辅助动作
+	Action          FlexStringArray `json:"action"`           // 到达动作
+	AssistantAction FlexStringArray `json:"assistant_action"` // 辅助动作
 	Orientation     string          `json:"orientation"`      // 方向
 	Tolls           string          `json:"tolls"`            // 过路费
 	TollRoad        FlexStringArray `json:"toll_road"`        // 收费路段名称
@@ -293,7 +293,7 @@ func (c *AmapClient) RoutePlanV2(ctx context.Context, origin, destination, waypo
 func pathFromDrivingPath(p DrivingPath) RoutePathDetail {
 	distance, _ := strconv.Atoi(p.Distance)
 	duration, _ := strconv.Atoi(p.Duration)
-	tolls, _ := strconv.ParseInt(strings.Join(p.Tolls, ";"), 10, 64)
+	tolls, _ := strconv.ParseInt(p.Tolls, 10, 64)
 	tollDist, _ := strconv.Atoi(p.TollDistance)
 	trafficLights, _ := strconv.Atoi(p.TrafficLights)
 	restriction, _ := strconv.Atoi(p.Restriction)
@@ -332,8 +332,8 @@ func stepFromDrivingStep(s DrivingStep) RouteStepDetail {
 		Distance:        distance,
 		Duration:        duration,
 		Polyline:        s.Polyline,
-		Action:          s.Action,
-		AssistantAction: s.AssistantAction,
+		Action:          strings.Join(s.Action, ";"),
+		AssistantAction: strings.Join(s.AssistantAction, ";"),
 		Orientation:     s.Orientation,
 		Tolls:           s.Tolls,
 		TollRoad:        strings.Join(s.TollRoad, ";"),

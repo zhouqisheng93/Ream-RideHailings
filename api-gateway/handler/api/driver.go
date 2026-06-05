@@ -142,8 +142,8 @@ func CarRegister(c *gin.Context) {
 	carTypeStr := c.PostForm("car_type")
 
 	// 校验必填字段
-	if driverIdStr == "" || plateNo == "" || carBrand == "" || carModel == "" {
-		pkg.FailResponse(c, "参数缺失: driver_id, plate_no, car_brand, car_model 为必填")
+	if driverIdStr == "" || plateNo == "" || carBrand == "" {
+		pkg.FailResponse(c, "参数缺失: driver_id, plate_no, car_brand 为必填")
 		return
 	}
 

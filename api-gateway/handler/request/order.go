@@ -47,11 +47,11 @@ type InitiatePaymentRequest struct {
 	OrderNo string `form:"order_no" json:"order_no" xml:"order_no"  binding:"required"`
 }
 type TripPublishRequest struct {
-	UserId        int    `json:"user_id" binding:"required"`
-	StartAddress  string `json:"start_address" binding:"required"`
-	EndAddress    string `json:"end_address" binding:"required"`
-	DepartureTime int64  `json:"departure_time" binding:"required"`
-	SpecialNeeds  string `json:"special_needs"` // 特殊需求（如：需要儿童座椅、携带宠物等）
+	UserId        int    `form:"user_id" json:"user_id" binding:"required"`
+	StartAddress  string `form:"start_address" json:"start_address" binding:"required"`
+	EndAddress    string `form:"end_address" json:"end_address" binding:"required"`
+	DepartureTime string `form:"departure_time" json:"departure_time" binding:"required"`
+	SpecialNeeds  string `form:"special_needs" json:"special_needs"` // 特殊需求（如：需要儿童座椅、携带宠物等）
 }
 type CompleteOrderRequest struct {
 	OrderNo       string `form:"order_no" json:"order_no" xml:"order_no" binding:"required"`
