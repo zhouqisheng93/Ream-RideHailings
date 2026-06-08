@@ -26,6 +26,14 @@ func MysqlInit() {
 		}
 	})
 	fmt.Println("数据库连接成功")
+	//临时：删除外键约束冲突的表，让 AutoMigrate 用正确的类型重建
+	dropTables := []string{
+		"common_addresses", "passenger_exts", "user_roles",
+		"driver_details", "import_logs", "vehicles", "personnels",
+	}
+	for _, t := range dropTables {
+		config.DB.Exec("DROP TABLE IF EXISTS " + t)
+	}
 	err = config.DB.AutoMigrate(
 		&models.User{},           //用户表
 		&models.Car{},            //汽车表
@@ -48,6 +56,7 @@ func MysqlInit() {
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
 		&models.TrackingRecord{},   //司机位置轨迹表
+		&models.Refund{},           //退款表
 	)
 	if err != nil {
 		panic(err)

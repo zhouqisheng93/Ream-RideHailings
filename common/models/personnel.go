@@ -31,7 +31,7 @@ type Role struct {
 // UserRole 用户角色关联表（实现一人多角色）
 type UserRole struct {
 	gorm.Model
-	PersonnelID uint  `gorm:"column:personnel_id;type:bigint;not null;index;comment:人员ID"`
+	PersonnelID uint  `gorm:"column:personnel_id;type:int;not null;index;comment:人员ID"`
 	RoleID      uint  `gorm:"column:role_id;type:bigint;not null;comment:角色ID"`
 	RoleType    int32 `gorm:"column:role_type;type:int;not null;comment:角色类型"`
 }

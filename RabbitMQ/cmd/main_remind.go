@@ -1,8 +1,11 @@
+//go:build remind
+// +build remind
+
 package main
 
 import (
 	_ "taxi25k/common/init"
-	"taxi25k/rabbitmq/RabbitMQ"
+	"taxi25k/RabbitMQ/RabbitMQ"
 )
 
 func main() {

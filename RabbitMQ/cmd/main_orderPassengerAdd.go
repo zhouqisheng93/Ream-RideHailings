@@ -1,3 +1,6 @@
+//go:build orderpassenger
+// +build orderpassenger
+
 package main
 
 import (

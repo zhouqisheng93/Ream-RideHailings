@@ -113,3 +113,71 @@ type CancelOrderV2Request struct {
 	Remark         string `form:"remark" json:"remark"`                                      // 备注（可选）
 	OrderNo        string `form:"order_no" json:"order_no" xml:"order_no"  binding:"required"`
 }
+
+// BillCheckRequest 账单核对请求
+// GET /api/user/bill/check
+type BillCheckRequest struct {
+	OrderNo string `form:"order_no" json:"order_no" binding:"required"` // 订单编号
+}
+
+// DisputeReportRequest 账单差异反馈（争议上报）请求
+// POST /api/driver/dispute/report
+type DisputeReportRequest struct {
+	OrderNo     string `form:"order_no" json:"order_no" binding:"required"`         // 订单编号
+	DisputeType int32  `form:"dispute_type" json:"dispute_type" binding:"required"` // 争议类型 1-里程偏差 2-时长偏差 3-费用计算错误 4-过路费争议 5-夜间费争议 6-其他
+	Description string `form:"description" json:"description" binding:"required"`   // 争议描述
+}
+
+// PurchaseTicketRequest 购票预订请求
+// POST /auth/order/purchase/ticket
+type PurchaseTicketRequest struct {
+	StartAddress  string  `form:"start_address" json:"start_address" binding:"required"`   // 出发地
+	StartLng      float64 `form:"start_lng" json:"start_lng" binding:"required"`           // 出发经度
+	StartLat      float64 `form:"start_lat" json:"start_lat" binding:"required"`           // 出发纬度
+	EndAddress    string  `form:"end_address" json:"end_address" binding:"required"`       // 目的地
+	EndLng        float64 `form:"end_lng" json:"end_lng" binding:"required"`               // 目的经度
+	EndLat        float64 `form:"end_lat" json:"end_lat" binding:"required"`               // 目的纬度
+	DepartureTime int64   `form:"departure_time" json:"departure_time" binding:"required"` // 发车时间(Unix时间戳)
+	BizType       int32   `form:"biz_type" json:"biz_type" binding:"required"`             // 业务类型 1-货车 2-顺风车
+	TicketType    int32   `form:"ticket_type" json:"ticket_type"`                           // 票类型 1-单程 2-往返 默认1
+	PassengerInfo string  `form:"passenger_info" json:"passenger_info" binding:"required"` // 乘客信息JSON
+}
+
+// ApplyRefundRequest 退票申请请求
+// POST /auth/order/apply/refund
+type ApplyRefundRequest struct {
+	OrderNo      string `form:"order_no" json:"order_no" binding:"required"`          // 订单编号
+	CancelReason int32  `form:"cancel_reason" json:"cancel_reason" binding:"required"` // 取消原因 1-个人计划改变 2-司机未按时到达 3-司机联系不上 4-价格过高 5-误下单 6-其他
+	RefundReason string `form:"refund_reason" json:"refund_reason"`                    // 退款原因补充说明
+}
+
+// RefundStatusRequest 退款申请查询请求
+// GET /api/user/refund/status
+type RefundStatusRequest struct {
+	OrderNo string `form:"order_no" json:"order_no" binding:"required"` // 订单编号
+}
+
+// GetUserOrderListRequest 用户订单历史记录请求
+// POST /auth/order/user/list
+type GetUserOrderListRequest struct {
+	OrderStatus int32 `form:"order_status" json:"order_status"` // 订单状态 0-全部 1-待接单 2-进行中 3-已完成 4-已取消（默认0）
+	Page        int32 `form:"page" json:"page"`                  // 页码，默认1
+	PageSize    int32 `form:"page_size" json:"page_size"`        // 每页条数，默认20
+}
+
+// DriverBillListRequest 司机收益发票查询请求
+// GET /api/driver/bill/list
+type DriverBillListRequest struct {
+	DateRange string `form:"date_range" json:"date_range" binding:"required"` // 日期范围类型 day/week/month
+	StartDate string `form:"start_date" json:"start_date"`                    // 起始日期 2006-01-02
+	EndDate   string `form:"end_date" json:"end_date"`                        // 截止日期 2006-01-02
+	Page      int32  `form:"page" json:"page"`                                // 页码，默认1
+	PageSize  int32  `form:"page_size" json:"page_size"`                      // 每页条数，默认20
+}
+
+// UpdateTripStatusRequest 行程状态更新请求
+// PUT /auth/order/trip/status
+type UpdateTripStatusRequest struct {
+	OrderNo      string `form:"order_no" json:"order_no" binding:"required"`          // 订单编号
+	TargetStatus int32  `form:"target_status" json:"target_status" binding:"required"` // 目标行程状态 1-前往中 2-载客中 3-已到达 4-行程结束
+}

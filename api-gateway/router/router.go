@@ -30,13 +30,6 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/get/detail", api.GetOrderDetail)           // 获取订单详情
 		auth.POST("/order/get/history", api.GetHistoryOrders)        // 分页获取历史订单
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
-<<<<<<< HEAD
-		auth.POST("/user/weather", api.Weather)          //天气预报
-		auth.POST("/user/seckill", api.Seckill)          //秒杀
-		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
-		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
-
-=======
 		auth.POST("/user/weather", api.Weather)                    //天气预报
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
@@ -49,12 +42,21 @@ func Router(r *gin.Engine) {
 		// 评价反馈
 		auth.POST("/order/comment/create", api.CreateComment) // 创建评价
 		auth.POST("/order/comment/list", api.GetComments)     // 查询评价
+		auth.GET("/user/bill/check", api.BillCheck)           // 账单核对
 		// 订单组合搜索（GET方法，支持Query参数）
 		auth.GET("/api/v1/orders", api.SearchOrders) // 订单组合搜索
 		// 取消订单V2（PUT方法，支持幂等键+取消原因+审计）
 		auth.PUT("/api/v1/orders/:order_id/cancel", api.CancelOrderV2) // 取消订单V2
 		// 订单改派（POST方法，触发重新派单）
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
+		// 用户订单历史记录（POST方法，支持按状态筛选，查看个人历史出行记录）
+		auth.POST("/order/user/list", api.GetUserOrderList) // 用户订单历史记录
+		// 购票预订（POST方法，用户在线预订货车/顺风车车票并生成支付链接）
+		auth.POST("/order/purchase/ticket", api.PurchaseTicket) // 购票预订
+		// 退票申请（POST方法，用户提交退票请求进入审核流程）
+		auth.POST("/order/apply/refund", api.ApplyRefund) // 退票申请
+		// 退款申请查询（GET方法，用户查询退款进度、金额、返还方式）
+		auth.GET("/user/refund/status", api.RefundStatus) // 退款申请查询
 
 		// 司机位置追踪
 		auth.POST("/api/v1/tracking/report", api.ReportLocation)     // 司机位置上报（POST）
@@ -79,6 +81,9 @@ func Router(r *gin.Engine) {
 			driver.POST("/update/location", api.DriverUpdateLocation)        // 司机更新位置
 			driver.POST("/driver/document/upload", api.DriverUploadDocument) // 司机上传证件文件
 			driver.POST("/driver/car/register", api.CarRegister)             // 车辆信息备案
+			driver.POST("/driver/dispute/report", api.DisputeReport)         // 账单差异反馈（争议上报）
+			driver.GET("/driver/bill/list", api.DriverBillList)              // 司机收益发票查询
+			driver.PUT("/order/trip/status", api.UpdateTripStatus)           // 行程状态更新（司机上报行程阶段）
 		}
 
 		// ── 仅乘客 (RolePassenger) ──
@@ -86,7 +91,6 @@ func Router(r *gin.Engine) {
 		{
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
 		}
->>>>>>> master
 	}
 	r.POST("/notify", api.Notify) //支付宝回调
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -902,4 +903,881 @@ func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq
 		OldDriverId:    int64(dispatchRecord.OldDriverId),
 		OldOrderStatus: int32(dispatchRecord.StatusBefore),
 	}, nil
+}
+
+// GetUserOrderList 用户订单历史记录
+// POST /auth/order/user/list
+// 用户查看个人历史出行记录，支持按订单状态筛选（0-全部 1-待接单 2-进行中 3-已完成 4-已取消）
+// 返回：分页订单列表（含订单号、时间、起终点、业务类型、金额等），方便用户管理出行记录
+func (s *Service) GetUserOrderList(ctx context.Context, r *pbo.GetUserOrderListReq) (*pbo.GetUserOrderListResp, error) {
+	// 1. 参数校验
+	if r.UserId <= 0 {
+		return &pbo.GetUserOrderListResp{Code: 400, Msg: "用户ID不合法"}, nil
+	}
+	if r.OrderStatus < 0 || r.OrderStatus > 4 {
+		return &pbo.GetUserOrderListResp{Code: 400, Msg: "订单状态无效（0-全部 1-待接单 2-进行中 3-已完成 4-已取消）"}, nil
+	}
+
+	// 2. 默认分页
+	if r.Page <= 0 {
+		r.Page = 1
+	}
+	if r.PageSize <= 0 {
+		r.PageSize = 20
+	}
+	if r.PageSize > 100 {
+		r.PageSize = 100
+	}
+
+	// 3. 构建查询
+	query := config.DB.Model(&models.Order{}).Where("user_id = ?", r.UserId)
+
+	// 按订单状态筛选：0=全部，否则按指定状态
+	if r.OrderStatus > 0 {
+		query = query.Where("order_status = ?", r.OrderStatus)
+	}
+
+	// 4. 查询总数
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
+		log.Printf("查询用户订单总数失败：userId=%d, err=%v", r.UserId, err)
+		return &pbo.GetUserOrderListResp{Code: 500, Msg: "查询订单总数失败"}, nil
+	}
+
+	// 5. 分页查询订单列表（按创建时间倒序）
+	var list []models.Order
+	err := query.
+		Order("created_at DESC").
+		Offset(int((r.Page - 1) * r.PageSize)).
+		Limit(int(r.PageSize)).
+		Find(&list).Error
+	if err != nil {
+		log.Printf("查询用户订单列表失败：userId=%d, err=%v", r.UserId, err)
+		return &pbo.GetUserOrderListResp{Code: 500, Msg: "查询订单列表失败"}, nil
+	}
+
+	// 6. 转换为 proto 结构
+	var orders []*pbo.OrderInfo
+	for _, o := range list {
+		orders = append(orders, &pbo.OrderInfo{
+			Id:            int64(o.ID),
+			OrderNo:       o.OrderNo,
+			UserId:        int64(o.UserId),
+			CarId:         int64(o.CarId),
+			DriverId:      int64(o.DriverId),
+			StartAddress:  o.StatusAddress,
+			EndAddress:    o.EndAddress,
+			StartLng:      o.StartLng,
+			StartLat:      o.StartLat,
+			EndLng:        strconv.FormatFloat(o.EngLng, 'f', 6, 64),
+			EndLat:        strconv.FormatFloat(o.EngLat, 'f', 6, 64),
+			Distance:      int32(o.Distance),
+			Duration:      int32(o.Duration),
+			Source:        int32(o.Source),
+			EstimatePrice: o.EstimatePrice,
+			ActualPrice:   o.ActualPrice,
+			OrderStatus:   int32(o.OrderStatus),
+			PayStatus:     int32(o.PayStatus),
+			CreatedAt:     o.CreatedAt.Format("2006-01-02 15:04:05"),
+			UpdatedAt:     o.UpdatedAt.Format("2006-01-02 15:04:05"),
+		})
+	}
+
+	log.Printf("用户订单历史记录查询成功：userId=%d, orderStatus=%d, page=%d, pageSize=%d, total=%d",
+		r.UserId, r.OrderStatus, r.Page, r.PageSize, total)
+
+	return &pbo.GetUserOrderListResp{
+		Code:     200,
+		Msg:      "查询成功",
+		Orders:   orders,
+		Total:    total,
+		Page:     r.Page,
+		PageSize: r.PageSize,
+	}, nil
+}
+
+// PurchaseTicket 购票预订
+// 用户在线预订车票（货车/顺风车），系统自动计算票价、生成订单号和票号，并返回支付链接
+// POST /auth/order/purchase/ticket
+// 安全：支付链接通过SSL/TLS加密传输
+func (s *Service) PurchaseTicket(ctx context.Context, r *pbo.PurchaseTicketReq) (*pbo.PurchaseTicketResp, error) {
+	// 1. 参数校验
+	if r.StartAddress == "" || r.EndAddress == "" {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "出发地和目的地不能为空"}, nil
+	}
+	if r.StartLng < -180 || r.StartLng > 180 || r.StartLat < -90 || r.StartLat > 90 {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "出发地经纬度不合法"}, nil
+	}
+	if r.EndLng < -180 || r.EndLng > 180 || r.EndLat < -90 || r.EndLat > 90 {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "目的地经纬度不合法"}, nil
+	}
+	if r.DepartureTime <= time.Now().Unix() {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "发车时间不能是过去时间"}, nil
+	}
+	if r.BizType != 1 && r.BizType != 2 {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "业务类型无效（1-货车 2-顺风车）"}, nil
+	}
+	if r.TicketType <= 0 {
+		r.TicketType = 1 // 默认单程
+	}
+	if r.TicketType != 1 && r.TicketType != 2 {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "票类型无效（1-单程 2-往返）"}, nil
+	}
+	if r.PassengerInfo == "" {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "乘客信息不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.PurchaseTicketResp{Code: 400, Msg: "用户ID不合法"}, nil
+	}
+
+	// 2. 调用路线规划，计算距离和时长
+	distanceMeter := 0
+	durationSecond := 0
+	if s.mapClient != nil {
+		routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
+			Origin:      fmt.Sprintf("%f,%f", r.StartLng, r.StartLat),
+			Destination: fmt.Sprintf("%f,%f", r.EndLng, r.EndLat),
+		})
+		if err != nil {
+			log.Printf("购票路线规划失败：start=(%f,%f), end=(%f,%f), err=%v",
+				r.StartLng, r.StartLat, r.EndLng, r.EndLat, err)
+			// 路线规划失败不阻塞，使用直线距离估算
+			distanceMeter = int(pkg.HaversineDistance(r.StartLat, r.StartLng, r.EndLat, r.EndLng))
+			durationSecond = int(float64(distanceMeter) / 1000.0 / 40.0 * 3600) // 假设平均40km/h
+		} else {
+			distanceMeter = int(routeResp.Distance)
+			durationSecond = int(routeResp.Duration)
+		}
+	} else {
+		// 没有 mapClient，使用直线距离估算
+		distanceMeter = int(pkg.HaversineDistance(r.StartLat, r.StartLng, r.EndLat, r.EndLng))
+		durationSecond = int(float64(distanceMeter) / 1000.0 / 40.0 * 3600)
+	}
+
+	// 3. 计算票价
+	distanceKM := float64(distanceMeter) / 1000.0
+	var ticketPrice float64
+
+	// 货车和顺风车票价规则不同
+	if r.BizType == models.BizTypeTruck {
+		// 货车：起步价15元/5km + 每公里3元
+		basePrice := 15.0
+		baseKM := 5.0
+		perKM := 3.0
+		if distanceKM <= baseKM {
+			ticketPrice = basePrice
+		} else {
+			ticketPrice = basePrice + (distanceKM-baseKM)*perKM
+		}
+	} else {
+		// 顺风车：起步价8元/3km + 每公里1.5元
+		basePrice := 8.0
+		baseKM := 3.0
+		perKM := 1.5
+		if distanceKM <= baseKM {
+			ticketPrice = basePrice
+		} else {
+			ticketPrice = basePrice + (distanceKM-baseKM)*perKM
+		}
+	}
+
+	// 往返票价 = 单程 x 1.8
+	if r.TicketType == models.TicketTypeRound {
+		ticketPrice = ticketPrice * 1.8
+	}
+
+	// 最低票价
+	if ticketPrice < 10.0 {
+		ticketPrice = 10.0
+	}
+	ticketPrice = math.Round(ticketPrice*100) / 100
+
+	// 4. 生成订单号和票号
+	orderNo := fmt.Sprintf("TKT%d%06d", time.Now().UnixNano()/1e6, 100000+time.Now().UnixNano()%900000)
+	ticketNo := fmt.Sprintf("TC%d%06d", time.Now().Unix(), r.UserId%100000)
+
+	// 5. 计算预计到达时间（发车时间 + 行驶时长）
+	estArrivalTime := r.DepartureTime + int64(durationSecond)
+
+	// 6. 票过期时间（发车后24小时）
+	ticketExpireTime := time.Unix(r.DepartureTime, 0).Add(24 * time.Hour)
+
+	// 7. 创建购票记录
+	ticket := &models.PurchaseTickets{
+		UserID:         int(r.UserId),
+		OrderNo:        orderNo,
+		TicketNo:       ticketNo,
+		BizType:        int(r.BizType),
+		TicketType:     int(r.TicketType),
+		TicketStatus:   models.TicketStatusUnused,
+		TicketPrice:    ticketPrice,
+		StartAddress:   r.StartAddress,
+		StartLng:       r.StartLng,
+		StartLat:       r.StartLat,
+		EndAddress:     r.EndAddress,
+		EndLng:         r.EndLng,
+		EndLat:         r.EndLat,
+		Distance:       distanceMeter,
+		Duration:       durationSecond,
+		DepartureTime:  r.DepartureTime,
+		EstArrivalTime: estArrivalTime,
+		TicketExpireTime: ticketExpireTime,
+		PassengerInfo:  r.PassengerInfo,
+		PayStatus:      1, // 待支付
+	}
+
+	if err := config.DB.Create(ticket).Error; err != nil {
+		log.Printf("创建购票记录失败：orderNo=%s, userId=%d, err=%v", orderNo, r.UserId, err)
+		return &pbo.PurchaseTicketResp{Code: 500, Msg: "购票预订失败，请稍后重试"}, nil
+	}
+
+	// 8. 生成支付链接（默认支付宝）
+	payURL := pkg.Alipay(orderNo, ticketPrice)
+
+	log.Printf("购票预订成功：orderNo=%s, ticketNo=%s, bizType=%d, ticketType=%d, price=%.2f, userId=%d",
+		orderNo, ticketNo, r.BizType, r.TicketType, ticketPrice, r.UserId)
+
+	// 9. 返回结果
+	return &pbo.PurchaseTicketResp{
+		Code:           200,
+		Msg:            "购票预订成功，请尽快完成支付",
+		OrderNo:        orderNo,
+		TicketNo:       ticketNo,
+		TicketPrice:    ticketPrice,
+		EstArrivalTime: estArrivalTime,
+		TicketStatus:   int32(ticket.TicketStatus),
+		PayUrl:         payURL,
+	}, nil
+}
+
+// ApplyRefund 退票申请
+// 用户提交退票请求，进入自动/人工审核流程
+// POST /auth/order/apply/refund
+func (s *Service) ApplyRefund(ctx context.Context, r *pbo.ApplyRefundReq) (*pbo.ApplyRefundResp, error) {
+	// 1. 参数校验
+	if r.OrderNo == "" {
+		return &pbo.ApplyRefundResp{Code: 400, Msg: "订单编号不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.ApplyRefundResp{Code: 400, Msg: "用户ID不合法"}, nil
+	}
+	if r.CancelReason < 1 || r.CancelReason > 6 {
+		return &pbo.ApplyRefundResp{Code: 400, Msg: "取消原因无效（取值1-6）"}, nil
+	}
+
+	// 2. 查询订单是否存在且属于该用户
+	var order models.Order
+	if err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error; err != nil {
+		return &pbo.ApplyRefundResp{Code: 400, Msg: "订单不存在或不属于该用户"}, nil
+	}
+
+	// 3. 校验订单状态：只有已支付/已完成的订单才能申请退票
+	if order.PayStatus != models.PayStatusPaid {
+		return &pbo.ApplyRefundResp{Code: 400, Msg: "订单尚未支付，无法申请退票"}, nil
+	}
+
+	// 4. 防重复提交：检查是否已有进行中的退票申请
+	var existingCount int64
+	config.DB.Model(&models.Refund{}).
+		Where("order_no = ? AND user_id = ? AND refund_status IN (1,2,3,4)", r.OrderNo, r.UserId).
+		Count(&existingCount)
+	if existingCount > 0 {
+		return &pbo.ApplyRefundResp{Code: 400, Msg: "该订单已有进行中的退票申请，请勿重复提交"}, nil
+	}
+
+	// 5. 获取取消原因描述
+	reasonDesc, ok := models.RefundReasonDesc[int(r.CancelReason)]
+	if !ok {
+		reasonDesc = "其他"
+	}
+	// 如果有补充说明，拼接到原因描述
+	fullReason := reasonDesc
+	if r.RefundReason != "" {
+		fullReason = reasonDesc + "：" + r.RefundReason
+	}
+
+	// 6. 预计审核完成时间（当前时间 + 24小时）
+	estReviewTime := time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05")
+
+	// 7. 创建退票申请记录
+	refund := &models.Refund{
+		OrderID:      int(order.ID),
+		OrderNo:      r.OrderNo,
+		UserID:       int(r.UserId),
+		RefundType:   1, // 默认全额退款
+		RefundAmount: order.ActualPrice,
+		CancelReason: int(r.CancelReason),
+		RefundReason: fullReason,
+		RefundStatus: models.RefundStatusPending, // 待审核
+		EstReviewTime: estReviewTime,
+	}
+
+	if err := config.DB.Create(refund).Error; err != nil {
+		log.Printf("创建退票申请失败：orderNo=%s, userId=%d, err=%v", r.OrderNo, r.UserId, err)
+		return &pbo.ApplyRefundResp{Code: 500, Msg: "退票申请提交失败，请稍后重试"}, nil
+	}
+
+	log.Printf("退票申请提交成功：orderNo=%s, userId=%d, refundId=%d, cancelReason=%d",
+		r.OrderNo, r.UserId, refund.ID, r.CancelReason)
+
+	// 8. 返回结果
+	return &pbo.ApplyRefundResp{
+		Code:          200,
+		Msg:           "退票申请已提交，请等待审核",
+		RefundId:      int64(refund.ID),
+		RefundStatus:  int32(refund.RefundStatus),
+		EstReviewTime: estReviewTime,
+	}, nil
+}
+
+// GetRefundStatus 退款申请查询
+// GET /api/user/refund/status
+// 用户根据订单号查询退款申请的详细状态，包括退款金额、退款方式、审核进度等
+func (s *Service) GetRefundStatus(ctx context.Context, r *pbo.GetRefundStatusReq) (*pbo.GetRefundStatusResp, error) {
+	// 1. 参数校验
+	if r.OrderNo == "" {
+		return &pbo.GetRefundStatusResp{Code: 400, Msg: "订单编号不能为空"}, nil
+	}
+	if r.UserId <= 0 {
+		return &pbo.GetRefundStatusResp{Code: 400, Msg: "用户ID不合法"}, nil
+	}
+
+	// 2. 查询退款申请记录（同时校验用户归属）
+	var refund models.Refund
+	err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).
+		Order("created_at DESC").
+		First(&refund).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &pbo.GetRefundStatusResp{Code: 404, Msg: "未找到该订单的退款申请记录"}, nil
+		}
+		log.Printf("查询退款记录失败：orderNo=%s, userId=%d, err=%v", r.OrderNo, r.UserId, err)
+		return &pbo.GetRefundStatusResp{Code: 500, Msg: "查询退款记录失败"}, nil
+	}
+
+	// 3. 查询订单信息，获取支付方式等信息
+	var order models.Order
+	config.DB.Where("order_no = ?", r.OrderNo).First(&order)
+
+	// 4. 查询支付记录，获取实际支付方式
+	var payment models.Payment
+	config.DB.Where("order_no = ?", r.OrderNo).First(&payment)
+
+	// 5. 推断原路返还方式
+	refundWay := "原路返回"
+	if payment.PayType > 0 {
+		switch payment.PayType {
+		case 1:
+			refundWay = "微信支付（原路返还）"
+		case 2:
+			refundWay = "支付宝（原路返还）"
+		case 3:
+			refundWay = "余额支付（原路返还）"
+		}
+	}
+
+	// 6. 退款状态转中文描述
+	statusDesc := getRefundStatusDesc(refund.RefundStatus)
+
+	log.Printf("退款状态查询成功：orderNo=%s, userId=%d, refundStatus=%d, refundAmount=%.2f",
+		r.OrderNo, r.UserId, refund.RefundStatus, refund.RefundAmount)
+
+	// 7. 构建响应
+	return &pbo.GetRefundStatusResp{
+		Code:          200,
+		Msg:           statusDesc,
+		OrderNo:       refund.OrderNo,
+		RefundAmount:  refund.RefundAmount,
+		RefundType:    int32(refund.RefundType),
+		RefundStatus:  int32(refund.RefundStatus),
+		RefundReason:  refund.RefundReason,
+		RefundWay:     refundWay,
+		RefundTime:    refund.RefundTime,
+		ReviewComment: refund.ReviewComment,
+		ApplyTime:     refund.CreatedAt.Format("2006-01-02 15:04:05"),
+		EstReviewTime: refund.EstReviewTime,
+		CancelReason:  int32(refund.CancelReason),
+	}, nil
+}
+
+// getRefundStatusDesc 退款状态码转中文描述
+func getRefundStatusDesc(status int) string {
+	switch status {
+	case models.RefundStatusPending:
+		return "待审核"
+	case models.RefundStatusReviewing:
+		return "审核中"
+	case models.RefundStatusApproved:
+		return "已通过，待退款"
+	case models.RefundStatusRefunding:
+		return "退款中"
+	case models.RefundStatusSuccess:
+		return "退款成功"
+	case models.RefundStatusRejected:
+		return "审核驳回"
+	case models.RefundStatusFailed:
+		return "退款失败"
+	default:
+		return "未知状态"
+	}
+}
+
+// DriverBillList 司机收益发票查询
+// GET /api/driver/bill/list
+// 司机按日/周/月查看交易记录和收益汇总，确保收益实时透明
+func (s *Service) DriverBillList(ctx context.Context, r *pbo.DriverBillListReq) (*pbo.DriverBillListResp, error) {
+	// 1. 参数校验
+	if r.DriverId <= 0 {
+		return &pbo.DriverBillListResp{Code: 400, Msg: "司机ID不合法"}, nil
+	}
+	validRanges := map[string]bool{"day": true, "week": true, "month": true}
+	if !validRanges[r.DateRange] {
+		return &pbo.DriverBillListResp{Code: 400, Msg: "日期范围类型无效，请使用 day/week/month"}, nil
+	}
+
+	// 2. 计算日期范围
+	now := time.Now()
+	var startTime, endTime time.Time
+
+	switch r.DateRange {
+	case "day":
+		if r.StartDate != "" {
+			startTime, _ = time.Parse("2006-01-02", r.StartDate)
+		} else {
+			startTime = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+		}
+		endTime = startTime.Add(24 * time.Hour).Add(-time.Second)
+	case "week":
+		if r.StartDate != "" {
+			startTime, _ = time.Parse("2006-01-02", r.StartDate)
+		} else {
+			weekday := now.Weekday()
+			offset := int(time.Monday - weekday)
+			if offset > 0 {
+				offset = -6
+			}
+			startTime = time.Date(now.Year(), now.Month(), now.Day()+offset, 0, 0, 0, 0, now.Location())
+		}
+		endTime = startTime.Add(7 * 24 * time.Hour).Add(-time.Second)
+	case "month":
+		if r.StartDate != "" {
+			startTime, _ = time.Parse("2006-01-02", r.StartDate)
+			// 取当月1号
+			startTime = time.Date(startTime.Year(), startTime.Month(), 1, 0, 0, 0, 0, startTime.Location())
+		} else {
+			startTime = time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+		}
+		endTime = startTime.AddDate(0, 1, 0).Add(-time.Second)
+	}
+
+	// 如果传了 EndDate，使用 EndDate
+	if r.EndDate != "" {
+		endDate, err := time.Parse("2006-01-02", r.EndDate)
+		if err == nil {
+			endTime = time.Date(endDate.Year(), endDate.Month(), endDate.Day(), 23, 59, 59, 0, endDate.Location())
+		}
+	}
+
+	// 3. 默认分页
+	if r.Page <= 0 {
+		r.Page = 1
+	}
+	if r.PageSize <= 0 {
+		r.PageSize = 20
+	}
+	if r.PageSize > 100 {
+		r.PageSize = 100
+	}
+
+	// 4. 查询该司机在时间范围内的已完成订单
+	var orders []models.Order
+	var total int64
+
+	baseQuery := config.DB.Model(&models.Order{}).
+		Where("driver_id = ? AND order_status = ? AND updated_at >= ? AND updated_at <= ?",
+			r.DriverId, models.OrderStatusFinished, startTime, endTime)
+
+	err := baseQuery.Count(&total).Error
+	if err != nil {
+		log.Printf("查询司机订单总数失败：driverId=%d, err=%v", r.DriverId, err)
+		return &pbo.DriverBillListResp{Code: 500, Msg: "查询订单总数失败"}, nil
+	}
+
+	err = baseQuery.
+		Order("updated_at DESC").
+		Offset(int((r.Page - 1) * r.PageSize)).
+		Limit(int(r.PageSize)).
+		Find(&orders).Error
+	if err != nil {
+		log.Printf("查询司机订单列表失败：driverId=%d, err=%v", r.DriverId, err)
+		return &pbo.DriverBillListResp{Code: 500, Msg: "查询订单列表失败"}, nil
+	}
+
+	// 5. 查询期间汇总数据
+	var summary struct {
+		TotalIncome float64
+		TotalFee    float64
+		TotalAmount float64
+	}
+	config.DB.Model(&models.Payment{}).
+		Select("COALESCE(SUM(driver_income),0) as total_income, COALESCE(SUM(platform_fee),0) as total_fee, COALESCE(SUM(total_amount),0) as total_amount").
+		Where("driver_id = ? AND pay_status = 1 AND updated_at >= ? AND updated_at <= ?",
+			r.DriverId, startTime, endTime).
+		Scan(&summary)
+
+	// 6. 构建交易记录列表
+	var items []*pbo.DriverBillItem
+	for _, o := range orders {
+		// 查询对应支付记录
+		var payment models.Payment
+		config.DB.Where("order_no = ?", o.OrderNo).First(&payment)
+
+		// 结算状态
+		var settleStatus int32
+		var settleStatusDesc string
+		if payment.PayStatus == 1 {
+			settleStatus = 2
+			settleStatusDesc = "已结算"
+		} else if payment.PayStatus == 2 {
+			settleStatus = 3
+			settleStatusDesc = "结算失败"
+		} else {
+			settleStatus = 1
+			settleStatusDesc = "待结算"
+		}
+
+		// 订单完成时间
+		finishTime := o.UpdatedAt.Format("2006-01-02 15:04:05")
+
+		items = append(items, &pbo.DriverBillItem{
+			OrderNo:          o.OrderNo,
+			Amount:           o.ActualPrice,
+			PlatformFee:      payment.PlatformFee,
+			DriverIncome:     payment.DriverIncome,
+			FinishTime:       finishTime,
+			SettleStatus:     settleStatus,
+			SettleStatusDesc: settleStatusDesc,
+			StartAddress:     o.StatusAddress,
+			EndAddress:       o.EndAddress,
+		})
+	}
+
+	log.Printf("司机收益发票查询成功：driverId=%d, dateRange=%s, startDate=%s, endDate=%s, total=%d",
+		r.DriverId, r.DateRange, startTime.Format("2006-01-02"), endTime.Format("2006-01-02"), total)
+
+	return &pbo.DriverBillListResp{
+		Code:        200,
+		Msg:         "查询成功",
+		List:        items,
+		Total:       total,
+		TotalIncome: summary.TotalIncome,
+		TotalFee:    summary.TotalFee,
+		TotalAmount: summary.TotalAmount,
+		Page:        r.Page,
+		PageSize:    r.PageSize,
+	}, nil
+}
+
+func (s *Service) AliPayRefund(ctx context.Context, req *pbo.AliPayRefundReq) (*pbo.AliPayRefundResp, error) {
+	total := fmt.Sprintf("%v", req.Total)
+	msg := pkg.Refund(req.OrderNo, total)
+	return &pbo.AliPayRefundResp{
+		Msg: msg,
+	}, nil
+}
+
+// DisputeReport 账单差异反馈（争议上报）
+// POST /api/driver/dispute/report
+// 司机在账目不平（里程/时长/费用计算等争议）时上报争议工单，启动"争议解决流程"
+func (s *Service) DisputeReport(ctx context.Context, r *pbo.DisputeReportReq) (*pbo.DisputeReportResp, error) {
+	// 1. 参数校验
+	if r.OrderNo == "" {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "订单号不能为空"}, nil
+	}
+	if r.DriverId <= 0 {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "司机ID不合法"}, nil
+	}
+	if r.DisputeType < 1 || r.DisputeType > 6 {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "争议类型无效（取值1-6）"}, nil
+	}
+	if r.Description == "" {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "争议描述不能为空"}, nil
+	}
+
+	// 2. 校验订单存在且该订单属于该司机
+	var order models.Order
+	if err := config.DB.Where("order_no = ? AND driver_id = ?", r.OrderNo, r.DriverId).First(&order).Error; err != nil {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "订单不存在或不属于该司机"}, nil
+	}
+
+	// 3. 校验订单状态：只有已完成/已支付订单才能发起争议
+	if order.OrderStatus != models.OrderStatusFinished {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "仅已完成订单可发起争议"}, nil
+	}
+
+	// 4. 检查是否已有进行中的争议工单（防重复提交）
+	var existingCount int64
+	config.DB.Model(&models.Controversy{}).
+		Where("order_no = ? AND user_id = ? AND status IN (1,2)", r.OrderNo, r.DriverId).
+		Count(&existingCount)
+	if existingCount > 0 {
+		return &pbo.DisputeReportResp{Code: 400, Msg: "该订单已有进行中的争议工单，请勿重复提交"}, nil
+	}
+
+	// 5. 生成争议工单编号
+	ticketNo := fmt.Sprintf("DSP%d%06d", time.Now().Unix(), r.DriverId%100000)
+
+	// 6. 获取争议类型描述
+	disputeTypeDesc := getDisputeTypeDesc(int(r.DisputeType))
+
+	// 7. 创建争议工单记录
+	controversy := &models.Controversy{
+		UserID:      int(r.DriverId),
+		OrderNo:     r.OrderNo,
+		TicketNo:    ticketNo,
+		DisputeType: int(r.DisputeType),
+		Content:     fmt.Sprintf("[%s] %s", disputeTypeDesc, r.Description),
+		Status:      models.DisputeStatusPending, // 1-待处理
+	}
+
+	if err := config.DB.Create(controversy).Error; err != nil {
+		log.Printf("创建争议工单失败：orderNo=%s, driverId=%d, err=%v", r.OrderNo, r.DriverId, err)
+		return &pbo.DisputeReportResp{Code: 500, Msg: "争议工单创建失败，请稍后重试"}, nil
+	}
+
+	log.Printf("争议工单创建成功：ticketNo=%s, orderNo=%s, driverId=%d, disputeType=%d",
+		ticketNo, r.OrderNo, r.DriverId, r.DisputeType)
+
+	// 8. 返回工单信息
+	return &pbo.DisputeReportResp{
+		Code:      200,
+		Msg:       "争议工单提交成功，我们将尽快核实处理",
+		TicketNo:  ticketNo,
+		Status:    int32(controversy.Status),
+		CreatedAt: controversy.CreatedAt.Format("2006-01-02 15:04:05"),
+	}, nil
+}
+
+// getDisputeTypeDesc 争议类型转中文描述
+func getDisputeTypeDesc(t int) string {
+	switch t {
+	case models.DisputeTypeMileage:
+		return "里程偏差"
+	case models.DisputeTypeDuration:
+		return "时长偏差"
+	case models.DisputeTypeCalc:
+		return "费用计算错误"
+	case models.DisputeTypeToll:
+		return "过路费争议"
+	case models.DisputeTypeNight:
+		return "夜间费争议"
+	case models.DisputeTypeOther:
+		return "其他"
+	default:
+		return "未知类型"
+	}
+}
+
+// UpdateTripStatus 行程状态更新
+// PUT /auth/order/trip/status
+// 司机上报行程阶段变化（前往中→载客中→已到达→行程结束）
+// 后台可实时监控司机是否在载客途中，动态刷新订单状态
+// 返回：状态更新成功标志、当前行程状态、下一步操作指引
+func (s *Service) UpdateTripStatus(ctx context.Context, r *pbo.UpdateTripStatusReq) (*pbo.UpdateTripStatusResp, error) {
+	// 1. 参数校验
+	if r.OrderNo == "" {
+		return &pbo.UpdateTripStatusResp{Code: 400, Msg: "订单编号不能为空"}, nil
+	}
+	if r.DriverId <= 0 {
+		return &pbo.UpdateTripStatusResp{Code: 400, Msg: "司机ID不合法"}, nil
+	}
+	if r.TargetStatus < models.TripStatusHeading || r.TargetStatus > models.TripStatusFinished {
+		return &pbo.UpdateTripStatusResp{Code: 400, Msg: "目标行程状态无效（1-前往中 2-载客中 3-已到达 4-行程结束）"}, nil
+	}
+
+	// 2. 查询订单并校验归属
+	var order models.Order
+	if err := config.DB.Where("order_no = ? AND driver_id = ?", r.OrderNo, r.DriverId).First(&order).Error; err != nil {
+		return &pbo.UpdateTripStatusResp{Code: 404, Msg: "订单不存在或不属于该司机"}, nil
+	}
+
+	// 3. 在事务中更新行程状态
+	var targetStatus int = int(r.TargetStatus)
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		return order.UpdateTripStatus(tx, targetStatus)
+	})
+	if err != nil {
+		log.Printf("行程状态更新失败：orderNo=%s, driverId=%d, targetStatus=%d, err=%v",
+			r.OrderNo, r.DriverId, r.TargetStatus, err)
+		return &pbo.UpdateTripStatusResp{Code: 500, Msg: err.Error()}, nil
+	}
+
+	// 4. 重新查询更新后的状态
+	config.DB.Where("order_no = ?", r.OrderNo).First(&order)
+
+	// 5. 获取状态描述和下一步操作指引
+	statusDesc := models.GetTripStatusDesc(order.TripStatus)
+	nextAction := models.GetNextAction(order.TripStatus)
+
+	log.Printf("行程状态更新成功：orderNo=%s, driverId=%d, tripStatus=%d(%s), nextAction=%s",
+		r.OrderNo, r.DriverId, order.TripStatus, statusDesc, nextAction)
+
+	return &pbo.UpdateTripStatusResp{
+		Code:          200,
+		Msg:           "行程状态已更新为" + statusDesc,
+		Success:       true,
+		OrderNo:       order.OrderNo,
+		CurrentStatus: int32(order.TripStatus),
+		NextAction:    nextAction,
+	}, nil
+}
+
+// BillCheck 账单核对
+// 乘客通过订单号+用户ID核对行程实际行驶情况与收费是否一致
+// 返回：行程起终点、费用明细（基础费、里程费、折扣抵扣额）、支付状态等
+func (s *Service) BillCheck(ctx context.Context, r *pbo.BillCheckReq) (*pbo.BillCheckResp, error) {
+	// 1. 参数校验
+	if r.OrderNo == "" {
+		return nil, errors.New("订单号不能为空")
+	}
+	if r.UserId <= 0 {
+		return nil, errors.New("用户ID不合法")
+	}
+
+	// 2. 查询订单（同时校验归属）
+	var order models.Order
+	if err := config.DB.Where("order_no = ? AND user_id = ?", r.OrderNo, r.UserId).First(&order).Error; err != nil {
+		return nil, errors.New("订单不存在或不属于该用户")
+	}
+
+	// 3. 查询支付记录
+	var payment models.Payment
+	config.DB.Where("order_no = ?", r.OrderNo).First(&payment)
+
+	// 4. 计算费用明细
+	distanceKM := float64(order.Distance) / 1000.0 // 米转公里
+	durationMin := float64(order.Duration) / 60.0   // 秒转分钟
+
+	var isPremium bool
+	// 如果有关联车辆，可根据车型判断是否为专车
+	if order.CarId > 0 {
+		var car models.Car
+		if err := config.DB.Where("id = ?", order.CarId).First(&car).Error; err == nil {
+			// 假设车型ID>=2为专车
+			if car.CarType >= 2 {
+				isPremium = true
+			}
+		}
+	}
+
+	// 计算费用明细
+	breakdown := CalcFareBreakdown(distanceKM, durationMin, isPremium, 0)
+
+	// 5. 计算折扣/优惠券抵扣金额（预估价格 - 实际价格）
+	discount := order.EstimatePrice - order.ActualPrice
+	if discount < 0 {
+		discount = 0
+	}
+
+	// 6. 构建费用明细列表
+	feeItems := []*pbo.BillCheckItem{
+		{
+			Name:   "起步价",
+			Amount: breakdown.BaseFee,
+			Desc:   fmt.Sprintf("包含%.0f公里基础里程", BaseKM),
+		},
+		{
+			Name:   "里程费",
+			Amount: breakdown.MileageFee,
+			Desc:   fmt.Sprintf("超出起步里程后，%.2f公里 x %.1f元/公里", distanceKM-BaseKM, NormalFarePerKM),
+		},
+		{
+			Name:   "时长费",
+			Amount: breakdown.DurationFee,
+			Desc:   fmt.Sprintf("超出10分钟后，%.1f分钟 x %.1f元/分钟", durationMin-10, DurationFeePerMin),
+		},
+	}
+
+	// 夜间附加费
+	if breakdown.NightFee > 0 {
+		feeItems = append(feeItems, &pbo.BillCheckItem{
+			Name:   "夜间附加费",
+			Amount: breakdown.NightFee,
+			Desc:   "夜间时段(23:00-06:00)加价30%",
+		})
+	}
+
+	// 过路费
+	if breakdown.TollFee > 0 {
+		feeItems = append(feeItems, &pbo.BillCheckItem{
+			Name:   "过路费",
+			Amount: breakdown.TollFee,
+			Desc:   "实报实销",
+		})
+	}
+
+	// 折扣/优惠券抵扣
+	if discount > 0 {
+		feeItems = append(feeItems, &pbo.BillCheckItem{
+			Name:   "优惠券抵扣",
+			Amount: -discount,
+			Desc:   fmt.Sprintf("优惠券抵扣 ¥%.2f", discount),
+		})
+	}
+
+	// 7. 获取支付方式描述
+	payTypeDesc := "未支付"
+	if payment.PayType > 0 {
+		switch payment.PayType {
+		case 1:
+			payTypeDesc = "微信支付"
+		case 2:
+			payTypeDesc = "支付宝"
+		case 3:
+			payTypeDesc = "余额支付"
+		}
+	}
+	if order.PayStatus == models.PayStatusPaid {
+		payTypeDesc = payTypeDesc + "（已支付）"
+	} else if order.PayStatus == models.PayStatusWaiting {
+		payTypeDesc = payTypeDesc + "（待支付）"
+	}
+
+	// 8. 获取完成时间
+	finishedAt := ""
+	if order.OrderStatus == models.OrderStatusFinished {
+		finishedAt = order.UpdatedAt.Format("2006-01-02 15:04:05")
+	}
+
+	// 9. 实付金额
+	paidAmount := float64(0)
+	if order.PayStatus == models.PayStatusPaid {
+		paidAmount = order.ActualPrice
+	}
+
+	// 10. 构建响应
+	resp := &pbo.BillCheckResp{
+		OrderNo:       order.OrderNo,
+		UserId:        int64(order.UserId),
+		StartAddress:  order.StatusAddress,
+		EndAddress:    order.EndAddress,
+		StartLng:      order.StartLng,
+		StartLat:      order.StartLat,
+		EndLng:        order.EngLng,
+		EndLat:        order.EngLat,
+		Distance:      int32(order.Distance),
+		Duration:      int32(order.Duration),
+		EstimatePrice: order.EstimatePrice,
+		ActualPrice:   order.ActualPrice,
+		Discount:      discount,
+		FeeItems:      feeItems,
+		OrderStatus:   int32(order.OrderStatus),
+		PayStatus:     int32(order.PayStatus),
+		CreatedAt:     order.CreatedAt.Format("2006-01-02 15:04:05"),
+		FinishedAt:    finishedAt,
+		PaidAmount:    paidAmount,
+		PayTypeDesc:   payTypeDesc,
+	}
+
+	return resp, nil
 }
