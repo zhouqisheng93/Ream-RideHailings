@@ -24,8 +24,10 @@ func GrpcInit() {
 	orderGrpcInit()    //订单服务端
 	mapGrpcInit()
 	couponGrpcInit()
-	trackingGrpcInit() //追踪服务端
-	floodGrpcInit()    //积水上报服务端
+	trackingGrpcInit()    //追踪服务端
+	floodGrpcInit()       //积水上报服务端
+	trafficGrpcInit()     //交通提醒服务端
+	rainShelterGrpcInit() //避雨上车点服务端
 }
 
 // 用户微服务
@@ -104,4 +106,24 @@ func floodGrpcInit() {
 	}
 
 	config.FloodConn = conn
+}
+
+// 交通提醒服务端（动态路线/事故变道预警）
+func trafficGrpcInit() {
+	conn, err := grpc.Dial("127.0.0.1:50060", grpc.WithInsecure())
+	if err != nil {
+		fmt.Printf("交通提醒服务连接异常： %s\n", err)
+	}
+
+	config.TrafficConn = conn
+}
+
+// 避雨上车点导航服务端（推荐带雨棚的上车点）
+func rainShelterGrpcInit() {
+	conn, err := grpc.Dial("127.0.0.1:50061", grpc.WithInsecure())
+	if err != nil {
+		fmt.Printf("避雨上车点服务连接异常： %s\n", err)
+	}
+
+	config.RainShelterConn = conn
 }

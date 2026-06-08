@@ -13,11 +13,14 @@ type Personnel struct {
 	IDCard   string `gorm:"column:id_card;type:varchar(18);unique;not null;comment:身份证号"`
 	Password string `gorm:"column:password;type:varchar(64);comment:登录密码(员工/调度使用)"`
 	Status   int8   `gorm:"column:status;type:tinyint;default:1;not null;comment:账号状态 1正常 0禁用"`
+	ParentID *uint  `gorm:"column:parent_id;type:int unsigned;index;comment:上级人员ID"`
 
 	// 关联关系
-	DriverDetail *DriverExt  `gorm:"foreignKey:PersonnelID"` // 一对一司机扩展信息
-	UserRoles    []UserRole  `gorm:"foreignKey:PersonnelID"` // 一人多角色
-	ImportLogs   []ImportLog `gorm:"foreignKey:OperatorID"`  // 导入日志
+	Parent       *Personnel   `gorm:"foreignKey:ParentID"`   // 自引用上级
+	Children     []Personnel  `gorm:"foreignKey:ParentID"`   // 自引用下级
+	DriverDetail *DriverExt   `gorm:"foreignKey:PersonnelID"` // 一对一司机扩展信息
+	UserRoles    []UserRole   `gorm:"foreignKey:PersonnelID"` // 一人多角色
+	ImportLogs   []ImportLog  `gorm:"foreignKey:OperatorID"`  // 导入日志
 }
 
 // Role 角色表（系统固定5大角色）
@@ -31,20 +34,20 @@ type Role struct {
 // UserRole 用户角色关联表（实现一人多角色）
 type UserRole struct {
 	gorm.Model
-	PersonnelID uint  `gorm:"column:personnel_id;type:bigint;not null;index;comment:人员ID"`
-	RoleID      uint  `gorm:"column:role_id;type:bigint;not null;comment:角色ID"`
+	PersonnelID uint `gorm:"column:personnel_id;type:int unsigned;not null;index;comment:人员ID"`
+	RoleID      uint `gorm:"column:role_id;type:int unsigned;not null;comment:角色ID"`
 	RoleType    int32 `gorm:"column:role_type;type:int;not null;comment:角色类型"`
 }
 
 // DriverExt 司机详情扩展表（对应 driver_details）
 type DriverExt struct {
 	gorm.Model
-	PersonnelID   uint    `gorm:"column:personnel_id;type:bigint;unique;not null;index;comment:人员ID"`
+	PersonnelID   uint    `gorm:"column:personnel_id;type:int unsigned;unique;not null;comment:人员ID"`
 	DriverType    int32   `gorm:"column:driver_type;type:int;default:0;comment:司机类型 1班车 2接送 3顺风车"`
 	OnlineStatus  int32   `gorm:"column:online_status;type:int;default:0;comment:在线状态 0离线 1在线"`
 	Score         float64 `gorm:"column:score;type:decimal(2,1);default:5.0;comment:服务评分 0.0~5.0"`
 	DriverLicense string  `gorm:"column:driver_license;type:varchar(20);comment:驾驶证号"`
-	VehicleID     uint    `gorm:"column:vehicle_id;type:bigint;comment:车辆ID"`
+	VehicleID     uint    `gorm:"column:vehicle_id;type:int unsigned;comment:车辆ID"`
 
 	// 关联
 	Vehicle *Vehicle `gorm:"foreignKey:VehicleID"`
@@ -65,7 +68,7 @@ type Vehicle struct {
 // ImportLog 数据导入日志表
 type ImportLog struct {
 	gorm.Model
-	OperatorID   uint   `gorm:"column:operator_id;type:bigint;not null;comment:操作人ID"`
+	OperatorID   uint   `gorm:"column:operator_id;type:int unsigned;not null;comment:操作人ID"`
 	FileName     string `gorm:"column:file_name;type:varchar(128);comment:文件名"`
 	FileType     string `gorm:"column:file_type;type:varchar(16);comment:文件类型"`
 	TotalCount   int64  `gorm:"column:total_count;type:bigint;comment:总条数"`

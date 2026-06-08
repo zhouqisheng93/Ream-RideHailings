@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+// ============================================================
+// 动态路线/交通提醒接口 (push_traffic_notification)
+// ============================================================
+// 类型：前台/展示接口
+// 目的：在行程中向用户和驾驶员实时预警事故或变道建议
+// 功能：刷新"动态路线面板"，提供"切换路线"或"锁定选择"交互
+// ============================================================
+
+package traffic;
+option go_package = "./";
+
+// ----------------------------------------------------------
+// 请求：PushTrafficNotificationReq
+// 携带用户/司机当前行程上下文 + 操作指令
+// ----------------------------------------------------------
+message PushTrafficNotificationReq {
+  int64  user_id    = 1;  // 用户ID（乘客ID，必填）
+  int64  order_id   = 2;  // 当前订单ID（必填，用于关联行程上下文）
+  int64  driver_id  = 3;  // 司机ID（必填，用于路线绑定）
+  double longitude  = 4;  // 当前实时经度（必填，GCJ-02坐标系）
+  double latitude   = 5;  // 当前实时纬度（必填）
+  string city       = 6;  // 当前城市名称（必填，如"深圳市"）
+  string action     = 7;  // 操作指令（必填）
+                           //   "refresh"        — 刷新动态路线面板（默认轮询）
+                           //   "switch_route"   — 切换到指定路线
+                           //   "lock_selection" — 锁定当前路线选择（关闭推送）
+  int32  route_id   = 8;  // 路线ID（switch_route/lock_selection 时必须传入）
+}
+
+// ----------------------------------------------------------
+// 实体：TrafficNotification — 单条交通预警通知
+// ----------------------------------------------------------
+message TrafficNotification {
+  int64  id          = 1;  // 通知唯一ID
+  string type        = 2;  // 通知类型：
+                           //   "accident"    — 交通事故
+                           //   "lane_change" — 变道建议
+                           //   "congestion"  — 拥堵预警
+                           //   "roadwork"    — 道路施工
+                           //   "closure"     — 道路封闭/临时管制
+  string title       = 3;  // 通知标题（如"南山区科技南路前方2km发生追尾事故"）
+  string description = 4;  // 通知详细描述
+  string severity    = 5;  // 严重程度：low / medium / high / critical
+  double longitude   = 6;  // 事件发生经度
+  double latitude    = 7;  // 事件发生纬度
+  int64  timestamp   = 8;  // 事件时间戳（毫秒）
+  int32  distance_m  = 9;  // 距离当前位置（米）
+}
+
+// ----------------------------------------------------------
+// 实体：RouteOption — 可选替代路线
+// ----------------------------------------------------------
+message RouteOption {
+  int32  route_id    = 1;  // 路线唯一ID
+  string route_name  = 2;  // 路线名称（如"南坪快速→北环大道"）
+  int32  duration_min= 3;  // 预计耗时（分钟）
+  double distance_km = 4;  // 总距离（公里）
+  int32  toll_fee    = 5;  // 预计过路费（元）
+  string description = 6;  // 路线简要描述
+  bool   is_current  = 7;  // 是否为当前选中路线
+  string traffic_condition = 8; // 交通状况：smooth(畅通) / slow(缓行) / congested(拥堵) / jammed(严重拥堵)
+  repeated string highlights = 9; // 路线亮点标签（如["时间最短","避开拥堵","高速优先"]）
+}
+
+// ----------------------------------------------------------
+// 响应：PushTrafficNotificationResp
+// 动态路线面板完整数据
+// ----------------------------------------------------------
+message PushTrafficNotificationResp {
+  int32  code    = 1;  // 业务状态码（200=成功）
+  string msg     = 2;  // 状态消息
+  repeated TrafficNotification notifications = 3; // 当前交通预警列表
+  repeated RouteOption         routes        = 4; // 可选替代路线列表
+  int32  current_route_id = 5;  // 当前选中/锁定的路线ID
+  bool   route_locked     = 6;  // 是否已锁定路线（锁定后不再推送切换建议）
+  int64  server_time      = 7;  // 服务器当前时间戳（毫秒），供客户端同步
+  string action_result    = 8;  // 操作结果消息（switch_route/lock_selection 时返回）
+}

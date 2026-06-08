@@ -93,6 +93,17 @@ type SearchOrdersRequest struct {
 	PageSize  int32  `form:"page_size" json:"page_size"`   // 每页条数
 }
 
+// ==================== 订单聚合统计（GetOrderStats） ====================
+
+// OrderStatsRequest 订单聚合统计请求
+// GET /api/v1/orders/stats?source=1&status=0&start_time=1682899200&end_time=1685491200
+type OrderStatsRequest struct {
+	Source    int32 `form:"source" json:"source"`         // 订单来源（可选，不传则全部）
+	Status    int32 `form:"status" json:"status"`         // 订单状态（可选，不传则全部）
+	StartTime int64 `form:"start_time" json:"start_time"` // 创建时间起始(Unix秒，可选)
+	EndTime   int64 `form:"end_time" json:"end_time"`     // 创建时间截止(Unix秒，可选)
+}
+
 // ReDispatchOrderRequest 订单改派请求
 // POST /api/v1/orders/{order_id}/re-dispatch
 // 注意：订单号来自路径参数 :order_id，不在此结构体中校验

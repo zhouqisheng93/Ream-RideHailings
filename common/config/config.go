@@ -49,6 +49,12 @@ type RealName struct {
 	BaseURL string
 }
 
+type Coze struct {
+	ApiKey string // 个人访问令牌 (Personal Access Token)
+	BotId  string // 机器人ID
+	BaseUrl string // API域名 (默认 https://api.coze.cn)
+}
+
 type Config struct {
 	Mysql
 	Redis
@@ -58,4 +64,5 @@ type Config struct {
 	QiNiuYun
 	BaiDuFace
 	RealName
+	Coze
 }

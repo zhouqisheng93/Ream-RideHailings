@@ -1,6 +1,6 @@
 module taxi25k
 
-go 1.26.1
+go 1.25.0
 
 require (
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
@@ -25,6 +25,10 @@ require (
 
 require (
 	filippo.io/edwards25519 v1.1.0 // indirect
+<<<<<<< HEAD
+=======
+	github.com/BurntSushi/toml v1.3.2 // indirect
+>>>>>>> dev_zx
 	github.com/alibabacloud-go/alibabacloud-gateway-pop v0.0.6 // indirect
 	github.com/alibabacloud-go/alibabacloud-gateway-spi v0.0.5 // indirect
 	github.com/alibabacloud-go/darabonba-array v0.1.0 // indirect

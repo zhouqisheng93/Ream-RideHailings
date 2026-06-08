@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"log" // 日志记录，用于运维审计
 	"path/filepath"
 	"strings"
 	"time"
@@ -295,6 +296,111 @@ func ComplianceStatus(c *gin.Context) {
 		return
 	}
 	pkg.SuccessResponse(c, r)
+}
+
+// ==================== 新增：司机路线变更通知 ====================
+
+// UpdateDriverRouteNotification 司机路线变更通知接口（update_driver_route_notification）
+// @summary   实时向司机提供最新的路线变更建议
+// @description  接收驾驶员ID+坐标+障碍物类型，返回避让路线轨迹点、变道指令和预计节省时间
+// @tags     司机端核心功能
+// @accept    application/json
+// @produce   application/json
+// @param     body  body  request.DriverRouteNotificationRequest  true  "路线变更通知请求"
+// @router    /auth/driver/route/notification [post]
+func UpdateDriverRouteNotification(c *gin.Context) {
+	// --- Step 1: 绑定请求参数 ---
+	var form request.DriverRouteNotificationRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// --- Step 2: 调用司机路线通知微服务 gRPC ---
+	routeClient := pkg.NewDriverRouteNotificationClient(config.DriverConn)
+	rpcResp, err := routeClient.UpdateDriverRouteNotification(c, &pkg.DriverRouteNotificationReq{
+		DriverId:     form.DriverId,
+		CurrentLng:   form.CurrentLng,
+		CurrentLat:   form.CurrentLat,
+		ObstacleType: form.ObstacleType,
+		City:         form.City,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "路线通知服务暂时不可用: "+err.Error())
+		return
+	}
+	if rpcResp.Code != 200 {
+		pkg.FailResponse(c, rpcResp.Msg)
+		return
+	}
+
+	// --- Step 3: 返回路线变更建议完整数据 ---
+	pkg.SuccessResponse(c, gin.H{
+		"suggested_waypoints":       rpcResp.SuggestedWaypoints,
+		"estimated_time_saved_min":  rpcResp.EstimatedTimeSavedMin,
+		"lane_change_instruction":   rpcResp.LaneChangeInstruction,
+		"hazard_points":             rpcResp.HazardPoints,
+		"alternative_routes":        rpcResp.AlternativeRoutes,
+		"obstacle_type":             rpcResp.ObstacleType,
+	})
+
+	// 日志记录
+	log.Printf("[司机路线通知] driverId=%d city=%s obstacle=%s hazards=%d waypoints=%d saved=%dm",
+		form.DriverId, form.City, form.ObstacleType,
+		len(rpcResp.HazardPoints), len(rpcResp.SuggestedWaypoints), rpcResp.EstimatedTimeSavedMin)
+}
+
+// ==================== 新增：紧急标准验证 ====================
+
+// VerifyEmergencyStandards 紧急标准验证接口（verify_emergency_standards）
+// @summary   在极端天气下强制核验车辆及权限
+// @description  验证车辆驱动类型（四驱）、驾龄（≥5年）、应急物资储备状态，通过后允许接单
+// @tags     司机端安全验证
+// @accept    application/json
+// @produce   application/json
+// @param     body  body  request.EmergencyVerifyRequest  true  "紧急验证请求"
+// @router    /auth/driver/emergency/verify [post]
+func VerifyEmergencyStandards(c *gin.Context) {
+	// --- Step 1: 绑定请求参数 ---
+	var form request.EmergencyVerifyRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// --- Step 2: 调用紧急验证微服务 gRPC ---
+	verifyClient := pkg.NewEmergencyVerifyClient(config.DriverConn)
+	rpcResp, err := verifyClient.VerifyEmergencyStandards(c, &pkg.EmergencyVerifyReq{
+		DriverId:              form.DriverId,
+		VehicleDriveType:      form.VehicleDriveType,
+		EmergencySuppliesReady: form.EmergencySuppliesReady,
+		WeatherAlertLevel:     form.WeatherAlertLevel,
+		City:                  form.City,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "紧急验证服务暂时不可用: "+err.Error())
+		return
+	}
+	if rpcResp.Code != 200 {
+		pkg.FailResponse(c, rpcResp.Msg)
+		return
+	}
+
+	// --- Step 3: 返回验证结果 ---
+	pkg.SuccessResponse(c, gin.H{
+		"can_accept_orders":    rpcResp.CanAcceptOrders,
+		"reason":               rpcResp.Reason,
+		"requirements_passed":  rpcResp.RequirementsPassed,
+		"requirements_failed":  rpcResp.RequirementsFailed,
+		"driving_years":        rpcResp.DrivingYears,
+		"vehicle_drive_type":   rpcResp.VehicleDriveType,
+		"weather_tips":         rpcResp.WeatherTips,
+	})
+
+	// 日志记录
+	log.Printf("[紧急验证] driverId=%d city=%s weather=%s canAccept=%v passed=%d failed=%d",
+		form.DriverId, form.City, form.WeatherAlertLevel,
+		rpcResp.CanAcceptOrders, len(rpcResp.RequirementsPassed), len(rpcResp.RequirementsFailed))
 }
 
 // TriggerRemind 手动触发车辆到期提醒扫描
