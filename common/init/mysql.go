@@ -75,7 +75,6 @@ func MysqlInit() {
 		&models.TimeLocation{}, //优惠卷表
 		&models.CouponRecord{}, //优惠券发放记录表
 		&models.Personnel{},    //统一人员基础表
-		&models.Role{},         //角色表
 		//用户角色关联表
 
 		&models.Vehicle{}, //车辆信息表
@@ -92,10 +91,10 @@ func MysqlInit() {
 		&models.DriverShiftTask{}, //班次任务表
 		&models.StationCheckIn{},  //站点签到记录表
 
-		&models.TimeLocation{},           //优惠卷表
-		&models.CouponRecord{},           //优惠券发放记录表
-		&models.Personnel{},              //统一人员基础表
-		&models.Role{},                   //角色表
+		&models.TimeLocation{}, //优惠卷表
+		&models.CouponRecord{}, //优惠券发放记录表
+		&models.Personnel{},    //统一人员基础表
+
 		&models.UserRole{},               //用户角色关联表
 		&models.DriverDetail{},           //司机详情扩展表
 		&models.Vehicle{},                //车辆信息表

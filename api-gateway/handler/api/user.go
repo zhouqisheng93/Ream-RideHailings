@@ -707,7 +707,7 @@ func UserHierarchy(c *gin.Context) {
 			Name:     p.Name,
 			Phone:    p.Phone,
 			Status:   p.Status,
-			ParentID: p.ParentID,
+			ParentID: &p.PassengerExt.PersonnelID,
 		}
 	}
 
@@ -724,20 +724,20 @@ func UserHierarchy(c *gin.Context) {
 	var greatGrandparent *models.Personnel
 
 	// 判断当前人员存在父级ID时才向上查询
-	if user.ParentID != nil {
+	if user.PassengerExt.PersonnelID != 0 {
 		p := models.Personnel{}
 		// 查询直接父级
-		if err := config.DB.First(&p, *user.ParentID).Error; err == nil {
+		if err := config.DB.First(&p, &user.PassengerExt.PersonnelID).Error; err == nil {
 			parent = &p
 			// 父级存在上级ID，继续查询祖父
-			if p.ParentID != nil {
+			if &p.PassengerExt.PersonnelID != nil {
 				gp := models.Personnel{}
-				if err := config.DB.First(&gp, *p.ParentID).Error; err == nil {
+				if err := config.DB.First(&gp, &p.PassengerExt.PersonnelID).Error; err == nil {
 					grandparent = &gp
 					// 祖父存在上级ID，继续查询曾祖父
-					if gp.ParentID != nil {
+					if &p.PassengerExt.PersonnelID != nil {
 						ggp := models.Personnel{}
-						if err := config.DB.First(&ggp, *gp.ParentID).Error; err == nil {
+						if err := config.DB.First(&ggp, &p.PassengerExt.PersonnelID).Error; err == nil {
 							greatGrandparent = &ggp
 						}
 					}
