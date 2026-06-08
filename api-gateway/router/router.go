@@ -43,25 +43,32 @@ func Router(r *gin.Engine) {
 		// 安全交互
 		auth.POST("/user/safety/emergency", api.EmergencyContact) // 紧急救援（联系客服/报警）
 		auth.POST("/user/safety/share/trip", api.TripShare)       // 行程分享
+		auth.POST("/user/hierarchy", api.UserHierarchy)            // 人员层级查询（上两级+下两级）
 		// 评价反馈
 		auth.POST("/order/comment/create", api.CreateComment) // 创建评价
 		auth.POST("/order/comment/list", api.GetComments)     // 查询评价
+
+		// Coze AI 智能对话
+		auth.POST("/user/coze/chat", api.CozeChat)       // Coze Bot对话
+		auth.POST("/user/coze/history", api.CozeHistory) // Coze历史对话
+
+		// 司机位置追踪
+		auth.POST("/api/v1/tracking/report", api.ReportLocation)                   // 司机位置上报（POST）
+		auth.GET("/api/v1/tracking/location", api.GetLatestLocation)               // 查询司机最新位置（GET）
+		auth.GET("/api/v1/tracking/track", api.GetTrack)                           // 查询司机历史轨迹（GET）
+		auth.POST("/user/rain_adaption", api.RainAdaption)                         //AI雨天出行推荐
+		auth.POST("/user/report_flooding", api.ReportFlooding)                     //道路积水上报
+		auth.POST("/user/push_traffic_notification", api.PushTrafficNotification)  //动态路线/交通提醒
+		auth.POST("/user/rain_shelter_pickup", api.RainShelterPickup)              //避雨上车点导航
+		auth.POST("/driver/route/notification", api.UpdateDriverRouteNotification) // 司机路线变更通知（避让积水/事故）
+		auth.POST("/driver/emergency/verify", api.VerifyEmergencyStandards)        // 极端天气紧急标准验证（四驱/驾龄/物资）
 		// 订单组合搜索（GET方法，支持Query参数）
 		auth.GET("/api/v1/orders", api.SearchOrders) // 订单组合搜索
+		auth.GET("/api/v1/orders/stats", api.GetOrderStats) // 订单聚合统计（各状态分布+来源+今日数据）
 		// 取消订单V2（PUT方法，支持幂等键+取消原因+审计）
 		auth.PUT("/api/v1/orders/:order_id/cancel", api.CancelOrderV2) // 取消订单V2
 		// 订单改派（POST方法，触发重新派单）
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
-
-		// 司机位置追踪
-		auth.POST("/api/v1/tracking/report", api.ReportLocation)                  // 司机位置上报（POST）
-		auth.GET("/api/v1/tracking/location", api.GetLatestLocation)              // 查询司机最新位置（GET）
-		auth.GET("/api/v1/tracking/track", api.GetTrack)                          // 查询司机历史轨迹（GET）
-		auth.POST("/user/rain_adaption", api.RainAdaption)                        //AI雨天出行推荐
-		auth.POST("/user/report_flooding", api.ReportFlooding)                    //道路积水上报
-		auth.POST("/user/push_traffic_notification", api.PushTrafficNotification) //动态路线/交通提醒
-		auth.POST("/user/rain_shelter_pickup", api.RainShelterPickup)             //避雨上车点导航
-
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
 
@@ -80,6 +87,8 @@ func Router(r *gin.Engine) {
 			driver.POST("/update/location", api.DriverUpdateLocation)        // 司机更新位置
 			driver.POST("/driver/document/upload", api.DriverUploadDocument) // 司机上传证件文件
 			driver.POST("/driver/car/register", api.CarRegister)             // 车辆信息备案
+			// ── 司机端核心功能（新增） ──
+
 		}
 
 		// ── 仅乘客 (RolePassenger) ──

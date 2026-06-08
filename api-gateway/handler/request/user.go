@@ -88,6 +88,37 @@ type PushTrafficNotificationRequest struct {
 	RouteId   int32   `form:"route_id" json:"route_id"`                      // 路线ID（switch_route/lock_selection时必填）
 }
 
+// ==================== 人员层级查询（user_hierarchy） ====================
+
+// UserHierarchyRequest 人员层级查询请求
+// 类型：后台管理接口
+// 功能：根据人员ID查询上三级（父级、祖父级、曾祖父级）和下三级（子级、孙级、曾孙级）
+// 前端调用：application/json 方式提交
+type UserHierarchyRequest struct {
+	UserId uint `form:"user_id" json:"user_id" binding:"required"` // 人员ID（必填）
+}
+
+// PersonnelInfo 人员层级信息（脱敏返回）
+type PersonnelInfo struct {
+	ID       uint   `json:"id"`
+	UserNo   string `json:"user_no"`
+	Name     string `json:"name"`
+	Phone    string `json:"phone"`
+	Status   int8   `json:"status"`
+	ParentID *uint  `json:"parent_id"`
+}
+
+// UserHierarchyResponse 人员上三级+下三级层级查询响应
+type UserHierarchyResponse struct {
+	User             *PersonnelInfo   `json:"user"`               // 当前用户
+	Parent           *PersonnelInfo   `json:"parent"`             // 上级（父级，第1层）
+	Grandparent      *PersonnelInfo   `json:"grandparent"`        // 上上级（祖父级，第2层）
+	GreatGrandparent *PersonnelInfo   `json:"great_grandparent"`  // 上上上级（曾祖父级，第3层）
+	Children         []PersonnelInfo  `json:"children"`           // 下级（子级列表，第1层）
+	Grandchildren    []PersonnelInfo  `json:"grandchildren"`      // 下下级（孙级列表，第2层）
+	GreatGrandchildren []PersonnelInfo `json:"great_grandchildren"` // 下下下级（曾孙级列表，第3层）
+}
+
 // ==================== 避雨上车点导航（rain_shelter_pickup） ====================
 
 // RainShelterPickupRequest 避雨上车点推荐请求
