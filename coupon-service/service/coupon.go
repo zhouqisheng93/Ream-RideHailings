@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"taxi25k/common/config"
@@ -11,6 +12,8 @@ import (
 	"taxi25k/common/response"
 	"taxi25k/coupon-service/dao"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 type Server struct {
@@ -346,4 +349,52 @@ func (s *Server) CouponDisplay(_ context.Context, in *couponPb.CouponDisplayReq)
 	return &couponPb.CouponDisplayResp{
 		Data: item,
 	}, nil
+}
+
+func (s *Server) CouponCollection(_ context.Context, in *couponPb.CouponCollectionReq) (*couponPb.CouponCollectionResp, error) {
+	uid := int(in.UserId)
+	tid := int(in.TimeLocationId)
+
+	if err := s.GetCouponDAO().FirstUser(in.UserId); err != nil {
+		return nil, fmt.Errorf("用户查询失败: %v", err)
+	}
+
+	var timeLocation models.TimeLocation
+	if err := timeLocation.FirstTimeLocation(config.DB, tid); err != nil {
+		return nil, fmt.Errorf("优惠券查询失败: %v", err)
+	}
+
+	var col models.CouponCollection
+	err := col.FirstCouponCollection(config.DB, uid, tid)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		col = models.CouponCollection{
+			UserID:         uid,
+			TimeLocationID: tid,
+			CollectionType: models.CollectionCollected,
+		}
+		if err = col.AddCouponCollection(config.DB); err != nil {
+			return nil, fmt.Errorf("优惠券收藏失败: %v", err)
+		}
+		return &couponPb.CouponCollectionResp{Message: "优惠券收藏成功"}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("优惠券收藏查询失败: %v", err)
+	}
+
+	var nextType int
+	var message string
+	switch col.CollectionType {
+	case models.CollectionCollected:
+		nextType, message = models.CollectionUncollected, "优惠券已取消收藏"
+	case models.CollectionUncollected:
+		nextType, message = models.CollectionCollected, "优惠券收藏成功"
+	default:
+		return nil, fmt.Errorf("无效的收藏状态: %d", col.CollectionType)
+	}
+
+	col.CollectionType = nextType
+	if err = col.UpdateCollectionType(config.DB); err != nil {
+		return nil, fmt.Errorf("优惠券收藏更新失败: %v", err)
+	}
+	return &couponPb.CouponCollectionResp{Message: message}, nil
 }

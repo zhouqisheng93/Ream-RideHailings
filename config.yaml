@@ -27,7 +27,7 @@ Sms:
 QiNiuYun:
   AccessKey: "-okbeXHryZzNMc8KXWWDVJ9gy3CnYGVtlCNuYvUz"
   SecretKey: "MnYqegecuyapQUe2IXG7QW1txDmpNCe2kPryr9UA"
-  Bucket: "zhangxiang123456"
+  Bucket: "zhangxiang12345"
   Url: "http://t7aq67lgz.hn-bkt.clouddn.com/"
 
 BaiDuFace:
@@ -43,3 +43,10 @@ RealName:
   AppKey: ""
   AppSec: ""
   BaseURL: ""
+
+Coze:
+  ApiKey: "pat_yd1uN3pZtN4sIq3njnJSzE9mkTOCo7y0zH5ydiBS1YHthiLxu1bbzI8GmFmSOpRM"
+  BotId: "7648625009488822318"
+  BaseUrl: "https://api.coze.cn"
+
+  

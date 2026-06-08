@@ -470,10 +470,6 @@ func (s *Service) CarRegister(ctx context.Context, req *pbd.CarRegisterReq) (*pb
 	if req.CarBrand == "" {
 		return &pbd.CarRegisterResp{Code: 500, Msg: "车辆品牌不能为空"}, nil
 	}
-	if req.CarModel == "" {
-		return &pbd.CarRegisterResp{Code: 500, Msg: "车辆型号不能为空"}, nil
-	}
-
 	// 检查司机是否存在
 	var driver models.Driver
 	if err := config.DB.First(&driver, req.DriverId).Error; err != nil {

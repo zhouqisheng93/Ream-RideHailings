@@ -130,10 +130,18 @@ func TripPublish(c *gin.Context) {
 		return
 	}
 
+	// 将日期字符串（2026-01-02）转为 Unix 时间戳
+	var departureTs int64
+	if t, err := time.Parse("2006-01-02", form.DepartureTime); err == nil {
+		departureTs = t.Unix()
+	} else if ts, err := strconv.ParseInt(form.DepartureTime, 10, 64); err == nil {
+		departureTs = ts
+	}
+
 	// 2. 调用 order-srv 的 gRPC 接口
 	resp, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
 		UserId:        int64(form.UserId),
-		DepartureTime: form.DepartureTime,
+		DepartureTime: departureTs,
 		SpecialNeeds:  form.SpecialNeeds,
 		StartPoint: &pbo.Point{
 			Desc: form.StartAddress, // 起点地址文本
@@ -390,17 +398,6 @@ func ReDispatchOrder(c *gin.Context) {
 // @Summary GET /api/v1/orders — 支持按订单来源、状态、创建时间、车牌号组合搜索与多字段排序
 // @Description 利用MySQL联合索引idx_order_full_search(source, order_status, created_at)进行加速查询
 // @Tags Orders
-// @Param source query int false "订单来源 1-普通打车 2-顺风车"
-// @Param status query int false "订单状态 1-待接单 2-行程中 3-已完成 4-已取消"
-// @Param start_time query int false "创建时间起始(Unix秒)"
-// @Param end_time query int false "创建时间截止(Unix秒)"
-// @Param plate_no query string false "车牌号（模糊搜索）"
-// @Param sort query string false "排序字段：created_at/order_status/source/estimate_price/actual_price/distance/duration/plate_no"
-// @Param order query string false "排序方向：asc/desc，默认desc"
-// @Param page query int false "页码，默认1"
-// @Param page_size query int false "每页条数，默认20，最大100"
-// @Success 200 {object} map[string]interface{}
-// @Router /api/v1/orders [get]
 func SearchOrders(c *gin.Context) {
 	var form request.SearchOrdersRequest
 	if err := c.ShouldBindQuery(&form); err != nil {
@@ -489,6 +486,41 @@ func SearchOrders(c *gin.Context) {
 		"total":     result.Total,
 		"page":      result.Page,
 		"page_size": result.PageSize,
+	})
+}
+
+// GetOrderStats 订单聚合统计接口
+// @Summary GET /api/v1/orders/stats — 各状态订单聚合统计 + 来源分布 + 今日数据
+// @Description 百万级优化：单次SQL完成全部聚合（GROUP BY + CASE WHEN），查询时延 < 1s
+// @Tags Orders
+// @Param source query int false "订单来源过滤 1-普通打车 2-顺风车"
+// @Param status query int false "订单状态过滤 1-待接单 2-行程中 3-已完成 4-已取消"
+// @Param start_time query int false "创建时间起始(Unix秒)"
+// @Param end_time query int false "创建时间截止(Unix秒)"
+// @Success 200 {object} map[string]interface{}
+// @Router /api/v1/orders/stats [get]
+func GetOrderStats(c *gin.Context) {
+	var form request.OrderStatsRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	orderDAO := dao.NewOrderDAO(config.DB)
+	result, err := orderDAO.GetOrderStats(form.Source, form.Status, form.StartTime, form.EndTime)
+	if err != nil {
+		pkg.FailResponse(c, "订单统计失败: "+err.Error())
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"total_count":         result.TotalCount,
+		"total_amount":        result.TotalAmount,
+		"status_breakdown":    result.StatusBreakdown,
+		"source_normal_count": result.SourceNormalCount,
+		"source_carpool_count":result.SourceCarpoolCount,
+		"today_count":         result.TodayCount,
+		"today_amount":        result.TodayAmount,
 	})
 }
 

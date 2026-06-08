@@ -47,11 +47,11 @@ type InitiatePaymentRequest struct {
 	OrderNo string `form:"order_no" json:"order_no" xml:"order_no"  binding:"required"`
 }
 type TripPublishRequest struct {
-	UserId        int    `json:"user_id" binding:"required"`
-	StartAddress  string `json:"start_address" binding:"required"`
-	EndAddress    string `json:"end_address" binding:"required"`
-	DepartureTime int64  `json:"departure_time" binding:"required"`
-	SpecialNeeds  string `json:"special_needs"` // 特殊需求（如：需要儿童座椅、携带宠物等）
+	UserId        int    `form:"user_id" json:"user_id" binding:"required"`
+	StartAddress  string `form:"start_address" json:"start_address" binding:"required"`
+	EndAddress    string `form:"end_address" json:"end_address" binding:"required"`
+	DepartureTime string `form:"departure_time" json:"departure_time" binding:"required"`
+	SpecialNeeds  string `form:"special_needs" json:"special_needs"` // 特殊需求（如：需要儿童座椅、携带宠物等）
 }
 type CompleteOrderRequest struct {
 	OrderNo       string `form:"order_no" json:"order_no" xml:"order_no" binding:"required"`
@@ -91,6 +91,17 @@ type SearchOrdersRequest struct {
 	SortOrder string `form:"order" json:"order"`           // 排序方向 asc/desc
 	Page      int32  `form:"page" json:"page"`             // 页码
 	PageSize  int32  `form:"page_size" json:"page_size"`   // 每页条数
+}
+
+// ==================== 订单聚合统计（GetOrderStats） ====================
+
+// OrderStatsRequest 订单聚合统计请求
+// GET /api/v1/orders/stats?source=1&status=0&start_time=1682899200&end_time=1685491200
+type OrderStatsRequest struct {
+	Source    int32 `form:"source" json:"source"`         // 订单来源（可选，不传则全部）
+	Status    int32 `form:"status" json:"status"`         // 订单状态（可选，不传则全部）
+	StartTime int64 `form:"start_time" json:"start_time"` // 创建时间起始(Unix秒，可选)
+	EndTime   int64 `form:"end_time" json:"end_time"`     // 创建时间截止(Unix秒，可选)
 }
 
 // ReDispatchOrderRequest 订单改派请求

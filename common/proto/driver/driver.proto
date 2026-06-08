@@ -236,6 +236,83 @@ message ComplianceStatusResp {
   string reject_reason = 11;    // 驳回原因
 }
 
+// ----------------------------------------------------------
+// 【新增】司机路线变更通知（update_driver_route_notification）
+// 目的：实时向司机提供最新的路线变更建议，防止误入积水区
+// ----------------------------------------------------------
+// 障碍物类型枚举
+enum ObstacleType {
+  OBSTACLE_UNKNOWN  = 0;
+  OBSTACLE_ACCIDENT = 1; // 交通事故
+  OBSTACLE_FLOODING = 2; // 道路积水
+  OBSTACLE_ROADWORK = 3; // 道路施工
+  OBSTACLE_CLOSURE  = 4; // 道路封闭
+}
+
+// 路线轨迹点
+message RouteWaypoint {
+  double lng       = 1; // 经度
+  double lat       = 2; // 纬度
+  string action    = 3; // 到达该点后的操作指令（如"向右变道"）
+  int32  distance_m = 4; // 从当前位置到该点的距离（米）
+  string road_name = 5; // 道路名称
+}
+
+// 前方危险点
+message HazardPointItem {
+  double lng         = 1; // 经度
+  double lat         = 2; // 纬度
+  string type        = 3; // 类型（accident/flooding/roadwork/closure）
+  string description = 4; // 危险描述
+  string severity    = 5; // 严重程度（low/medium/high/critical）
+  int32  distance_m  = 6; // 距离当前坐标（米）
+}
+
+// 路线变更通知请求
+message DriverRouteNotificationReqProto {
+  int64  driver_id     = 1; // 驾驶员ID（必填）
+  double current_lng   = 2; // 当前经度（必填，GCJ-02坐标系）
+  double current_lat   = 3; // 当前纬度（必填）
+  string obstacle_type = 4; // 障碍物类型：accident/flooding/roadwork/closure（必填）
+  string city          = 5; // 所在城市（必填，如"深圳市"）
+}
+
+// 路线变更通知响应
+message DriverRouteNotificationRespProto {
+  int32  code                      = 1;  // 状态码 200-成功
+  string msg                       = 2;  // 状态消息
+  repeated RouteWaypoint suggested_waypoints = 3;  // 建议路线轨迹点
+  int32  estimated_time_saved_min  = 4;  // 预计节省时间（分钟）
+  string lane_change_instruction   = 5;  // 变道提醒指令
+  repeated HazardPointItem hazard_points = 6;  // 前方危险点列表
+  repeated string alternative_routes     = 7;  // 备选路线名称
+  string obstacle_type             = 8;  // 返回确认的障碍物类型
+}
+
+// ----------------------------------------------------------
+// 【新增】紧急标准验证（verify_emergency_standards）
+// 目的：在极端天气下强制核验车辆及权限
+// ----------------------------------------------------------
+message EmergencyVerifyReqProto {
+  int64  driver_id               = 1; // 驾驶员ID（必填）
+  string vehicle_drive_type      = 2; // 车辆驱动类型：4WD/FWD/RWD（必填）
+  bool   emergency_supplies_ready = 3; // 应急物资是否储备（必填）
+  string weather_alert_level     = 4; // 天气预警等级：red/orange/yellow（必填）
+  string city                    = 5; // 所在城市（必填）
+}
+
+message EmergencyVerifyRespProto {
+  int32  code                 = 1;  // 状态码 200-成功
+  string msg                  = 2;  // 状态消息
+  bool   can_accept_orders    = 3;  // 是否允许接单
+  string reason               = 4;  // 详细原因
+  repeated string requirements_passed = 5;  // 通过的要求项
+  repeated string requirements_failed = 6;  // 未通过的要求项
+  int32  driving_years        = 7;  // 系统记录的驾龄（年）
+  string vehicle_drive_type   = 8;  // 系统记录的驱动类型
+  string weather_tips         = 9;  // 天气安全建议
+}
+
 service Driver {
   rpc DriverAdd(DriverAddReq) returns (DriverAddResp);//司机注册
   rpc DriverAudit(DriverAuditRequest) returns (CommonResponse);//司机审核
@@ -253,4 +330,8 @@ service Driver {
   // 合规审核
   rpc ComplianceAudit(ComplianceAuditReq) returns (ComplianceAuditResp);//统一合规审核
   rpc ComplianceStatus(ComplianceStatusReq) returns (ComplianceStatusResp);//查询合规状态
+  // 【新增】司机路线变更通知
+  rpc UpdateDriverRouteNotification(DriverRouteNotificationReqProto) returns (DriverRouteNotificationRespProto);
+  // 【新增】紧急标准验证
+  rpc VerifyEmergencyStandards(EmergencyVerifyReqProto) returns (EmergencyVerifyRespProto);
 }

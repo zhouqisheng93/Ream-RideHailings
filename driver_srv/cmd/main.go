@@ -20,7 +20,7 @@ func main() {
 	// 1.监听
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
-		fmt.Printf("监听异常:%s\n", err)
+		log.Fatalf("监听异常:%s\n", err)
 	}
 	fmt.Printf("监听端口：%s\n", addr)
 	// 2.实例化gRPC
@@ -29,6 +29,10 @@ func main() {
 	pbd.RegisterDriverServer(s, &service.Service{})
 	// 4.注册证件文档服务
 	pkg.RegisterDocumentServer(s, &service.DocumentService{})
+	// 5.注册司机路线变更通知服务（update_driver_route_notification）
+	pkg.RegisterDriverRouteNotificationServer(s, &service.DriverRouteService{})
+	// 6.注册紧急标准验证服务（verify_emergency_standards）
+	pkg.RegisterEmergencyVerifyServer(s, &service.EmergencyVerifyService{})
 	if err = s.Serve(listener); err != nil {
 		log.Fatalf("服务启动失败")
 	}

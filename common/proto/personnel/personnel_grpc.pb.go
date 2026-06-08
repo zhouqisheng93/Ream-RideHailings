@@ -19,44 +19,24 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Personnel_Greet_FullMethodName               = "/personnel.Personnel/Greet"
-	Personnel_ListDrivers_FullMethodName         = "/personnel.Personnel/ListDrivers"
-	Personnel_GetPersonnelDetail_FullMethodName  = "/personnel.Personnel/GetPersonnelDetail"
-	Personnel_BatchUpdateStatus_FullMethodName   = "/personnel.Personnel/BatchUpdateStatus"
-	Personnel_DispatcherLogin_FullMethodName     = "/personnel.Personnel/DispatcherLogin"
-	Personnel_BatchDelete_FullMethodName         = "/personnel.Personnel/BatchDelete"
-	Personnel_BatchSwitchAccount_FullMethodName  = "/personnel.Personnel/BatchSwitchAccount"
-	Personnel_ListPersonnelByRole_FullMethodName = "/personnel.Personnel/ListPersonnelByRole"
-	Personnel_AssignEmployeeRole_FullMethodName  = "/personnel.Personnel/AssignEmployeeRole"
-	Personnel_CreatePersonnel_FullMethodName     = "/personnel.Personnel/CreatePersonnel"
-	Personnel_SearchPersonnel_FullMethodName     = "/personnel.Personnel/SearchPersonnel"
+	Personnel_Greet_FullMethodName                  = "/personnel.Personnel/Greet"
+	Personnel_GetPersonnelDetail_FullMethodName      = "/personnel.Personnel/GetPersonnelDetail"
+	Personnel_UpdatePassengerProfile_FullMethodName  = "/personnel.Personnel/UpdatePassengerProfile"
+	Personnel_SubmitDriverAuth_FullMethodName        = "/personnel.Personnel/SubmitDriverAuth"
+	Personnel_UpdateDriverStatus_FullMethodName      = "/personnel.Personnel/UpdateDriverStatus"
 )
 
 // PersonnelClient is the client API for Personnel service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PersonnelClient interface {
 	Greet(ctx context.Context, in *StreamReq, opts ...grpc.CallOption) (*StreamResp, error)
-	// 司机列表查询（员工、调度员）
-	ListDrivers(ctx context.Context, in *ListDriversReq, opts ...grpc.CallOption) (*ListDriversResp, error)
-	// 人员详情查询（员工、调度员）
+	// 人员详情查询
 	GetPersonnelDetail(ctx context.Context, in *GetPersonnelDetailReq, opts ...grpc.CallOption) (*GetPersonnelDetailResp, error)
-	// 批量更新司机在线状态（调度员）
-	BatchUpdateStatus(ctx context.Context, in *BatchUpdateStatusReq, opts ...grpc.CallOption) (*BatchUpdateStatusResp, error)
-	// 调度员账号密码登录
-	DispatcherLogin(ctx context.Context, in *DispatcherLoginReq, opts ...grpc.CallOption) (*DispatcherLoginResp, error)
-	// 批量删除人员
-	BatchDelete(ctx context.Context, in *BatchDeleteReq, opts ...grpc.CallOption) (*BatchDeleteResp, error)
-	// 批量启用/禁用账号
-	BatchSwitchAccount(ctx context.Context, in *BatchSwitchAccountReq, opts ...grpc.CallOption) (*BatchSwitchAccountResp, error)
-	// 按角色查询人员列表
-	ListPersonnelByRole(ctx context.Context, in *ListPersonnelByRoleReq, opts ...grpc.CallOption) (*ListPersonnelByRoleResp, error)
-	// 为用户分配角色
-	AssignEmployeeRole(ctx context.Context, in *AssignEmployeeRoleReq, opts ...grpc.CallOption) (*AssignEmployeeRoleResp, error)
-	// 创建人员
-	CreatePersonnel(ctx context.Context, in *CreatePersonnelReq, opts ...grpc.CallOption) (*CreatePersonnelResp, error)
-	// 通用人员搜索
-	SearchPersonnel(ctx context.Context, in *SearchPersonnelReq, opts ...grpc.CallOption) (*SearchPersonnelResp, error)
+	// 乘客资料更新
+	UpdatePassengerProfile(ctx context.Context, in *UpdatePassengerProfileReq, opts ...grpc.CallOption) (*UpdatePassengerProfileResp, error)
+	// 司机资质提交
+	SubmitDriverAuth(ctx context.Context, in *SubmitDriverAuthReq, opts ...grpc.CallOption) (*SubmitDriverAuthResp, error)
+	// 司机状态变更
+	UpdateDriverStatus(ctx context.Context, in *UpdateDriverStatusReq, opts ...grpc.CallOption) (*UpdateDriverStatusResp, error)
 }
 
 type personnelClient struct {
@@ -77,16 +57,6 @@ func (c *personnelClient) Greet(ctx context.Context, in *StreamReq, opts ...grpc
 	return out, nil
 }
 
-func (c *personnelClient) ListDrivers(ctx context.Context, in *ListDriversReq, opts ...grpc.CallOption) (*ListDriversResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListDriversResp)
-	err := c.cc.Invoke(ctx, Personnel_ListDrivers_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *personnelClient) GetPersonnelDetail(ctx context.Context, in *GetPersonnelDetailReq, opts ...grpc.CallOption) (*GetPersonnelDetailResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetPersonnelDetailResp)
@@ -97,80 +67,30 @@ func (c *personnelClient) GetPersonnelDetail(ctx context.Context, in *GetPersonn
 	return out, nil
 }
 
-func (c *personnelClient) BatchUpdateStatus(ctx context.Context, in *BatchUpdateStatusReq, opts ...grpc.CallOption) (*BatchUpdateStatusResp, error) {
+func (c *personnelClient) UpdatePassengerProfile(ctx context.Context, in *UpdatePassengerProfileReq, opts ...grpc.CallOption) (*UpdatePassengerProfileResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchUpdateStatusResp)
-	err := c.cc.Invoke(ctx, Personnel_BatchUpdateStatus_FullMethodName, in, out, cOpts...)
+	out := new(UpdatePassengerProfileResp)
+	err := c.cc.Invoke(ctx, Personnel_UpdatePassengerProfile_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *personnelClient) DispatcherLogin(ctx context.Context, in *DispatcherLoginReq, opts ...grpc.CallOption) (*DispatcherLoginResp, error) {
+func (c *personnelClient) SubmitDriverAuth(ctx context.Context, in *SubmitDriverAuthReq, opts ...grpc.CallOption) (*SubmitDriverAuthResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DispatcherLoginResp)
-	err := c.cc.Invoke(ctx, Personnel_DispatcherLogin_FullMethodName, in, out, cOpts...)
+	out := new(SubmitDriverAuthResp)
+	err := c.cc.Invoke(ctx, Personnel_SubmitDriverAuth_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *personnelClient) BatchDelete(ctx context.Context, in *BatchDeleteReq, opts ...grpc.CallOption) (*BatchDeleteResp, error) {
+func (c *personnelClient) UpdateDriverStatus(ctx context.Context, in *UpdateDriverStatusReq, opts ...grpc.CallOption) (*UpdateDriverStatusResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchDeleteResp)
-	err := c.cc.Invoke(ctx, Personnel_BatchDelete_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *personnelClient) BatchSwitchAccount(ctx context.Context, in *BatchSwitchAccountReq, opts ...grpc.CallOption) (*BatchSwitchAccountResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchSwitchAccountResp)
-	err := c.cc.Invoke(ctx, Personnel_BatchSwitchAccount_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *personnelClient) ListPersonnelByRole(ctx context.Context, in *ListPersonnelByRoleReq, opts ...grpc.CallOption) (*ListPersonnelByRoleResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListPersonnelByRoleResp)
-	err := c.cc.Invoke(ctx, Personnel_ListPersonnelByRole_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *personnelClient) AssignEmployeeRole(ctx context.Context, in *AssignEmployeeRoleReq, opts ...grpc.CallOption) (*AssignEmployeeRoleResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AssignEmployeeRoleResp)
-	err := c.cc.Invoke(ctx, Personnel_AssignEmployeeRole_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *personnelClient) CreatePersonnel(ctx context.Context, in *CreatePersonnelReq, opts ...grpc.CallOption) (*CreatePersonnelResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreatePersonnelResp)
-	err := c.cc.Invoke(ctx, Personnel_CreatePersonnel_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *personnelClient) SearchPersonnel(ctx context.Context, in *SearchPersonnelReq, opts ...grpc.CallOption) (*SearchPersonnelResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SearchPersonnelResp)
-	err := c.cc.Invoke(ctx, Personnel_SearchPersonnel_FullMethodName, in, out, cOpts...)
+	out := new(UpdateDriverStatusResp)
+	err := c.cc.Invoke(ctx, Personnel_UpdateDriverStatus_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -182,84 +102,45 @@ func (c *personnelClient) SearchPersonnel(ctx context.Context, in *SearchPersonn
 // for forward compatibility.
 type PersonnelServer interface {
 	Greet(context.Context, *StreamReq) (*StreamResp, error)
-	// 司机列表查询（员工、调度员）
-	ListDrivers(context.Context, *ListDriversReq) (*ListDriversResp, error)
-	// 人员详情查询（员工、调度员）
+	// 人员详情查询
 	GetPersonnelDetail(context.Context, *GetPersonnelDetailReq) (*GetPersonnelDetailResp, error)
-	// 批量更新司机在线状态（调度员）
-	BatchUpdateStatus(context.Context, *BatchUpdateStatusReq) (*BatchUpdateStatusResp, error)
-	// 调度员账号密码登录
-	DispatcherLogin(context.Context, *DispatcherLoginReq) (*DispatcherLoginResp, error)
-	// 批量删除人员
-	BatchDelete(context.Context, *BatchDeleteReq) (*BatchDeleteResp, error)
-	// 批量启用/禁用账号
-	BatchSwitchAccount(context.Context, *BatchSwitchAccountReq) (*BatchSwitchAccountResp, error)
-	// 按角色查询人员列表
-	ListPersonnelByRole(context.Context, *ListPersonnelByRoleReq) (*ListPersonnelByRoleResp, error)
-	// 为用户分配角色
-	AssignEmployeeRole(context.Context, *AssignEmployeeRoleReq) (*AssignEmployeeRoleResp, error)
-	// 创建人员
-	CreatePersonnel(context.Context, *CreatePersonnelReq) (*CreatePersonnelResp, error)
-	// 通用人员搜索
-	SearchPersonnel(context.Context, *SearchPersonnelReq) (*SearchPersonnelResp, error)
+	// 乘客资料更新
+	UpdatePassengerProfile(context.Context, *UpdatePassengerProfileReq) (*UpdatePassengerProfileResp, error)
+	// 司机资质提交
+	SubmitDriverAuth(context.Context, *SubmitDriverAuthReq) (*SubmitDriverAuthResp, error)
+	// 司机状态变更
+	UpdateDriverStatus(context.Context, *UpdateDriverStatusReq) (*UpdateDriverStatusResp, error)
 	mustEmbedUnimplementedPersonnelServer()
 }
 
 // UnimplementedPersonnelServer must be embedded to have
 // forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
 type UnimplementedPersonnelServer struct{}
 
 func (UnimplementedPersonnelServer) Greet(context.Context, *StreamReq) (*StreamResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method Greet not implemented")
 }
-func (UnimplementedPersonnelServer) ListDrivers(context.Context, *ListDriversReq) (*ListDriversResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListDrivers not implemented")
-}
 func (UnimplementedPersonnelServer) GetPersonnelDetail(context.Context, *GetPersonnelDetailReq) (*GetPersonnelDetailResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPersonnelDetail not implemented")
 }
-func (UnimplementedPersonnelServer) BatchUpdateStatus(context.Context, *BatchUpdateStatusReq) (*BatchUpdateStatusResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchUpdateStatus not implemented")
+func (UnimplementedPersonnelServer) UpdatePassengerProfile(context.Context, *UpdatePassengerProfileReq) (*UpdatePassengerProfileResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePassengerProfile not implemented")
 }
-func (UnimplementedPersonnelServer) DispatcherLogin(context.Context, *DispatcherLoginReq) (*DispatcherLoginResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method DispatcherLogin not implemented")
+func (UnimplementedPersonnelServer) SubmitDriverAuth(context.Context, *SubmitDriverAuthReq) (*SubmitDriverAuthResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubmitDriverAuth not implemented")
 }
-func (UnimplementedPersonnelServer) BatchDelete(context.Context, *BatchDeleteReq) (*BatchDeleteResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchDelete not implemented")
-}
-func (UnimplementedPersonnelServer) BatchSwitchAccount(context.Context, *BatchSwitchAccountReq) (*BatchSwitchAccountResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchSwitchAccount not implemented")
-}
-func (UnimplementedPersonnelServer) ListPersonnelByRole(context.Context, *ListPersonnelByRoleReq) (*ListPersonnelByRoleResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListPersonnelByRole not implemented")
-}
-func (UnimplementedPersonnelServer) AssignEmployeeRole(context.Context, *AssignEmployeeRoleReq) (*AssignEmployeeRoleResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method AssignEmployeeRole not implemented")
-}
-func (UnimplementedPersonnelServer) CreatePersonnel(context.Context, *CreatePersonnelReq) (*CreatePersonnelResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreatePersonnel not implemented")
-}
-func (UnimplementedPersonnelServer) SearchPersonnel(context.Context, *SearchPersonnelReq) (*SearchPersonnelResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method SearchPersonnel not implemented")
+func (UnimplementedPersonnelServer) UpdateDriverStatus(context.Context, *UpdateDriverStatusReq) (*UpdateDriverStatusResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateDriverStatus not implemented")
 }
 func (UnimplementedPersonnelServer) mustEmbedUnimplementedPersonnelServer() {}
 func (UnimplementedPersonnelServer) testEmbeddedByValue()                   {}
 
 // UnsafePersonnelServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to PersonnelServer will
-// result in compilation errors.
 type UnsafePersonnelServer interface {
 	mustEmbedUnimplementedPersonnelServer()
 }
 
 func RegisterPersonnelServer(s grpc.ServiceRegistrar, srv PersonnelServer) {
-	// If the following call panics, it indicates UnimplementedPersonnelServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
@@ -284,24 +165,6 @@ func _Personnel_Greet_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Personnel_ListDrivers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListDriversReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PersonnelServer).ListDrivers(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Personnel_ListDrivers_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).ListDrivers(ctx, req.(*ListDriversReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _Personnel_GetPersonnelDetail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetPersonnelDetailReq)
 	if err := dec(in); err != nil {
@@ -320,153 +183,61 @@ func _Personnel_GetPersonnelDetail_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Personnel_BatchUpdateStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchUpdateStatusReq)
+func _Personnel_UpdatePassengerProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePassengerProfileReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PersonnelServer).BatchUpdateStatus(ctx, in)
+		return srv.(PersonnelServer).UpdatePassengerProfile(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Personnel_BatchUpdateStatus_FullMethodName,
+		FullMethod: Personnel_UpdatePassengerProfile_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).BatchUpdateStatus(ctx, req.(*BatchUpdateStatusReq))
+		return srv.(PersonnelServer).UpdatePassengerProfile(ctx, req.(*UpdatePassengerProfileReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Personnel_DispatcherLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DispatcherLoginReq)
+func _Personnel_SubmitDriverAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitDriverAuthReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PersonnelServer).DispatcherLogin(ctx, in)
+		return srv.(PersonnelServer).SubmitDriverAuth(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Personnel_DispatcherLogin_FullMethodName,
+		FullMethod: Personnel_SubmitDriverAuth_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).DispatcherLogin(ctx, req.(*DispatcherLoginReq))
+		return srv.(PersonnelServer).SubmitDriverAuth(ctx, req.(*SubmitDriverAuthReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Personnel_BatchDelete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchDeleteReq)
+func _Personnel_UpdateDriverStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateDriverStatusReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PersonnelServer).BatchDelete(ctx, in)
+		return srv.(PersonnelServer).UpdateDriverStatus(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Personnel_BatchDelete_FullMethodName,
+		FullMethod: Personnel_UpdateDriverStatus_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).BatchDelete(ctx, req.(*BatchDeleteReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Personnel_BatchSwitchAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchSwitchAccountReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PersonnelServer).BatchSwitchAccount(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Personnel_BatchSwitchAccount_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).BatchSwitchAccount(ctx, req.(*BatchSwitchAccountReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Personnel_ListPersonnelByRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListPersonnelByRoleReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PersonnelServer).ListPersonnelByRole(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Personnel_ListPersonnelByRole_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).ListPersonnelByRole(ctx, req.(*ListPersonnelByRoleReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Personnel_AssignEmployeeRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AssignEmployeeRoleReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PersonnelServer).AssignEmployeeRole(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Personnel_AssignEmployeeRole_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).AssignEmployeeRole(ctx, req.(*AssignEmployeeRoleReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Personnel_CreatePersonnel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreatePersonnelReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PersonnelServer).CreatePersonnel(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Personnel_CreatePersonnel_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).CreatePersonnel(ctx, req.(*CreatePersonnelReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Personnel_SearchPersonnel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchPersonnelReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PersonnelServer).SearchPersonnel(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Personnel_SearchPersonnel_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PersonnelServer).SearchPersonnel(ctx, req.(*SearchPersonnelReq))
+		return srv.(PersonnelServer).UpdateDriverStatus(ctx, req.(*UpdateDriverStatusReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 // Personnel_ServiceDesc is the grpc.ServiceDesc for Personnel service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
 var Personnel_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "personnel.Personnel",
 	HandlerType: (*PersonnelServer)(nil),
@@ -476,44 +247,20 @@ var Personnel_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Personnel_Greet_Handler,
 		},
 		{
-			MethodName: "ListDrivers",
-			Handler:    _Personnel_ListDrivers_Handler,
-		},
-		{
 			MethodName: "GetPersonnelDetail",
 			Handler:    _Personnel_GetPersonnelDetail_Handler,
 		},
 		{
-			MethodName: "BatchUpdateStatus",
-			Handler:    _Personnel_BatchUpdateStatus_Handler,
+			MethodName: "UpdatePassengerProfile",
+			Handler:    _Personnel_UpdatePassengerProfile_Handler,
 		},
 		{
-			MethodName: "DispatcherLogin",
-			Handler:    _Personnel_DispatcherLogin_Handler,
+			MethodName: "SubmitDriverAuth",
+			Handler:    _Personnel_SubmitDriverAuth_Handler,
 		},
 		{
-			MethodName: "BatchDelete",
-			Handler:    _Personnel_BatchDelete_Handler,
-		},
-		{
-			MethodName: "BatchSwitchAccount",
-			Handler:    _Personnel_BatchSwitchAccount_Handler,
-		},
-		{
-			MethodName: "ListPersonnelByRole",
-			Handler:    _Personnel_ListPersonnelByRole_Handler,
-		},
-		{
-			MethodName: "AssignEmployeeRole",
-			Handler:    _Personnel_AssignEmployeeRole_Handler,
-		},
-		{
-			MethodName: "CreatePersonnel",
-			Handler:    _Personnel_CreatePersonnel_Handler,
-		},
-		{
-			MethodName: "SearchPersonnel",
-			Handler:    _Personnel_SearchPersonnel_Handler,
+			MethodName: "UpdateDriverStatus",
+			Handler:    _Personnel_UpdateDriverStatus_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
