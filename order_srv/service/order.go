@@ -14,7 +14,6 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
-	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
 	"taxi25k/order_srv/dao"
 
@@ -560,10 +559,10 @@ func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*
 // @produce 行程发布响应（发布结果、订单号）
 // @return error 业务错误信息（起点地址解析失败/终点地址解析失败/订单创建失败）
 func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
-	role, ok := ctx.Value("role").(int)
-	if !ok || role != consts.RolePassenger {
-		return nil, errors.New("只有乘客可以发布行程")
-	}
+	//role, ok := ctx.Value("role").(int)
+	//if !ok || role != consts.RolePassenger {
+	//	return nil, errors.New("只有乘客可以发布行程")
+	//}
 	// 1. 解析起点地址为经纬度
 	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")
 	fmt.Println(startLng, startLat, err)

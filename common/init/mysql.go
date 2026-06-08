@@ -58,6 +58,7 @@ func MysqlInit() {
 		&models.SafetyEvent{},    //安全事件表
 		//&models.Message{}, //消息表
 <<<<<<< HEAD
+<<<<<<< HEAD
 		&models.TimeLocation{},     //优惠卷表
 		&models.CouponRecord{},     //优惠券发放记录表
 		&models.Personnel{},        //统一人员基础表
@@ -67,6 +68,17 @@ func MysqlInit() {
 		&models.Vehicle{},          //车辆信息表
 		&models.ImportLog{},        //导入日志表
 		&models.Permission{},       //接口权限配置表
+=======
+		&models.TimeLocation{}, //优惠卷表
+		&models.CouponRecord{}, //优惠券发放记录表
+		&models.Personnel{},    //统一人员基础表
+		&models.Role{},         //角色表
+		//用户角色关联表
+		&models.DriverExt{},      //司机详情扩展表
+		&models.Vehicle{},        //车辆信息表
+		// ImportLog 由 Personnel.HasMany 自动迁移，无需单独传入
+		&models.Permission{},     //接口权限配置表
+>>>>>>> dev_yxy
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
 		&models.TrackingRecord{},   //司机位置轨迹表
@@ -99,6 +111,7 @@ func MysqlInit() {
 	}
 	fmt.Println("数据库迁移成功")
 
+<<<<<<< HEAD
 	//// 创建联合索引：来源+状态+创建时间，用于订单组合搜索加速
 	//// 注意：MySQL 不支持 CREATE INDEX IF NOT EXISTS，此处忽略索引已存在的错误
 	//if err := config.DB.Exec("CREATE INDEX idx_order_full_search ON orders (source, order_status, created_at)").Error; err != nil {
@@ -109,6 +122,8 @@ func MysqlInit() {
 	//	fmt.Printf("[INFO] 索引 idx_car_plate_no 已存在，跳过创建: %v\n", err)
 	//}
 
+=======
+>>>>>>> dev_yxy
 	sqlDB, err := config.DB.DB()
 
 	// SetMaxIdleConns 设置空闲连接池中连接的最大数量。

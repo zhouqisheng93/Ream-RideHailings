@@ -34,20 +34,33 @@ type Role struct {
 // UserRole 用户角色关联表（实现一人多角色）
 type UserRole struct {
 	gorm.Model
+<<<<<<< HEAD
 	PersonnelID uint `gorm:"column:personnel_id;type:int unsigned;not null;index;comment:人员ID"`
 	RoleID      uint `gorm:"column:role_id;type:int unsigned;not null;comment:角色ID"`
+=======
+	PersonnelID uint  `gorm:"column:personnel_id;type:bigint unsigned;not null;index;comment:人员ID"`
+	RoleID      uint  `gorm:"column:role_id;type:bigint unsigned;not null;comment:角色ID"`
+>>>>>>> dev_yxy
 	RoleType    int32 `gorm:"column:role_type;type:int;not null;comment:角色类型"`
 }
 
 // DriverExt 司机详情扩展表（对应 driver_details）
 type DriverExt struct {
 	gorm.Model
+<<<<<<< HEAD
 	PersonnelID   uint    `gorm:"column:personnel_id;type:int unsigned;unique;not null;comment:人员ID"`
+=======
+	PersonnelID   uint    `gorm:"column:personnel_id;type:bigint unsigned;unique;not null;index;comment:人员ID"`
+>>>>>>> dev_yxy
 	DriverType    int32   `gorm:"column:driver_type;type:int;default:0;comment:司机类型 1班车 2接送 3顺风车"`
 	OnlineStatus  int32   `gorm:"column:online_status;type:int;default:0;comment:在线状态 0离线 1在线"`
 	Score         float64 `gorm:"column:score;type:decimal(2,1);default:5.0;comment:服务评分 0.0~5.0"`
 	DriverLicense string  `gorm:"column:driver_license;type:varchar(20);comment:驾驶证号"`
+<<<<<<< HEAD
 	VehicleID     uint    `gorm:"column:vehicle_id;type:int unsigned;comment:车辆ID"`
+=======
+	VehicleID     uint    `gorm:"column:vehicle_id;type:bigint unsigned;comment:车辆ID"`
+>>>>>>> dev_yxy
 
 	// 关联
 	Vehicle *Vehicle `gorm:"foreignKey:VehicleID"`
@@ -68,7 +81,11 @@ type Vehicle struct {
 // ImportLog 数据导入日志表
 type ImportLog struct {
 	gorm.Model
+<<<<<<< HEAD
 	OperatorID   uint   `gorm:"column:operator_id;type:int unsigned;not null;comment:操作人ID"`
+=======
+	OperatorID   uint   `gorm:"column:operator_id;type:bigint unsigned;not null;comment:操作人ID"`
+>>>>>>> dev_yxy
 	FileName     string `gorm:"column:file_name;type:varchar(128);comment:文件名"`
 	FileType     string `gorm:"column:file_type;type:varchar(16);comment:文件类型"`
 	TotalCount   int64  `gorm:"column:total_count;type:bigint;comment:总条数"`

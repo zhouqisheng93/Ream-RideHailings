@@ -11,6 +11,7 @@ import (
 	"taxi25k/common/pkg"
 	pbo "taxi25k/common/proto/order"
 	"taxi25k/order_srv/dao"
+	"time"
 )
 
 // OrderPassengerAdd 乘客下单
@@ -129,10 +130,18 @@ func TripPublish(c *gin.Context) {
 		return
 	}
 
+	// 将日期字符串（2026-01-02）转为 Unix 时间戳
+	var departureTs int64
+	if t, err := time.Parse("2006-01-02", form.DepartureTime); err == nil {
+		departureTs = t.Unix()
+	} else if ts, err := strconv.ParseInt(form.DepartureTime, 10, 64); err == nil {
+		departureTs = ts
+	}
+
 	// 2. 调用 order-srv 的 gRPC 接口
 	resp, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
 		UserId:        int64(form.UserId),
-		DepartureTime: form.DepartureTime,
+		DepartureTime: departureTs,
 		SpecialNeeds:  form.SpecialNeeds,
 		StartPoint: &pbo.Point{
 			Desc: form.StartAddress, // 起点地址文本

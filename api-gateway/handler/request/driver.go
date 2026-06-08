@@ -38,7 +38,7 @@ type CarRegisterRequest struct {
 	DriverId int    `form:"driver_id"  json:"driver_id"  binding:"required"`
 	PlateNo  string `form:"plate_no"   json:"plate_no"   binding:"required"`
 	CarBrand string `form:"car_brand"  json:"car_brand"  binding:"required"`
-	CarModel string `form:"car_model"  json:"car_model"  binding:"required"`
+	CarModel string `form:"car_model"  json:"car_model"`
 	CarColor string `form:"car_color"  json:"car_color"`
 	CarYear  int    `form:"car_year"   json:"car_year"`
 	SeatNum  int    `form:"seat_num"   json:"seat_num"`
