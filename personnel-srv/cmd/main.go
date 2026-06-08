@@ -27,7 +27,7 @@ func main() {
 	// 2.实例化gRPC
 	s := grpc.NewServer()
 	// 3.在gRPC上注册微服务
-	pbp.RegisterPersonnelServer(s, &service.PersonnelService{})
+	pbp.RegisterPersonnelServer(s, service.NewPersonnelService())
 
 	//nacos_utils.RegisterServiceNacos(nacos_utils.NACOS_GRPC_SERVCIE_NAME, ip, port)
 

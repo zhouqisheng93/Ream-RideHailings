@@ -1,17 +1,17 @@
 package request
 
 type SmsRequest struct {
-	Phone string `form:"Phone" json:"Phone" xml:"Phone"  binding:"required"`
+	Phone string `form:"phone" json:"phone" xml:"phone"  binding:"required"`
 }
 type RegisterRequest struct {
-	Phone    string `form:"Phone" json:"Phone" xml:"Phone"  binding:"required"`
-	Password string `form:"Password" json:"Password" xml:"Password"  binding:"required"`
-	Code     string `form:"Code" json:"Code" xml:"Code"  binding:"required"`
+	Phone    string `form:"phone" json:"phone" xml:"phone"  binding:"required"`
+	Password string `form:"password" json:"password" xml:"password"  binding:"required"`
+	Code     string `form:"code" json:"code" xml:"code"  binding:"required"`
 }
 type LoginRequest struct {
-	Phone    string `form:"Phone" json:"Phone" xml:"Phone" `
-	Password string `form:"Password" json:"Password" xml:"Password" `
-	Code     string `form:"Code" json:"Code" xml:"Code"`
+	Phone    string `form:"phone" json:"phone" xml:"phone" `
+	Password string `form:"password" json:"password" xml:"password" `
+	Code     string `form:"code" json:"code" xml:"code"`
 	Type     int    `form:"type" json:"type" xml:"type"`
 }
 type UpUserRequest struct {

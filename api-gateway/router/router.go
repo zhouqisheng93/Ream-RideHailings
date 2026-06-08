@@ -30,14 +30,9 @@ func Router(r *gin.Engine) {
 		auth.POST("/order/get/detail", api.GetOrderDetail)           // 获取订单详情
 		auth.POST("/order/get/history", api.GetHistoryOrders)        // 分页获取历史订单
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
-<<<<<<< HEAD
-		auth.POST("/user/weather", api.Weather)          //天气预报
-		auth.POST("/user/seckill", api.Seckill)          //秒杀
-		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
-		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
 
-=======
-		auth.POST("/user/weather", api.Weather)                    //天气预报
+		auth.POST("/user/weather", api.Weather) //天气预报
+
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
 		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表
@@ -64,6 +59,12 @@ func Router(r *gin.Engine) {
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
 
+		// ── 人员管理（乘客/司机） ──
+		auth.POST("/personnel/detail", api.GetPersonnelDetail)        // 人员详情查询
+		auth.POST("/user/profile/update", api.UpdatePassengerProfile) // 乘客资料更新
+		auth.POST("/driver/auth/submit", api.SubmitDriverAuth)        // 司机资质提交
+		auth.PATCH("/driver/status/update", api.UpdateDriverStatus)   // 司机状态变更
+
 		// ── 仅管理员 (RoleAdmin) ──
 		admin := r.Group("/auth").Use(middleware.MiddleWare(), middleware.PermissionMiddleware(consts.RoleAdmin))
 		{
@@ -86,7 +87,7 @@ func Router(r *gin.Engine) {
 		{
 			passenger.POST("/order/passenger/add", api.OrderPassengerAdd) // 乘客下单
 		}
->>>>>>> master
+
 	}
 	r.POST("/notify", api.Notify) //支付宝回调
 

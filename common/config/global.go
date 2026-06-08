@@ -13,9 +13,10 @@ import (
 
 	pbd "taxi25k/common/proto/driver" //Driver服务的Proto生成代码,提供司机端相关的gRPC接口
 	pbs "taxi25k/common/proto/map"
-	pbo "taxi25k/common/proto/order"    //提供用户相关的gRPC接口
-	pbt "taxi25k/common/proto/tracking" //追踪服务Proto
-	pbu "taxi25k/common/proto/user"     //提供用户相关的gRPC接口
+	pbo "taxi25k/common/proto/order"        //提供用户相关的gRPC接口
+	pbp "taxi25k/common/proto/personnel"     //人员管理服务Proto
+	pbt "taxi25k/common/proto/tracking"      //追踪服务Proto
+	pbu "taxi25k/common/proto/user"          //提供用户相关的gRPC接口
 )
 
 var (
@@ -30,6 +31,7 @@ var (
 	MapClient      pbs.MapClient
 	GoPayClient    *alipay.ClientV3
 	CouponClient   couponPb.CouponServiceClient
-	TrackingClient pbt.TrackingClient // 位置追踪服务客户端
+	TrackingClient pbt.TrackingClient     // 位置追踪服务客户端
+	PersonnelClient pbp.PersonnelClient   // 人员管理服务客户端
 	DriverConn     *grpc.ClientConn   // driver-srv的gRPC连接，供文档等服务复用
 )
