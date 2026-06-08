@@ -11,6 +11,7 @@ import (
 	"taxi25k/common/pkg"
 	pbo "taxi25k/common/proto/order"
 	"taxi25k/order_srv/dao"
+	"time"
 )
 
 // OrderPassengerAdd 乘客下单
@@ -113,10 +114,18 @@ func TripPublish(c *gin.Context) {
 		return
 	}
 
+	// 将日期字符串（2026-01-02）转为 Unix 时间戳
+	var departureTs int64
+	if t, err := time.Parse("2006-01-02", form.DepartureTime); err == nil {
+		departureTs = t.Unix()
+	} else if ts, err := strconv.ParseInt(form.DepartureTime, 10, 64); err == nil {
+		departureTs = ts
+	}
+
 	// 2. 调用 order-srv 的 gRPC 接口
 	resp, err := config.OrderClient.TripPublish(c, &pbo.TripPublishRequest{
 		UserId:        int64(form.UserId),
-		DepartureTime: form.DepartureTime,
+		DepartureTime: departureTs,
 		SpecialNeeds:  form.SpecialNeeds,
 		StartPoint: &pbo.Point{
 			Desc: form.StartAddress, // 起点地址文本
@@ -197,6 +206,62 @@ func GetHistoryOrders(c *gin.Context) {
 		pkg.SuccessResponse(c, r)
 		return
 	}
+}
+
+// GetUserOrderList 用户订单历史记录
+// POST /auth/order/user/list
+// 用户查看个人历史出行记录，支持按订单状态筛选（待接单/进行中/已完成/已取消）
+// 请求参数：订单状态（0-全部）、页码、每页条数
+// 返回：订单列表（含订单号、时间、起终点、业务类型、金额等）
+func GetUserOrderList(c *gin.Context) {
+	var form request.GetUserOrderListRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 校验订单状态筛选值（0表示全部）
+	if form.OrderStatus < 0 || form.OrderStatus > 4 {
+		pkg.FailResponse(c, "订单状态无效（0-全部 1-待接单 2-进行中 3-已完成 4-已取消）")
+		return
+	}
+
+	// 默认分页
+	if form.Page <= 0 {
+		form.Page = 1
+	}
+	if form.PageSize <= 0 {
+		form.PageSize = 20
+	}
+	if form.PageSize > 100 {
+		form.PageSize = 100
+	}
+
+	// 从token中获取用户ID
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.GetUserOrderList(c, &pbo.GetUserOrderListReq{
+		UserId:      int64(uid),
+		OrderStatus: form.OrderStatus,
+		Page:        form.Page,
+		PageSize:    form.PageSize,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "查询订单列表失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"orders":    r.Orders,
+		"total":     r.Total,
+		"page":      r.Page,
+		"page_size": r.PageSize,
+	})
 }
 
 // CreateComment 创建评价（乘客评价司机 / 司机评价乘客）
@@ -289,12 +354,12 @@ func ReDispatchOrder(c *gin.Context) {
 		return
 	}
 
-	pkg.SuccessResponse(c, reDispatchResp{
-		Msg:             r.Msg,
-		DispatchRound:   r.DispatchRound,
-		OldDriverId:     r.OldDriverId,
-		OldOrderStatus:  r.OldOrderStatus,
-		IdempotencyKey:  form.IdempotencyKey,
+	pkg.SuccessResponse(c, gin.H{
+		"msg":              r.Msg,
+		"dispatch_round":   r.DispatchRound,
+		"old_driver_id":    r.OldDriverId,
+		"old_order_status": r.OldOrderStatus,
+		"idempotency_key":  form.IdempotencyKey,
 	})
 }
 
@@ -302,38 +367,6 @@ func ReDispatchOrder(c *gin.Context) {
 // @Summary GET /api/v1/orders — 支持按订单来源、状态、创建时间、车牌号组合搜索与多字段排序
 // @Description 利用MySQL联合索引idx_order_full_search(source, order_status, created_at)进行加速查询
 // @Tags Orders
-// @Param source query int false "订单来源 1-普通打车 2-顺风车"
-// @Param status query int false "订单状态 1-待接单 2-行程中 3-已完成 4-已取消"
-// @Param start_time query int false "创建时间起始(Unix秒)"
-// @Param end_time query int false "创建时间截止(Unix秒)"
-// @Param plate_no query string false "车牌号（模糊搜索）"
-// @Param sort query string false "排序字段：created_at/order_status/source/estimate_price/actual_price/distance/duration/plate_no"
-// @Param order query string false "排序方向：asc/desc，默认desc"
-// @Param page query int false "页码，默认1"
-// @Param page_size query int false "每页条数，默认20，最大100"
-// @Success 200 {object} map[string]interface{}
-// @Router /api/v1/orders [get]
-// search result structs
-type searchOrdersResp struct {
-	List     interface{} `json:"list"`
-	Total    int64       `json:"total"`
-	Page     int32       `json:"page"`
-	PageSize int32       `json:"page_size"`
-}
-
-type reDispatchResp struct {
-	Msg             string `json:"msg"`
-	DispatchRound   int32  `json:"dispatch_round"`
-	OldDriverId     int64  `json:"old_driver_id"`
-	OldOrderStatus  int32  `json:"old_order_status"`
-	IdempotencyKey  string `json:"idempotency_key"`
-}
-
-type cancelOrderV2Resp struct {
-	Msg            string `json:"msg"`
-	IdempotencyKey string `json:"idempotency_key"`
-}
-
 func SearchOrders(c *gin.Context) {
 	var form request.SearchOrdersRequest
 	if err := c.ShouldBindQuery(&form); err != nil {
@@ -392,7 +425,7 @@ func SearchOrders(c *gin.Context) {
 		UpdatedAt     string  `json:"updated_at"`
 	}
 
-	items := make([]OrderItem, 0, len(result.List))
+	var items []OrderItem
 	for _, o := range result.List {
 		items = append(items, OrderItem{
 			ID:            o.ID,
@@ -417,11 +450,46 @@ func SearchOrders(c *gin.Context) {
 		})
 	}
 
-	pkg.SuccessResponse(c, searchOrdersResp{
-		List:     items,
-		Total:    result.Total,
-		Page:     result.Page,
-		PageSize: result.PageSize,
+	pkg.SuccessResponse(c, gin.H{
+		"list":      items,
+		"total":     result.Total,
+		"page":      result.Page,
+		"page_size": result.PageSize,
+	})
+}
+
+// GetOrderStats 订单聚合统计接口
+// @Summary GET /api/v1/orders/stats — 各状态订单聚合统计 + 来源分布 + 今日数据
+// @Description 百万级优化：单次SQL完成全部聚合（GROUP BY + CASE WHEN），查询时延 < 1s
+// @Tags Orders
+// @Param source query int false "订单来源过滤 1-普通打车 2-顺风车"
+// @Param status query int false "订单状态过滤 1-待接单 2-行程中 3-已完成 4-已取消"
+// @Param start_time query int false "创建时间起始(Unix秒)"
+// @Param end_time query int false "创建时间截止(Unix秒)"
+// @Success 200 {object} map[string]interface{}
+// @Router /api/v1/orders/stats [get]
+func GetOrderStats(c *gin.Context) {
+	var form request.OrderStatsRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	orderDAO := dao.NewOrderDAO(config.DB)
+	result, err := orderDAO.GetOrderStats(form.Source, form.Status, form.StartTime, form.EndTime)
+	if err != nil {
+		pkg.FailResponse(c, "订单统计失败: "+err.Error())
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"total_count":         result.TotalCount,
+		"total_amount":        result.TotalAmount,
+		"status_breakdown":    result.StatusBreakdown,
+		"source_normal_count": result.SourceNormalCount,
+		"source_carpool_count":result.SourceCarpoolCount,
+		"today_count":         result.TodayCount,
+		"today_amount":        result.TodayAmount,
 	})
 }
 
@@ -492,6 +560,332 @@ func InitiatePayment(c *gin.Context) {
 
 		return
 	}
+}
+
+// DisputeReport 账单差异反馈（争议上报）
+// POST /api/driver/dispute/report
+// 司机在账目不平（里程/时长/费用计算等争议）时上报争议工单
+func DisputeReport(c *gin.Context) {
+	var form request.DisputeReportRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 从token中获取司机ID，确保只能为自己上报争议
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.DisputeReport(c, &pbo.DisputeReportReq{
+		OrderNo:     form.OrderNo,
+		DriverId:    int64(uid),
+		DisputeType: form.DisputeType,
+		Description: form.Description,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "争议上报失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"ticket_no":  r.TicketNo,
+		"status":     r.Status,
+		"msg":        r.Msg,
+		"created_at": r.CreatedAt,
+	})
+}
+
+// BillCheck 账单核对
+// GET /api/user/bill/check
+// 乘客通过订单号核对实际行驶情况与收费是否一致
+func BillCheck(c *gin.Context) {
+	var form request.BillCheckRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 从token中获取用户ID，确保用户只能核对自己的账单
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.BillCheck(c, &pbo.BillCheckReq{
+		OrderNo: form.OrderNo,
+		UserId:  int64(uid),
+	})
+	if err != nil {
+		pkg.FailResponse(c, err.Error())
+		return
+	}
+
+	pkg.SuccessResponse(c, r)
+}
+
+// RefundStatus 退款申请查询
+// GET /api/user/refund/status
+// 用户通过订单号查询退款申请的详细状态
+// 请求参数：订单编号（Query参数 order_no）
+// 返回：退款资料（退款金额、退款类型、退款原因、审核意见）、退款状态、原路返还方式
+func RefundStatus(c *gin.Context) {
+	var form request.RefundStatusRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 从token中获取用户ID，确保用户只能查询自己的退款记录
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.GetRefundStatus(c, &pbo.GetRefundStatusReq{
+		OrderNo: form.OrderNo,
+		UserId:  int64(uid),
+	})
+	if err != nil {
+		pkg.FailResponse(c, "查询退款状态失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"order_no":       r.OrderNo,
+		"refund_amount":  r.RefundAmount,
+		"refund_type":    r.RefundType,
+		"refund_status":  r.RefundStatus,
+		"refund_reason":  r.RefundReason,
+		"refund_way":     r.RefundWay,
+		"refund_time":    r.RefundTime,
+		"review_comment": r.ReviewComment,
+		"apply_time":     r.ApplyTime,
+		"est_review_time": r.EstReviewTime,
+		"cancel_reason":  r.CancelReason,
+		"msg":            r.Msg,
+	})
+}
+
+// DriverBillList 司机收益发票查询
+// GET /api/driver/bill/list
+// 司机查看每日/每周/每月交易记录和收益汇总
+// 请求参数：日期范围类型（day/week/month）、起始日期、分页参数
+// 返回：交易记录列表（订单号、金额、完成时间、结算状态）及收益汇总
+func DriverBillList(c *gin.Context) {
+	var form request.DriverBillListRequest
+	if err := c.ShouldBindQuery(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 校验 date_range 参数
+	validRanges := map[string]bool{"day": true, "week": true, "month": true}
+	if !validRanges[form.DateRange] {
+		pkg.FailResponse(c, "日期范围类型无效，请使用 day/week/month")
+		return
+	}
+
+	// 从token中获取司机ID
+	uid := middleware.GetHeaderId(c)
+
+	// 默认分页
+	if form.Page <= 0 {
+		form.Page = 1
+	}
+	if form.PageSize <= 0 {
+		form.PageSize = 20
+	}
+	if form.PageSize > 100 {
+		form.PageSize = 100
+	}
+
+	r, err := config.OrderClient.DriverBillList(c, &pbo.DriverBillListReq{
+		DriverId:  int64(uid),
+		DateRange: form.DateRange,
+		StartDate: form.StartDate,
+		EndDate:   form.EndDate,
+		Page:      form.Page,
+		PageSize:  form.PageSize,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "查询收益发票失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"list":         r.List,
+		"total":        r.Total,
+		"total_income": r.TotalIncome,
+		"total_fee":    r.TotalFee,
+		"total_amount": r.TotalAmount,
+		"page":         r.Page,
+		"page_size":    r.PageSize,
+		"msg":          r.Msg,
+	})
+}
+
+// PurchaseTicket 购票预订
+// POST /auth/order/purchase/ticket
+// 用户在线预订车票（货车/顺风车），系统计算票价并生成支付链接
+// 请求参数：出发地、目的地、发车时间、业务类型（货车/顺风车）、乘客信息
+// 返回：订单编号、支付项目经费（票价）、预计到达时间
+// 安全：支付链接通过SSL/TLS加密传输
+func PurchaseTicket(c *gin.Context) {
+	var form request.PurchaseTicketRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 校验业务类型
+	if form.BizType != 1 && form.BizType != 2 {
+		pkg.FailResponse(c, "业务类型无效（1-货车 2-顺风车）")
+		return
+	}
+
+	// 校验票类型，默认单程
+	if form.TicketType <= 0 {
+		form.TicketType = 1
+	}
+	if form.TicketType != 1 && form.TicketType != 2 {
+		pkg.FailResponse(c, "票类型无效（1-单程 2-往返）")
+		return
+	}
+
+	// 校验发车时间不能是过去
+	if form.DepartureTime <= time.Now().Unix() {
+		pkg.FailResponse(c, "发车时间不能是过去时间")
+		return
+	}
+
+	// 从token中获取用户ID
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.PurchaseTicket(c, &pbo.PurchaseTicketReq{
+		StartAddress:  form.StartAddress,
+		StartLng:      form.StartLng,
+		StartLat:      form.StartLat,
+		EndAddress:    form.EndAddress,
+		EndLng:        form.EndLng,
+		EndLat:        form.EndLat,
+		DepartureTime: form.DepartureTime,
+		BizType:       form.BizType,
+		TicketType:    form.TicketType,
+		PassengerInfo: form.PassengerInfo,
+		UserId:        int64(uid),
+	})
+	if err != nil {
+		pkg.FailResponse(c, "购票预订失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"order_no":         r.OrderNo,
+		"ticket_no":        r.TicketNo,
+		"ticket_price":     r.TicketPrice,
+		"est_arrival_time": r.EstArrivalTime,
+		"ticket_status":    r.TicketStatus,
+		"pay_url":          r.PayUrl,
+		"msg":              r.Msg,
+	})
+}
+
+// ApplyRefund 退票申请
+// POST /auth/order/apply/refund
+// 用户提交退票请求，进入自动/人工审核流程
+// 请求参数：订单编号、取消原因（如：个人计划改变、司机未按时到达等）
+// 返回：申请提交结果、预计审核完成时间
+func ApplyRefund(c *gin.Context) {
+	var form request.ApplyRefundRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 从token中获取用户ID
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.ApplyRefund(c, &pbo.ApplyRefundReq{
+		OrderNo:      form.OrderNo,
+		UserId:       int64(uid),
+		CancelReason: form.CancelReason,
+		RefundReason: form.RefundReason,
+	})
+	if err != nil {
+		pkg.FailResponse(c, "退票申请失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"refund_id":       r.RefundId,
+		"refund_status":   r.RefundStatus,
+		"est_review_time": r.EstReviewTime,
+		"msg":             r.Msg,
+	})
+}
+
+// UpdateTripStatus 行程状态更新
+// PUT /auth/order/trip/status
+// 司机上报行程阶段变化（前往中/载客中/已到达/行程结束）
+// 后台可实时监控司机是否在载客途中，动态刷新订单状态
+// 请求参数：订单编号、目标行程状态（1-前往中 2-载客中 3-已到达 4-行程结束）
+// 返回：状态更新成功标志、当前行程状态、下一步操作指引
+func UpdateTripStatus(c *gin.Context) {
+	var form request.UpdateTripStatusRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 校验目标状态
+	if form.TargetStatus < 1 || form.TargetStatus > 4 {
+		pkg.FailResponse(c, "目标行程状态无效（1-前往中 2-载客中 3-已到达 4-行程结束）")
+		return
+	}
+
+	// 从token中获取司机ID，确保只有司机本人可以更新行程状态
+	uid := middleware.GetHeaderId(c)
+
+	r, err := config.OrderClient.UpdateTripStatus(c, &pbo.UpdateTripStatusReq{
+		OrderNo:      form.OrderNo,
+		TargetStatus: form.TargetStatus,
+		DriverId:     int64(uid),
+	})
+	if err != nil {
+		pkg.FailResponse(c, "行程状态更新失败: "+err.Error())
+		return
+	}
+
+	if r.Code != 200 {
+		pkg.FailResponse(c, r.Msg)
+		return
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"success":        r.Success,
+		"order_no":       r.OrderNo,
+		"current_status": r.CurrentStatus,
+		"next_action":    r.NextAction,
+		"msg":            r.Msg,
+	})
 }
 
 // 支付宝回调

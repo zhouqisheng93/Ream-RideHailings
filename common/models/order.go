@@ -41,6 +41,12 @@ const (
 	ReDispatchReasonDriverTimeout  = 2 // 司机超时未接
 	ReDispatchReasonPassengerReq   = 3 // 乘客要求改派
 	ReDispatchReasonSystemDispatch = 4 // 系统调度
+
+	// 行程子状态（TripStatus）— 用于细化"行程中(order_status=2)"阶段
+	TripStatusHeading  = 1 // 前往中（司机接单后去接乘客）
+	TripStatusBoarding = 2 // 载客中（乘客已上车，前往目的地）
+	TripStatusArrived  = 3 // 已到达（司机已到达目的地，等待确认）
+	TripStatusFinished = 4 // 行程结束（确认完成，触发结算）
 )
 
 const (
@@ -68,6 +74,7 @@ type Order struct {
 	ActualPrice   float64 `gorm:"type:decimal(10,2);comment:实际价格" json:"actual_price"`
 	OrderStatus   int     `gorm:"type:int;comment:订单状态 1-待接单 2-行程中 3-已完成 4-已取消;index:idx_order_search,priority:2"`
 	PayStatus     int     `gorm:"type:int;comment:支付宝状态 1-待支付 2-已支付 3-取消支付"`
+	TripStatus    int     `gorm:"type:int;default:0;comment:行程子状态 0-未开始 1-前往中 2-载客中 3-已到达 4-行程结束" json:"trip_status"`
 	DepartureTime int64   `gorm:"type:bigint;comment:出行时间(Unix时间戳)" json:"departure_time"`
 	SpecialNeeds  string  `gorm:"type:varchar(500);comment:特殊需求" json:"special_needs"`
 }
@@ -266,4 +273,83 @@ func (o *Order) updateColumns(tx *gorm.DB, columns map[string]interface{}) error
 		return errors.New("订单不存在")
 	}
 	return tx.Debug().Model(&Order{}).Where("id = ?", o.ID).Updates(columns).Error
+}
+
+// UpdateTripStatus 更新行程子状态（司机上报行程阶段）
+// targetStatus: 1-前往中 2-载客中 3-已到达 4-行程结束
+// 状态只能逐级递增，不允许跳跃或回退
+func (o *Order) UpdateTripStatus(tx *gorm.DB, targetStatus int) error {
+	if o.ID == 0 {
+		return errors.New("订单不存在")
+	}
+	if o.OrderStatus != OrderStatusInTrip {
+		return fmt.Errorf("订单当前状态为%d，不允许更新行程子状态（仅行程中订单可操作）", o.OrderStatus)
+	}
+	if targetStatus < TripStatusHeading || targetStatus > TripStatusFinished {
+		return fmt.Errorf("行程子状态无效（取值1-4）")
+	}
+	// 状态只能递增
+	if targetStatus < o.TripStatus {
+		return fmt.Errorf("行程状态只能向前推进，当前为%d，目标为%d", o.TripStatus, targetStatus)
+	}
+	// 不允许原地踏步
+	if targetStatus == o.TripStatus {
+		return fmt.Errorf("行程状态已为%d，无需重复更新", o.TripStatus)
+	}
+	// 不允许跳跃（必须逐级推进）
+	if targetStatus > o.TripStatus+1 {
+		return fmt.Errorf("行程状态不允许跳跃，请先从%d更新到%d", o.TripStatus, o.TripStatus+1)
+	}
+
+	updateMap := map[string]interface{}{
+		"trip_status": targetStatus,
+	}
+
+	// 当目标状态为"行程结束"时，同步将订单主状态设为已完成
+	if targetStatus == TripStatusFinished {
+		updateMap["order_status"] = OrderStatusFinished
+	}
+
+	err := o.updateColumns(tx, updateMap)
+	if err != nil {
+		return err
+	}
+
+	o.TripStatus = targetStatus
+	if targetStatus == TripStatusFinished {
+		o.OrderStatus = OrderStatusFinished
+	}
+	return nil
+}
+
+// GetTripStatusDesc 行程子状态转中文描述
+func GetTripStatusDesc(status int) string {
+	switch status {
+	case TripStatusHeading:
+		return "前往中"
+	case TripStatusBoarding:
+		return "载客中"
+	case TripStatusArrived:
+		return "已到达"
+	case TripStatusFinished:
+		return "行程结束"
+	default:
+		return "未知状态"
+	}
+}
+
+// GetNextAction 获取下一步操作指引
+func GetNextAction(currentStatus int) string {
+	switch currentStatus {
+	case TripStatusHeading:
+		return "请到达乘客上车点后，更新为'载客中'"
+	case TripStatusBoarding:
+		return "请到达目的地后，更新为'已到达'"
+	case TripStatusArrived:
+		return "请确认行程结束后，更新为'行程结束'以触发结算"
+	case TripStatusFinished:
+		return "行程已结束，请等待乘客支付"
+	default:
+		return "请开始行程"
+	}
 }

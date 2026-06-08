@@ -349,6 +349,214 @@ message OrderDetailsResp {
 
   }
 
+message AliPayRefundReq {
+  string order_no = 1;//退款订单编号
+  float total = 2;//退款金额
+
+}
+
+message AliPayRefundResp {
+ string msg = 1;
+}
+
+  // 账单核对请求
+  message BillCheckReq {
+    string order_no = 1;  // 订单编号
+    int64 user_id = 2;    // 用户ID
+  }
+
+  // 账单差异反馈（争议上报）请求
+  message DisputeReportReq {
+    string order_no = 1;      // 订单编号
+    int64 driver_id = 2;      // 司机ID
+    int32 dispute_type = 3;   // 争议类型 1-里程偏差 2-时长偏差 3-费用计算错误 4-过路费争议 5-夜间费争议 6-其他
+    string description = 4;   // 争议描述
+  }
+
+  // 账单差异反馈（争议上报）响应
+  message DisputeReportResp {
+    int32 code = 1;            // 状态码 200-成功
+    string msg = 2;            // 状态描述
+    string ticket_no = 3;      // 争议工单编号
+    int32 status = 4;          // 受理状态 1-待处理 2-处理中 3-已解决 4-已驳回
+    string created_at = 5;     // 工单创建时间
+  }
+
+  // 账单核对请求
+//  message BillCheckReq {
+//    string order_no = 1;  // 订单编号
+//    int64 user_id = 2;    // 用户ID
+//  }
+
+  // 费用明细（用于账单核对展示）
+  message BillCheckItem {
+    string name = 1;    // 费用名称（如：起步价、里程费、时长费等）
+    double amount = 2;  // 费用金额
+    string desc = 3;    // 费用说明（如：3公里内起步价10元）
+  }
+
+  // 账单核对响应
+  message BillCheckResp {
+    string order_no = 1;                // 订单编号
+    int64 user_id = 2;                  // 用户ID
+    string start_address = 3;           // 行程起点
+    string end_address = 4;             // 行程终点
+    double start_lng = 5;               // 起点经度
+    double start_lat = 6;               // 起点纬度
+    double end_lng = 7;                 // 终点经度
+    double end_lat = 8;                 // 终点纬度
+    int32 distance = 9;                 // 实际行驶里程（米）
+    int32 duration = 10;                // 实际行驶时长（秒）
+    double estimate_price = 11;         // 预估价格
+    double actual_price = 12;           // 实际价格（应付金额）
+    double discount = 13;               // 折扣/优惠券抵扣金额
+    repeated BillCheckItem fee_items = 14; // 费用明细列表
+    int32 order_status = 15;            // 订单状态
+    int32 pay_status = 16;              // 支付状态
+    string created_at = 17;             // 下单时间
+    string finished_at = 18;            // 行程完成时间
+    double paid_amount = 19;            // 实付金额
+    string pay_type_desc = 20;          // 支付方式描述
+  }
+
+  // 购票预订请求
+  message PurchaseTicketReq {
+    string start_address = 1;   // 出发地
+    double start_lng = 2;       // 出发经度
+    double start_lat = 3;       // 出发纬度
+    string end_address = 4;     // 目的地
+    double end_lng = 5;         // 目的经度
+    double end_lat = 6;         // 目的纬度
+    int64 departure_time = 7;   // 发车时间(Unix时间戳)
+    int32 biz_type = 8;         // 业务类型 1-货车 2-顺风车
+    int32 ticket_type = 9;      // 票类型 1-单程 2-往返
+    string passenger_info = 10; // 乘客信息JSON（姓名、手机号等）
+    int64 user_id = 11;         // 用户ID
+  }
+
+  // 购票预订响应
+  message PurchaseTicketResp {
+    int32 code = 1;              // 状态码 200-成功
+    string msg = 2;              // 状态描述
+    string order_no = 3;         // 订单编号
+    string ticket_no = 4;        // 票号
+    double ticket_price = 5;     // 票价（支付项目经费）
+    int64 est_arrival_time = 6;  // 预计到达时间(Unix时间戳)
+    int32 ticket_status = 7;     // 票状态 1-未使用 2-已使用 3-已过期
+    string pay_url = 8;          // 支付链接（直接发起支付）
+  }
+
+  // 退票申请请求
+  message ApplyRefundReq {
+    string order_no = 1;      // 订单编号
+    int64 user_id = 2;        // 用户ID
+    int32 cancel_reason = 3;  // 取消原因 1-个人计划改变 2-司机未按时到达 3-司机联系不上 4-价格过高 5-误下单 6-其他
+    string refund_reason = 4; // 退款原因补充说明
+  }
+
+  // 退票申请响应
+  message ApplyRefundResp {
+    int32 code = 1;           // 状态码 200-成功
+    string msg = 2;           // 状态描述
+    int64 refund_id = 3;      // 退票申请记录ID
+    int32 refund_status = 4;  // 退款状态 1-待审核 2-审核中 3-已通过 4-退款中 5-退款成功 6-审核驳回 7-退款失败
+    string est_review_time = 5; // 预计审核完成时间
+  }
+
+  // 退款申请查询请求
+  message GetRefundStatusReq {
+    string order_no = 1; // 订单编号
+    int64 user_id = 2;   // 用户ID
+  }
+
+  // 退款申请查询响应
+  message GetRefundStatusResp {
+    int32 code = 1;            // 状态码 200-成功
+    string msg = 2;            // 状态描述
+    string order_no = 3;       // 订单编号
+    double refund_amount = 4;  // 退款金额
+    int32 refund_type = 5;     // 退款类型 1-全额退款 2-部分退款
+    int32 refund_status = 6;   // 退款状态 1-待审核 2-审核中 3-已通过 4-退款中 5-退款成功 6-审核驳回 7-退款失败
+    string refund_reason = 7;  // 退款原因描述
+    string refund_way = 8;     // 原路返还方式（支付宝/微信支付/银行卡等）
+    string refund_time = 9;    // 退款完成时间
+    string review_comment = 10; // 审核意见
+    string apply_time = 11;    // 申请时间
+    string est_review_time = 12; // 预计审核完成时间
+    int32 cancel_reason = 13;  // 取消原因枚举
+  }
+
+  // 用户订单列表请求（支持按状态筛选）
+  message GetUserOrderListReq {
+    int64 user_id = 1;       // 用户ID
+    int32 order_status = 2;  // 订单状态筛选 0-全部 1-待接单 2-进行中 3-已完成 4-已取消
+    int32 page = 3;          // 页码
+    int32 page_size = 4;     // 每页条数
+  }
+
+  // 用户订单列表响应
+  message GetUserOrderListResp {
+    int32 code = 1;                     // 状态码 200-成功
+    string msg = 2;                     // 状态描述
+    repeated OrderInfo orders = 3;      // 订单列表
+    int64 total = 4;                    // 总记录数
+    int32 page = 5;                     // 当前页码
+    int32 page_size = 6;                // 每页条数
+  }
+
+  // 司机收益发票查询请求
+  message DriverBillListReq {
+    int64 driver_id = 1;   // 司机ID
+    string date_range = 2; // 日期范围类型 day/week/month
+    string start_date = 3; // 起始日期 2006-01-02
+    string end_date = 4;   // 截止日期 2006-01-02
+    int32 page = 5;        // 页码
+    int32 page_size = 6;   // 每页条数
+  }
+
+  // 司机交易记录条目
+  message DriverBillItem {
+    string order_no = 1;          // 订单号
+    double amount = 2;            // 订单金额（司机收入）
+    double platform_fee = 3;      // 平台抽成
+    double driver_income = 4;     // 司机实收
+    string finish_time = 5;       // 订单完成时间
+    int32 settle_status = 6;      // 结算状态 1-待结算 2-已结算 3-结算失败
+    string settle_status_desc = 7; // 结算状态中文描述
+    string start_address = 8;     // 起点
+    string end_address = 9;       // 终点
+  }
+
+  // 司机收益发票查询响应
+  message DriverBillListResp {
+    int32 code = 1;                   // 状态码 200-成功
+    string msg = 2;                   // 状态描述
+    repeated DriverBillItem list = 3; // 交易记录列表
+    int64 total = 4;                  // 总记录数
+    double total_income = 5;          // 期间总收入
+    double total_fee = 6;             // 期间总平台抽成
+    double total_amount = 7;          // 期间总流水
+    int32 page = 8;                   // 当前页码
+    int32 page_size = 9;              // 每页条数
+  }
+
+  // 行程状态更新请求
+  message UpdateTripStatusReq {
+    string order_no = 1;      // 订单编号
+    int32 target_status = 2;  // 目标行程状态 1-前往中 2-载客中 3-已到达 4-行程结束
+    int64 driver_id = 3;      // 司机ID
+  }
+
+  // 行程状态更新响应
+  message UpdateTripStatusResp {
+    int32 code = 1;            // 状态码 200-成功
+    string msg = 2;            // 状态描述
+    bool success = 3;          // 状态更新成功标志
+    string order_no = 4;       // 订单编号
+    int32 current_status = 5;  // 当前行程状态
+    string next_action = 6;    // 下一步操作指引
+  }
+
   service Order {
   rpc OrderPassengerAdd(OrderPassengerAddReq) returns (OrderPassengerAddResp);//乘客下单
   // 预估价格
@@ -381,5 +589,23 @@ message OrderDetailsResp {
       rpc CreateComment(CreateCommentReq) returns (CreateCommentResp);
   rpc GetComments(GetCommentsReq) returns (GetCommentsResp);
   // 订单改派
-      rpc ReDispatchOrder(ReDispatchOrderReq) returns (ReDispatchOrderResp);
+    rpc ReDispatchOrder(ReDispatchOrderReq) returns (ReDispatchOrderResp);
+    //支付宝退款接口
+    rpc AliPayRefund(AliPayRefundReq) returns (AliPayRefundResp);
+    // 账单核对
+    rpc BillCheck(BillCheckReq) returns (BillCheckResp);
+    // 账单差异反馈（争议上报）
+    rpc DisputeReport(DisputeReportReq) returns (DisputeReportResp);
+    // 购票预订
+    rpc PurchaseTicket(PurchaseTicketReq) returns (PurchaseTicketResp);
+    // 退票申请
+    rpc ApplyRefund(ApplyRefundReq) returns (ApplyRefundResp);
+    // 退款申请查询
+    rpc GetRefundStatus(GetRefundStatusReq) returns (GetRefundStatusResp);
+    // 用户订单历史记录（支持按状态筛选）
+    rpc GetUserOrderList(GetUserOrderListReq) returns (GetUserOrderListResp);
+    // 司机收益发票查询
+    rpc DriverBillList(DriverBillListReq) returns (DriverBillListResp);
+    // 行程状态更新（司机上报行程阶段：前往中/载客中/已到达/行程结束）
+    rpc UpdateTripStatus(UpdateTripStatusReq) returns (UpdateTripStatusResp);
 }

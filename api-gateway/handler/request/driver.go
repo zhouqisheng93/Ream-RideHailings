@@ -38,7 +38,7 @@ type CarRegisterRequest struct {
 	DriverId int    `form:"driver_id"  json:"driver_id"  binding:"required"`
 	PlateNo  string `form:"plate_no"   json:"plate_no"   binding:"required"`
 	CarBrand string `form:"car_brand"  json:"car_brand"  binding:"required"`
-	CarModel string `form:"car_model"  json:"car_model"  binding:"required"`
+	CarModel string `form:"car_model"  json:"car_model"`
 	CarColor string `form:"car_color"  json:"car_color"`
 	CarYear  int    `form:"car_year"   json:"car_year"`
 	SeatNum  int    `form:"seat_num"   json:"seat_num"`
@@ -61,4 +61,30 @@ type ComplianceStatusRequest struct {
 type TriggerRemindRequest struct {
 	Scope    string `json:"scope"     binding:"required"` // all:全量扫描, driver:指定司机
 	DriverId int    `json:"driver_id"`                    // scope=driver时必填
+}
+
+// ==================== 司机路线变更通知（update_driver_route_notification） ====================
+
+// DriverRouteNotificationRequest 司机路线变更通知请求
+// 类型：司机端核心功能接口
+// 功能：实时向司机提供最新的路线变更建议，防止误入积水区
+type DriverRouteNotificationRequest struct {
+	DriverId     int64   `form:"driver_id"  json:"driver_id" binding:"required"`         // 驾驶员ID（必填）
+	CurrentLng   float64 `form:"current_lng"  json:"current_lng" binding:"required"`     // 当前经度（必填，GCJ-02坐标系）
+	CurrentLat   float64 `form:"current_lat"  json:"current_lat" binding:"required"`     // 当前纬度（必填）
+	ObstacleType string  `form:"obstacle_type"  json:"obstacle_type" binding:"required"` // 障碍物类型：accident/flooding/roadwork/closure
+	City         string  `form:"city"  json:"city" binding:"required"`                   // 所在城市（必填，如"深圳市"）
+}
+
+// ==================== 紧急标准验证（verify_emergency_standards） ====================
+
+// EmergencyVerifyRequest 紧急标准验证请求
+// 类型：司机端安全验证接口
+// 功能：在极端天气下强制核验车辆及权限
+type EmergencyVerifyRequest struct {
+	DriverId               int64  `form:"driver_id"  json:"driver_id" binding:"required"`                    // 驾驶员ID（必填）
+	VehicleDriveType       string `form:"vehicle_drive_type" json:"vehicle_drive_type" binding:"required"`   // 车辆驱动类型：4WD/FWD/RWD（必填）
+	EmergencySuppliesReady bool   `form:"emergency_supplies_ready" json:"emergency_supplies_ready"`          // 应急物资是否储备（必填）
+	WeatherAlertLevel      string `form:"weather_alert_level" json:"weather_alert_level" binding:"required"` // 天气预警等级：red/orange/yellow（必填）
+	City                   string `form:"city" json:"city" binding:"required"`                               // 所在城市（必填）
 }

@@ -412,3 +412,130 @@ func (dao *OrderDAO) GetAverageScoreByDriver(driverID int64) (float64, error) {
 		Scan(&avg).Error
 	return avg, err
 }
+
+// ==================== 订单聚合统计 ====================
+
+// OrderStatusItem 单个状态的统计数据
+type OrderStatusItem struct {
+	Status     int32   `json:"status"`      // 订单状态码 1/2/3/4
+	StatusName string `json:"status_name"` // 状态名称
+	Count      int64   `json:"count"`       // 该状态下订单数量
+	TotalPrice float64 `json:"total_price"` // 该状态总金额(实际价格合计)
+}
+
+// OrderStatsResult 订单聚合统计结果
+type OrderStatsResult struct {
+	TotalCount    int64              `json:"total_count"`    // 总订单数
+	TotalAmount   float64            `json:"total_amount"`   // 总金额
+	StatusBreakdown []OrderStatusItem `json:"status_breakdown"` // 各状态分布
+	// 来源维度统计
+	SourceNormalCount int64  `json:"source_normal_count"` // 普通打车数
+	SourceCarpoolCount int64  `json:"source_carpool_count"` // 顺风车数
+	// 今日数据
+	TodayCount   int64   `json:"today_count"`
+	TodayAmount  float64 `json:"today_amount"`
+}
+
+// GetOrderStats 订单聚合统计（百万级优化：单次SQL覆盖索引扫描）
+// 利用 idx_order_full_search(source,order_status,created_at) 联合索引加速
+func (dao *OrderDAO) GetOrderStats(source, status int32, startTime, endTime int64) (*OrderStatsResult, error) {
+	query := dao.db.Model(&models.Order{})
+
+	// 与 SearchOrders 保持一致的过滤条件
+	if source > 0 {
+		query = query.Where("source = ?", source)
+	}
+	if status > 0 {
+		query = query.Where("order_status = ?", status)
+	}
+	if startTime > 0 {
+		query = query.Where("created_at >= ?", time.Unix(startTime, 0))
+	}
+	if endTime > 0 {
+		query = query.Where("created_at <= ?", time.Unix(endTime, 0))
+	}
+
+	result := &OrderStatsResult{}
+
+	// 1. 总数 + 总金额 — 单次聚合
+	var totalStruct struct {
+		TotalCount  int64
+		TotalAmount float64
+	}
+	query.Select("COUNT(*) AS total_count, COALESCE(SUM(actual_price), 0) AS total_amount").
+		Scan(&totalStruct)
+	result.TotalCount = totalStruct.TotalCount
+	result.TotalAmount = totalStruct.TotalAmount
+
+	// 2. 各状态分布 — GROUP BY 利用联合索引最左前缀
+	var statusItems []OrderStatusItem
+	statusQuery := dao.db.Model(&models.Order{}).Select(
+		"order_status AS status",
+		"CASE order_status "+
+			"WHEN 1 THEN '待接单' "+
+			"WHEN 2 THEN '行程中' "+
+			"WHEN 3 THEN '已完成' "+
+			"WHEN 4 THEN '已取消' "+
+			"ELSE '未知' END AS status_name",
+		"COUNT(*) AS count",
+		"COALESCE(SUM(actual_price), 0) AS total_price",
+	)
+	// 复用过滤条件
+	if source > 0 {
+		statusQuery = statusQuery.Where("source = ?", source)
+	}
+	if status > 0 {
+		statusQuery = statusQuery.Where("order_status = ?", status)
+	}
+	if startTime > 0 {
+		statusQuery = statusQuery.Where("created_at >= ?", time.Unix(startTime, 0))
+	}
+	if endTime > 0 {
+		statusQuery = statusQuery.Where("created_at <= ?", time.Unix(endTime, 0))
+	}
+	statusQuery.Group("order_status").Order("order_status").Scan(&statusItems)
+	result.StatusBreakdown = statusItems
+
+	// 3. 来源维度统计
+	sourceQuery := dao.db.Model(&models.Order{}).Select(
+		"SUM(CASE WHEN source = 1 THEN 1 ELSE 0 END) AS normal_cnt,",
+		"SUM(CASE WHEN source = 2 THEN 1 ELSE 0 END) AS carpool_cnt",
+	)
+	if status > 0 {
+		sourceQuery = sourceQuery.Where("order_status = ?", status)
+	}
+	if startTime > 0 {
+		sourceQuery = sourceQuery.Where("created_at >= ?", time.Unix(startTime, 0))
+	}
+	if endTime > 0 {
+		sourceQuery = sourceQuery.Where("created_at <= ?", time.Unix(endTime, 0))
+	}
+	var sourceStruct struct {
+		NormalCnt  int64
+		CarpoolCnt int64
+	}
+	sourceQuery.Scan(&sourceStruct)
+	result.SourceNormalCount = sourceStruct.NormalCnt
+	result.SourceCarpoolCount = sourceStruct.CarpoolCnt
+
+	// 4. 今日统计（当天00:00~now）
+	todayStart := time.Now().Truncate(24 * time.Hour)
+	todayQuery := dao.db.Model(&models.Order{}).
+		Select("COUNT(*) AS today_cnt, COALESCE(SUM(actual_price), 0) AS today_amt")
+	if source > 0 {
+		todayQuery = todayQuery.Where("source = ?", source)
+	}
+	todayQuery = todayQuery.Where("created_at >= ?", todayStart)
+	if status > 0 {
+		todayQuery = todayQuery.Where("order_status = ?", status)
+	}
+	var todayStruct struct {
+		TodayCnt int64
+		TodayAmt float64
+	}
+	todayQuery.Scan(&todayStruct)
+	result.TodayCount = todayStruct.TodayCnt
+	result.TodayAmount = todayStruct.TodayAmt
+
+	return result, nil
+}

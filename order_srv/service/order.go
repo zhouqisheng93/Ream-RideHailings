@@ -14,7 +14,6 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
-	"taxi25k/common/pkg/consts"
 	pbs "taxi25k/common/proto/map"
 	"taxi25k/order_srv/dao"
 
@@ -23,35 +22,6 @@ import (
 	"time"
 
 	pbo "taxi25k/common/proto/order"
-)
-
-// 预定义哨兵错误，避免每次调用 errors.New 分配新 error 对象
-var (
-	ErrInvalidUserId            = errors.New("用户ID不合法")
-	ErrInvalidOrderNo           = errors.New("订单号不能为空")
-	ErrStartAddressEmpty        = errors.New("出发地不能为空")
-	ErrInvalidCoordinates       = errors.New("经纬度不合法")
-	ErrInvalidDistanceOrDur     = errors.New("里程或时长不合法")
-	ErrSnowFailed               = errors.New("订单号生成失败")
-	ErrOrderAddFailed           = errors.New("订单添加失败，请稍后重试")
-	ErrMapClientNotInit         = errors.New("mapClient 未初始化")
-	ErrAmapNotInit              = errors.New("amap 客户端未初始化")
-	ErrParamIncomplete          = errors.New("参数不全：userId、起点、终点不能为空")
-	ErrQueryOngoingFailed       = errors.New("查询进行中订单失败")
-	ErrQueryTotalFailed         = errors.New("查询订单总数失败")
-	ErrQueryHistoryFailed       = errors.New("查询历史订单失败")
-	ErrOrderNotFound            = errors.New("订单不存在")
-	ErrOnlyPassenger            = errors.New("只有乘客可以发布行程")
-	ErrStartAddrParseFail       = errors.New("起点地址解析失败")
-	ErrEndAddrParseFail         = errors.New("终点地址解析失败")
-	ErrOrderDetailQueryFail     = errors.New("订单详细查询失败")
-	ErrOrderInfoEmpty           = errors.New("订单信息不能为空")
-	ErrInvalidCommentRole       = errors.New("评价角色无效（1-乘客评价司机, 2-司机评价乘客）")
-	ErrInvalidScore             = errors.New("评分必须在1-5之间")
-	ErrOnlyFinishedCanComment   = errors.New("仅已完成订单可以评价")
-	ErrIdempotencyKeyEmpty      = errors.New("幂等键（idempotency_key）不能为空")
-	ErrCancelReasonInvalid      = errors.New("取消原因无效（取值1-6）")
-	ErrReDispatchReasonInvalid  = errors.New("改派原因无效（取值1-4）")
 )
 
 // 定义空接口
@@ -79,21 +49,21 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 		乘客下单接口：校验请求参数、生成订单号、计算预估价格、开启事务创建订单
 	*/
 	if r.UserId <= 0 {
-		return nil, ErrInvalidUserId
+		return nil, errors.New("用户ID不合法")
 	}
 	if r.StatusAddress == "" {
-		return nil, ErrStartAddressEmpty
+		return nil, errors.New("出发地不能为空")
 	}
 	if r.StartLng < -180 || r.StartLng > 180 || r.StartLat < -90 || r.StartLat > 90 {
-		return nil, ErrInvalidCoordinates
+		return nil, errors.New("经纬度不合法")
 	}
 	if r.Distance <= 0 || r.Duration <= 0 {
-		return nil, ErrInvalidDistanceOrDur
+		return nil, errors.New("里程或时长不合法")
 	}
 
 	orderNo := pkg.Snow()
 	if orderNo == 0 {
-		return nil, ErrSnowFailed
+		return nil, errors.New("订单号生成失败")
 	}
 
 	// 预计算 orderNo 的字符串表示，避免重复 strconv.FormatInt 调用（每个创建 3 次）
@@ -145,14 +115,14 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 	estimatePrice -= discount
 
 	fareCfg := pkg.FareConfig{
-		BasePrice: 10.0,
-		BaseKM:    3.0,
-		PerKM:     2.0,
-		MinPrice:  12.0,
+		BasePrice: 10.0, // 起步价10元
+		BaseKM:    3.0,  // 前3公里
+		PerKM:     2.0,  // 每公里2元
+		MinPrice:  12.0, // 最低12元
 	}
 	estimatePrice = pkg.CalcFare(float64(r.Distance), fareCfg)
 	order := models.Order{
-		OrderNo:       orderNoStr,
+		OrderNo:       strconv.FormatInt(orderNo, 10),
 		UserId:        int(r.UserId),
 		StatusAddress: r.StatusAddress,
 		StartLng:      float64(r.StartLng),
@@ -169,13 +139,13 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 	})
 	if err != nil {
 		log.Printf("订单事务提交失败：orderNo=%v, err=%v", orderNo, err)
-		return nil, ErrOrderAddFailed
+		return nil, errors.New("订单添加失败，请稍后重试")
 	}
 
 	log.Printf("乘客下单成功：orderNo=%v, userId=%d", orderNo, order.UserId)
 
 	orderCart := models.OrderCartDate{
-		OrderNo:       orderNoStr,
+		OrderNo:       strconv.FormatInt(orderNo, 10),
 		UserId:        int(r.UserId),
 		StatusAddress: r.StatusAddress,
 		StartLng:      float64(r.StartLng),
@@ -189,7 +159,7 @@ func (s *Service) OrderPassengerAdd(ctx context.Context, r *pbo.OrderPassengerAd
 
 	return &pbo.OrderPassengerAddResp{
 		Msg:           "乘客下单成功",
-		OrderNo:       orderNoStr,
+		OrderNo:       strconv.FormatInt(orderNo, 10),
 		OrderStatus:   1,
 		EstimatePrice: float32(estimatePrice),
 	}, nil
@@ -213,14 +183,14 @@ func (s *Service) EstimatePrice(ctx context.Context, r *pbo.EstimatePriceReq) (*
 // CreateOrder 创建订单
 func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.CreateOrderResp, error) {
 	if s.mapClient == nil {
-		return nil, ErrMapClientNotInit
+		return nil, errors.New("mapClient 未初始化")
 	}
 	if s.Amap == nil {
-		return nil, ErrAmapNotInit
+		return nil, errors.New("amap 客户端未初始化")
 	}
 	// 1. 参数校验
 	if r.UserId == 0 || r.StartAddress == "" || r.EndAddress == "" {
-		return nil, ErrParamIncomplete
+		return nil, errors.New("参数不全：userId、起点、终点不能为空")
 	}
 
 	// 2. 起点地址转经纬度（调用高德）
@@ -241,8 +211,8 @@ func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.
 	originStr := strconv.FormatFloat(startLng, 'f', 6, 64) + "," + strconv.FormatFloat(startLat, 'f', 6, 64)
 	destStr := strconv.FormatFloat(endLng, 'f', 6, 64) + "," + strconv.FormatFloat(endLat, 'f', 6, 64)
 	routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
-		Origin:      originStr,
-		Destination: destStr,
+		Origin:      fmt.Sprintf("%f,%f", startLng, startLat),
+		Destination: fmt.Sprintf("%f,%f", endLng, endLat),
 	})
 	if err != nil {
 		log.Printf("路线规划失败：%v", err)
@@ -261,8 +231,7 @@ func (s *Service) CreateOrder(ctx context.Context, r *pbo.CreateOrderReq) (*pbo.
 	price := pkg.CalcFare(distanceKM, cfg)
 
 	// 6. 生成订单号（时间戳+随机数）
-	now := time.Now().UnixNano()
-	orderNo := "ORD" + strconv.FormatInt(now, 10) + strconv.Itoa(100000+int(now%900000))
+	orderNo := fmt.Sprintf("ORD%d%06d", time.Now().UnixNano(), 100000+time.Now().UnixNano()%900000)
 
 	data := models.Order{
 		OrderNo:       orderNo,
@@ -303,10 +272,10 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 	var list []models.Order
 	err := config.DB.Where("user_id = ? AND order_status IN (1,2)", r.UserId).Find(&list).Error
 	if err != nil {
-		return nil, ErrQueryOngoingFailed
+		return nil, errors.New("查询进行中订单失败")
 	}
 
-	orders := make([]*pbo.OrderInfo, 0, len(list))
+	var orders []*pbo.OrderInfo
 	for _, o := range list {
 		endLng := strconv.FormatFloat(o.EngLng, 'f', 6, 64)
 		endLat := strconv.FormatFloat(o.EngLat, 'f', 6, 64)
@@ -320,8 +289,8 @@ func (s *Service) GetOngoingOrders(ctx context.Context, r *pbo.GetOngoingOrdersR
 			EndAddress:    o.EndAddress,
 			StartLng:      o.StartLng,
 			StartLat:      o.StartLat,
-			EndLng:        endLng,
-			EndLat:        endLat,
+			EndLng:        strconv.FormatFloat(o.EngLng, 'f', 6, 64),
+			EndLat:        strconv.FormatFloat(o.EngLat, 'f', 6, 64),
 			Distance:      int32(o.Distance),
 			Duration:      int32(o.Duration),
 			Source:        int32(o.Source),
@@ -348,7 +317,7 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 	var order models.Order
 	err := config.DB.Where("order_no = ?", r.OrderNo).First(&order).Error
 	if err != nil {
-		return nil, ErrOrderNotFound
+		return nil, errors.New("订单不存在")
 	}
 
 	endLngStr := strconv.FormatFloat(order.EngLng, 'f', 6, 64)
@@ -363,8 +332,8 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 			StartLng:      order.StartLng,
 			StartLat:      order.StartLat,
 			EndAddress:    order.EndAddress,
-			EndLng:        endLngStr,
-			EndLat:        endLatStr,
+			EndLng:        strconv.FormatFloat(order.EngLng, 'f', 6, 64),
+			EndLat:        strconv.FormatFloat(order.EngLat, 'f', 6, 64),
 			EstimatePrice: order.EstimatePrice,
 			ActualPrice:   order.ActualPrice,
 			OrderStatus:   int32(order.OrderStatus),
@@ -423,7 +392,7 @@ func (s *Service) GetOrderDetail(ctx context.Context, r *pbo.GetOrderDetailReq) 
 		createdAt time.Time
 		log       *pbo.StatusChangeLog
 	}
-	entries := make([]statusEntry, 0, len(idempotencyLogs)+len(reDispatchRecords))
+	var entries []statusEntry
 
 	// 从幂等审计日志提取
 	for _, logEntry := range idempotencyLogs {
@@ -511,7 +480,7 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 	query := config.DB.Model(&models.Order{}).Where("user_id = ? AND order_status IN (3,4)", r.UserId)
 	err := query.Count(&total).Error
 	if err != nil {
-		return nil, ErrQueryTotalFailed
+		return nil, errors.New("查询订单总数失败")
 	}
 
 	err = query.
@@ -520,10 +489,10 @@ func (s *Service) GetHistoryOrders(ctx context.Context, r *pbo.GetHistoryOrdersR
 		Limit(int(r.PageSize)).
 		Find(&list).Error
 	if err != nil {
-		return nil, ErrQueryHistoryFailed
+		return nil, errors.New("查询历史订单失败")
 	}
 
-	orders := make([]*pbo.OrderInfo, 0, len(list))
+	var orders []*pbo.OrderInfo
 	for _, o := range list {
 		endLng := strconv.FormatFloat(o.EngLng, 'f', 6, 64)
 		endLat := strconv.FormatFloat(o.EngLat, 'f', 6, 64)
@@ -599,16 +568,16 @@ func (s *Service) CompleteOrder(ctx context.Context, r *pbo.CompleteOrderReq) (*
 // @produce 行程发布响应（发布结果、订单号）
 // @return error 业务错误信息（起点地址解析失败/终点地址解析失败/订单创建失败）
 func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) (*pbo.CommonResponse, error) {
-	role, ok := ctx.Value("role").(int)
-	if !ok || role != consts.RolePassenger {
-		return nil, ErrOnlyPassenger
-	}
+	//role, ok := ctx.Value("role").(int)
+	//if !ok || role != consts.RolePassenger {
+	//	return nil, errors.New("只有乘客可以发布行程")
+	//}
 	// 1. 解析起点地址为经纬度
 	startLng, startLat, err := s.Amap.GeoCode(req.StartPoint.Desc, "")
 	fmt.Println(startLng, startLat, err)
 	if err != nil {
 
-		return nil, ErrStartAddrParseFail
+		return nil, errors.New("起点地址解析失败")
 	}
 
 	// 2. 解析终点地址为经纬度（这里的err已经声明过，不能再用 :=）
@@ -616,21 +585,19 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 	fmt.Println(endLng, endLat)
 	if err != nil {
 
-		return nil, ErrEndAddrParseFail
+		return nil, errors.New("终点地址解析失败")
 	}
 
-	// 3. 生成订单号
-	originStr := strconv.FormatFloat(startLng, 'f', 6, 64) + "," + strconv.FormatFloat(startLat, 'f', 6, 64)
-	destStr := strconv.FormatFloat(endLng, 'f', 6, 64) + "," + strconv.FormatFloat(endLat, 'f', 6, 64)
+	// 3. 生成订单号（修正 fmt.Sprintf 语法）
 	routeResp, err := s.mapClient.RoutePlan(ctx, &pbs.RoutePlanReq{
-		Origin:      originStr,
-		Destination: destStr,
+		Origin:      fmt.Sprintf("%f,%f", startLng, startLat),
+		Destination: fmt.Sprintf("%f,%f", endLng, endLat),
 	})
 	if err != nil {
 		log.Printf("路线规划失败：%v", err)
 		return nil, fmt.Errorf("路线规划失败：%w", err)
 	}
-	orderNo := "TRIP" + strconv.FormatInt(time.Now().Unix(), 10)
+	orderNo := fmt.Sprintf("TRIP%d", time.Now().Unix())
 	// 4. 计价：算预估价格
 	distanceKM := float64(routeResp.Distance) / 1000.0 // 米转公里
 	durationMin := float64(routeResp.Duration) / 60.0  // 秒转分钟
@@ -676,7 +643,7 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 func (s *Service) FinancialControl(ctx context.Context, r *pbo.FinancialControlReq) (*pbo.FinancialControlResp, error) {
 	findOrder := models.Order{}
 	list := findOrder.FindOrder(config.DB, r)
-	plist := make([]*pbo.FinancialControlData, 0, len(list))
+	plist := []*pbo.FinancialControlData{}
 	fmt.Println(list)
 	for _, v := range list {
 		pone := pbo.FinancialControlData{
@@ -705,7 +672,7 @@ func (s *Service) OrderDetails(ctx context.Context, r *pbo.OrderDetailsReq) (*pb
 	findOrderDetails := models.Order{}
 	err := findOrderDetails.FindOrderDetails(config.DB, r.OrderNo)
 	if err != nil {
-		return nil, ErrOrderDetailQueryFail
+		return nil, errors.New("订单详细查询失败")
 	}
 	return &pbo.OrderDetailsResp{
 		OrderNo:       findOrderDetails.OrderNo,
@@ -727,13 +694,13 @@ func (s *Service) OrderDetails(ctx context.Context, r *pbo.OrderDetailsReq) (*pb
 // yxy 6-1
 func (s *Service) CreateComment(ctx context.Context, req *pbo.CreateCommentReq) (*pbo.CreateCommentResp, error) {
 	if req.OrderId <= 0 && req.OrderNo == "" {
-		return &pbo.CreateCommentResp{Code: 500, Msg: ErrOrderInfoEmpty.Error()}, nil
+		return &pbo.CreateCommentResp{Code: 500, Msg: "订单信息不能为空"}, nil
 	}
 	if req.Role != 1 && req.Role != 2 {
-		return &pbo.CreateCommentResp{Code: 500, Msg: ErrInvalidCommentRole.Error()}, nil
+		return &pbo.CreateCommentResp{Code: 500, Msg: "评价角色无效（1-乘客评价司机, 2-司机评价乘客）"}, nil
 	}
 	if req.Score < 1 || req.Score > 5 {
-		return &pbo.CreateCommentResp{Code: 500, Msg: ErrInvalidScore.Error()}, nil
+		return &pbo.CreateCommentResp{Code: 500, Msg: "评分必须在1-5之间"}, nil
 	}
 
 	// 校验订单存在且已完成
@@ -745,10 +712,10 @@ func (s *Service) CreateComment(ctx context.Context, req *pbo.CreateCommentReq) 
 		tx = tx.Where("order_no = ?", req.OrderNo)
 	}
 	if err := tx.First(&order).Error; err != nil {
-		return &pbo.CreateCommentResp{Code: 500, Msg: ErrOrderNotFound.Error()}, nil
+		return &pbo.CreateCommentResp{Code: 500, Msg: "订单不存在"}, nil
 	}
 	if order.OrderStatus != models.OrderStatusFinished {
-		return &pbo.CreateCommentResp{Code: 500, Msg: ErrOnlyFinishedCanComment.Error()}, nil
+		return &pbo.CreateCommentResp{Code: 500, Msg: "仅已完成订单可以评价"}, nil
 	}
 
 	// 保存评价
@@ -839,17 +806,17 @@ func (s *Service) GetComments(ctx context.Context, req *pbo.GetCommentsReq) (*pb
 // @return error 业务错误信息（订单号为空/无权限/状态不允许/取消失败）
 func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.CancelOrderResp, error) {
 	if r.OrderNo == "" {
-		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: ErrInvalidOrderNo.Error()}, nil
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "订单号不能为空"}, nil
 	}
 	if r.UserId <= 0 {
-		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: ErrInvalidUserId.Error()}, nil
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "用户ID不合法"}, nil
 	}
 	if r.IdempotencyKey == "" {
-		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: ErrIdempotencyKeyEmpty.Error()}, nil
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "幂等键（idempotency_key）不能为空"}, nil
 	}
 	// 取消原因校验：1-6
 	if r.CancelReason < 1 || r.CancelReason > 6 {
-		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: ErrCancelReasonInvalid.Error()}, nil
+		return &pbo.CancelOrderResp{Success: false, Code: 400, Msg: "取消原因无效（取值1-6）"}, nil
 	}
 
 	dao := dao.NewOrderDAO(config.DB)
@@ -895,16 +862,16 @@ func (s *Service) CancelOrder(ctx context.Context, r *pbo.CancelOrderReq) (*pbo.
 // @return error 业务错误信息
 func (s *Service) ReDispatchOrder(ctx context.Context, r *pbo.ReDispatchOrderReq) (*pbo.ReDispatchOrderResp, error) {
 	if r.OrderNo == "" {
-		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: ErrInvalidOrderNo.Error()}, nil
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "订单号不能为空"}, nil
 	}
 	if r.UserId <= 0 {
-		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: ErrInvalidUserId.Error()}, nil
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "用户ID不合法"}, nil
 	}
 	if r.IdempotencyKey == "" {
-		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: ErrIdempotencyKeyEmpty.Error()}, nil
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "幂等键（idempotency_key）不能为空"}, nil
 	}
 	if r.Reason < 1 || r.Reason > 4 {
-		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: ErrReDispatchReasonInvalid.Error()}, nil
+		return &pbo.ReDispatchOrderResp{Success: false, Code: 400, Msg: "改派原因无效（取值1-4）"}, nil
 	}
 
 	orderDAO := dao.NewOrderDAO(config.DB)

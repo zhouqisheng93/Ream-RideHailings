@@ -383,7 +383,7 @@ func (s *Service) TripShare(ctx context.Context, r *pb.TripShareReq) (*pb.TripSh
 
 	// 2. 查询司机信息
 	var driver models.Driver
-	if err := config.DB.Where("id = ?", order.DriverId).First(&driver).Error; err != nil {
+	if err := config.DB.Where("id = ?", order.DriverId).Find(&driver).Error; err != nil {
 		return &pb.TripShareResp{Success: false, Message: "司机信息查询失败"}, nil
 	}
 
