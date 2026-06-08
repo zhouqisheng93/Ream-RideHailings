@@ -3,22 +3,18 @@ package service
 import (
 	"context"
 	"errors"
-	"strconv"
-	"taxi25k/common/pkg"
-	"taxi25k/common/pkg/consts"
-
-	"gorm.io/gorm"
-
-	"taxi25k/common/models"
+	"fmt"
+	"time"
 
 	"taxi25k/common/config"
-	pbp "taxi25k/common/proto/personnel"
+	"taxi25k/common/models"
+	"taxi25k/common/pkg/consts"
 
+	pbp "taxi25k/common/proto/personnel"
 	"taxi25k/personnel-srv/dao"
-	"time"
 )
 
-// PersonnelService 人员管理微服务
+// PersonnelService 人员管理微服务（乘客端+司机端）
 type PersonnelService struct {
 	pbp.UnimplementedPersonnelServer
 	dao *dao.PersonnelDAO
@@ -31,65 +27,15 @@ func NewPersonnelService() *PersonnelService {
 	}
 }
 
-// ===================== 基础接口 =====================
+// ===================== 健康检查 =====================
 
 func (s *PersonnelService) Greet(ctx context.Context, req *pbp.StreamReq) (*pbp.StreamResp, error) {
 	return &pbp.StreamResp{Greet: "personnel service running"}, nil
 }
 
-// ===================== 司机列表 =====================
-
-// ListDrivers 司机列表查询（支持关键字搜索、按类型/状态过滤、分页）
-func (s *PersonnelService) ListDrivers(ctx context.Context, req *pbp.ListDriversReq) (*pbp.ListDriversResp, error) {
-	page := int(req.Page)
-	pageSize := int(req.PageSize)
-	if page <= 0 {
-		page = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	list, total, err := s.dao.ListDrivers(req.Keyword, req.DriverType, req.OnlineStatus, page, pageSize)
-	if err != nil {
-		return nil, errors.New("查询司机列表失败")
-	}
-
-	// 批量查询司机扩展信息
-	var ids []uint
-	for _, p := range list {
-		ids = append(ids, p.ID)
-	}
-	driverMap, _ := s.dao.GetDriverDetailsByPersonnelIDs(ids)
-
-	items := make([]*pbp.DriverItem, 0, len(list))
-	for _, p := range list {
-		item := &pbp.DriverItem{
-			Id:           int64(p.ID),
-			Name:         p.Name,
-			Phone:        p.Phone,
-			Score:        5.0,
-			RegisterTime: p.CreatedAt.Format(time.RFC3339),
-		}
-		if de, ok := driverMap[p.ID]; ok {
-			item.DriverType = de.DriverType
-			item.OnlineStatus = de.OnlineStatus
-			item.Score = de.Score
-		}
-		items = append(items, item)
-	}
-
-	return &pbp.ListDriversResp{
-		Code:    200,
-		Message: "列表查询成功",
-		List:    items,
-		Total:   total,
-	}, nil
-}
-
 // ===================== 人员详情 =====================
 
-// GetPersonnelDetail 获取人员详情（含角色列表，司机联动展示车辆信息）
+// GetPersonnelDetail 获取人员详情（含角色列表，司机联动车辆信息，乘客联动偏好+常用地址）
 func (s *PersonnelService) GetPersonnelDetail(ctx context.Context, req *pbp.GetPersonnelDetailReq) (*pbp.GetPersonnelDetailResp, error) {
 	if req.Id <= 0 {
 		return nil, errors.New("人员ID不能为空")
@@ -97,347 +43,321 @@ func (s *PersonnelService) GetPersonnelDetail(ctx context.Context, req *pbp.GetP
 
 	p, err := s.dao.GetPersonnelByID(req.Id)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("人员不存在")
-		}
 		return nil, errors.New("查询人员失败")
+	}
+	if p == nil {
+		return nil, errors.New("人员不存在")
 	}
 
 	roleTypes, _ := s.dao.GetRoleTypesByPersonnelID(p.ID)
 
-	info := &pbp.PersonnelInfo{
-		Id:        int64(p.ID),
-		UserNo:    p.UserNo,
-		Name:      p.Name,
-		Phone:     p.Phone,
-		IdCard:    p.IDCard,
-		Status:    int32(p.Status),
-		CreatedAt: p.CreatedAt.Format(time.RFC3339),
-		Roles:     roleTypes,
+	// 如果 roles 为空，主动探测 driver_details / passenger_exts 表，自动补全角色
+	if len(roleTypes) == 0 {
+		dd, _ := s.dao.GetDriverDetailByPersonnelID(p.ID)
+		if dd != nil {
+			roleTypes = append(roleTypes, consts.RoleDriver)
+		}
+		pe, _ := s.dao.GetPassengerExtByPersonnelID(p.ID)
+		if pe != nil {
+			roleTypes = append(roleTypes, consts.RolePassenger)
+		}
 	}
 
 	resp := &pbp.GetPersonnelDetailResp{
-		Code:      200,
-		Message:   "success",
-		Personnel: info,
+		Code:    200,
+		Message: "人员详情查询成功",
+		Personnel: &pbp.PersonnelInfo{
+			Id:        int64(p.ID),
+			UserNo:    p.UserNo,
+			Name:      p.Name,
+			Phone:     p.Phone,
+			IdCard:    p.IDCard,
+			Status:    int32(p.Status),
+			CreatedAt: p.CreatedAt.Format(time.RFC3339),
+			Roles:     roleTypes,
+			Email:     p.Email,
+		},
 	}
 
 	// 司机角色：联动查询司机扩展信息和车辆
-	for _, rt := range roleTypes {
-		if rt == consts.RoleDriver {
-			de, err := s.dao.GetDriverExtByPersonnelID(p.ID)
-			if err == nil && de != nil {
-				driverDetail := &pbp.DriverDetail{
-					PersonnelId:   int64(p.ID),
-					DriverType:    de.DriverType,
-					OnlineStatus:  int32(de.OnlineStatus),
-					Score:         de.Score,
-					DriverLicense: de.DriverLicense,
-					RegisterTime:  de.CreatedAt.Format(time.RFC3339),
-				}
-				if de.Vehicle != nil {
-					driverDetail.CarNo = de.Vehicle.CarNo
-					driverDetail.CarModel = de.Vehicle.CarModel
-				}
-				resp.Driver = driverDetail
+	if hasRole(roleTypes, consts.RoleDriver) {
+		dd, _ := s.dao.GetDriverDetailByPersonnelID(p.ID)
+		if dd != nil {
+			driverDetail := &pbp.DriverDetail{
+				PersonnelId:   int64(p.ID),
+				DriverType:    dd.DriverType,
+				OnlineStatus:  dd.OnlineStatus,
+				Score:         dd.Score,
+				DriverLicense: dd.DriverLicense,
+				RegisterTime:  dd.CreatedAt.Format(time.RFC3339),
+				AuditStatus:   dd.AuditStatus,
+				RejectReason:  dd.RejectReason,
 			}
-			break
+			if dd.Vehicle != nil {
+				driverDetail.CarNo = dd.Vehicle.CarNo
+				driverDetail.CarModel = dd.Vehicle.CarModel
+			}
+			resp.Driver = driverDetail
 		}
 	}
+
+	// 乘客角色：联动查询乘客扩展信息和常用地址
+	if hasRole(roleTypes, consts.RolePassenger) {
+		pe, _ := s.dao.GetPassengerExtByPersonnelID(p.ID)
+		if pe != nil {
+			passengerInfo := &pbp.PassengerExtInfo{
+				PersonnelId:       int64(p.ID),
+				PaymentPreference: pe.PaymentPreference,
+				UpdatedAt:         pe.UpdatedAt.Format(time.RFC3339),
+			}
+			if len(pe.CommonAddresses) > 0 {
+				passengerInfo.CommonAddresses = make([]*pbp.CommonAddress, 0, len(pe.CommonAddresses))
+				for _, addr := range pe.CommonAddresses {
+					passengerInfo.CommonAddresses = append(passengerInfo.CommonAddresses, &pbp.CommonAddress{
+						Label:   addr.Label,
+						Address: addr.Address,
+						Lat:     addr.Lat,
+						Lng:     addr.Lng,
+					})
+				}
+			}
+			resp.Passenger = passengerInfo
+		}
+	}
+
 	return resp, nil
 }
 
-// ===================== 批量操作 =====================
+// ===================== 乘客端：资料更新 =====================
 
-// BatchUpdateStatus 批量更新司机在线状态
-func (s *PersonnelService) BatchUpdateStatus(ctx context.Context, req *pbp.BatchUpdateStatusReq) (*pbp.BatchUpdateStatusResp, error) {
-	if len(req.Ids) == 0 {
-		return nil, errors.New("未选择司机")
-	}
-	if req.OnlineStatus != 0 && req.OnlineStatus != 1 {
-		return nil, errors.New("在线状态参数非法")
+// UpdatePassengerProfile 乘客资料更新（姓名、联系方式、常用地址、支付偏好）
+func (s *PersonnelService) UpdatePassengerProfile(ctx context.Context, req *pbp.UpdatePassengerProfileReq) (*pbp.UpdatePassengerProfileResp, error) {
+	if req.UserId <= 0 {
+		return nil, errors.New("用户ID不能为空")
 	}
 
-	rowsAffected, err := s.dao.BatchUpdateDriverOnlineStatus(req.Ids, req.OnlineStatus)
+	// 查询人员
+	p, err := s.dao.GetPersonnelByID(req.UserId)
 	if err != nil {
-		return nil, errors.New("批量更新失败")
+		return nil, errors.New("查询用户失败")
+	}
+	if p == nil {
+		return nil, errors.New("用户不存在")
 	}
 
-	return &pbp.BatchUpdateStatusResp{
-		Code:         200,
-		Message:      "批量更新成功",
-		UpdatedCount: rowsAffected,
-	}, nil
-}
-
-// BatchDelete 批量软删除人员
-func (s *PersonnelService) BatchDelete(ctx context.Context, req *pbp.BatchDeleteReq) (*pbp.BatchDeleteResp, error) {
-	if len(req.Ids) == 0 {
-		return nil, errors.New("未选择要删除的人员")
+	// 更新人员基础信息
+	personnelUpdates := map[string]interface{}{}
+	if req.Name != "" {
+		personnelUpdates["name"] = req.Name
 	}
-
-	deleted, err := s.dao.BatchDeletePersonnel(req.Ids)
-	if err != nil {
-		return nil, errors.New("批量删除失败")
+	if req.Phone != "" {
+		personnelUpdates["phone"] = req.Phone
 	}
-
-	return &pbp.BatchDeleteResp{
-		Code:         200,
-		Message:      "批量删除成功",
-		DeletedCount: deleted,
-	}, nil
-}
-
-// BatchSwitchAccount 批量启用/禁用账号
-func (s *PersonnelService) BatchSwitchAccount(ctx context.Context, req *pbp.BatchSwitchAccountReq) (*pbp.BatchSwitchAccountResp, error) {
-	if len(req.Ids) == 0 {
-		return nil, errors.New("未选择要操作的人员")
+	if req.Email != "" {
+		personnelUpdates["email"] = req.Email
 	}
-	if req.Status != 0 && req.Status != 1 {
-		return nil, errors.New("状态值非法，请传入 0(禁用) 或 1(启用)")
-	}
-
-	updated, err := s.dao.BatchUpdateAccountStatus(req.Ids, int8(req.Status))
-	if err != nil {
-		return nil, errors.New("批量操作失败")
-	}
-
-	action := "启用"
-	if req.Status == 0 {
-		action = "禁用"
-	}
-	return &pbp.BatchSwitchAccountResp{
-		Code:         200,
-		Message:      "批量" + action + "成功",
-		UpdatedCount: updated,
-	}, nil
-}
-
-// ===================== 角色管理 =====================
-
-// AssignEmployeeRole 为用户分配角色（支持一人多角色，事务保证原子性）
-func (s *PersonnelService) AssignEmployeeRole(ctx context.Context, req *pbp.AssignEmployeeRoleReq) (*pbp.AssignEmployeeRoleResp, error) {
-	if req.PersonnelId <= 0 {
-		return nil, errors.New("人员ID不能为空")
-	}
-	if len(req.RoleTypes) == 0 {
-		return nil, errors.New("至少分配一个角色")
-	}
-	// 校验角色类型合法性
-	for _, rt := range req.RoleTypes {
-		if _, ok := consts.RoleNameMap[rt]; !ok {
-			return nil, errors.New("无效的角色类型: " + strconv.Itoa(int(rt)))
+	if len(personnelUpdates) > 0 {
+		if err := s.dao.UpdatePersonnel(int64(p.ID), personnelUpdates); err != nil {
+			return nil, errors.New("更新用户信息失败")
 		}
 	}
 
-	if _, err := s.dao.AssignRolesToPersonnel(uint(req.PersonnelId), req.RoleTypes); err != nil {
-		return nil, errors.New("角色分配失败")
-	}
-
-	return &pbp.AssignEmployeeRoleResp{
-		Code:    200,
-		Message: "角色分配成功",
-	}, nil
-}
-
-// ListPersonnelByRole 按角色类型查询人员列表
-func (s *PersonnelService) ListPersonnelByRole(ctx context.Context, req *pbp.ListPersonnelByRoleReq) (*pbp.ListPersonnelByRoleResp, error) {
-	page := int(req.Page)
-	pageSize := int(req.PageSize)
-	if page <= 0 {
-		page = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	list, total, err := s.dao.ListPersonnelByRoles(req.RoleTypes, req.Keyword, page, pageSize)
-	if err != nil {
-		return nil, errors.New("查询人员列表失败")
-	}
-
-	items := make([]*pbp.PersonnelInfo, 0, len(list))
-	for _, p := range list {
-		roles, _ := s.dao.GetRoleTypesByPersonnelID(p.ID)
-		items = append(items, &pbp.PersonnelInfo{
-			Id:        int64(p.ID),
-			UserNo:    p.UserNo,
-			Name:      p.Name,
-			Phone:     p.Phone,
-			IdCard:    p.IDCard,
-			Status:    int32(p.Status),
-			CreatedAt: p.CreatedAt.Format(time.RFC3339),
-			Roles:     roles,
-		})
-	}
-
-	return &pbp.ListPersonnelByRoleResp{
-		Code:    200,
-		Message: "查询成功",
-		List:    items,
-		Total:   total,
-	}, nil
-}
-
-// ===================== 人员创建 =====================
-
-// CreatePersonnel 创建人员（使用策略模式处理角色差异）
-func (s *PersonnelService) CreatePersonnel(ctx context.Context, req *pbp.CreatePersonnelReq) (*pbp.CreatePersonnelResp, error) {
-	// 校验必填字段
-	if req.Name == "" || req.Phone == "" || req.IdCard == "" {
-		return nil, errors.New("姓名、手机号、身份证号不能为空")
-	}
-
-	// 唯一性校验
-	if _, err := s.dao.GetPersonnelByPhone(req.Phone); err == nil {
-		return nil, errors.New("手机号已被注册")
-	}
-	if _, err := s.dao.GetPersonnelByIDCard(req.IdCard); err == nil {
-		return nil, errors.New("身份证号已被注册")
-	}
-
-	// 密码加密（bcrypt）
-	hashedPwd, _ := pkg.HashPassword(req.Password)
-
-	// 生成人员编号（雪花算法，全局唯一）
-	userNo := pkg.Snow()
-
-	p := &models.Personnel{
-		UserNo:   strconv.FormatInt(userNo, 10),
-		Name:     req.Name,
-		Phone:    req.Phone,
-		IDCard:   req.IdCard,
-		Password: hashedPwd,
-		Status:   1,
-	}
-	if err := s.dao.CreatePersonnel(p); err != nil {
-		return nil, errors.New("创建人员失败")
-	}
-
-	// 通过策略模式处理各角色的特有逻辑（校验+创建后操作）
-	if len(req.RoleTypes) > 0 {
-		extra := map[string]interface{}{
-			"driver_type":    req.DriverType,
-			"driver_license": req.DriverLicense,
-			"car_no":         req.CarNo,
-			"car_model":      req.CarModel,
+	// 确保乘客扩展记录存在，不存在则创建
+	pe, _ := s.dao.GetPassengerExtByPersonnelID(p.ID)
+	if pe == nil {
+		pe = &models.PassengerExt{
+			PersonnelID:       p.ID,
+			PaymentPreference: req.PaymentPreference,
 		}
-		for _, rt := range req.RoleTypes {
-			if behavior, ok := GetRoleBehavior(rt); ok {
-				// 策略校验
-				if err := behavior.Validate(p); err != nil {
-					return nil, err
-				}
-				// 策略后续操作（如司机创建扩展信息）
-				if err := behavior.AfterCreate(config.DB, p, extra); err != nil {
-					return nil, errors.New("角色初始化失败")
-				}
+		if err := s.dao.CreatePassengerExt(pe); err != nil {
+			return nil, errors.New("创建乘客扩展信息失败")
+		}
+	} else {
+		// 更新支付偏好
+		passengerUpdates := map[string]interface{}{}
+		if req.PaymentPreference != "" {
+			passengerUpdates["payment_preference"] = req.PaymentPreference
+		}
+		if len(passengerUpdates) > 0 {
+			if err := s.dao.UpdatePassengerExt(p.ID, passengerUpdates); err != nil {
+				return nil, errors.New("更新乘客偏好失败")
 			}
 		}
-		// 分配角色关联
-		s.dao.AssignRolesToPersonnel(p.ID, req.RoleTypes)
 	}
 
-	return &pbp.CreatePersonnelResp{
-		Code:    200,
-		Message: "创建成功",
-		Id:      int64(p.ID),
+	// 更新常用地址（先删后增，保证一致性）
+	if len(req.CommonAddresses) > 0 {
+		if err := s.dao.ReplaceCommonAddresses(p.ID, req.CommonAddresses); err != nil {
+			return nil, errors.New("更新常用地址失败")
+		}
+	}
+
+	// 确保乘客角色已分配
+	if err := s.dao.EnsureRole(p.ID, consts.RolePassenger); err != nil {
+		return nil, errors.New("分配乘客角色失败")
+	}
+
+	now := time.Now().Format(time.RFC3339)
+	return &pbp.UpdatePassengerProfileResp{
+		Code:             200,
+		Message:          "更新成功",
+		UpdatedTimestamp: now,
 	}, nil
 }
 
-// ===================== 调度员 =====================
+// ===================== 司机端：资质提交 =====================
 
-// DispatcherLogin 调度员独立登录（手机号+密码+角色校验）
-func (s *PersonnelService) DispatcherLogin(ctx context.Context, req *pbp.DispatcherLoginReq) (*pbp.DispatcherLoginResp, error) {
-	if req.Username == "" || req.Password == "" {
-		return nil, errors.New("用户名或密码不能为空")
+// SubmitDriverAuth 司机资质提交（注册与资质信息提交，触发审核流程）
+func (s *PersonnelService) SubmitDriverAuth(ctx context.Context, req *pbp.SubmitDriverAuthReq) (*pbp.SubmitDriverAuthResp, error) {
+	if req.DriverId <= 0 {
+		return nil, errors.New("司机ID不能为空")
+	}
+	if req.DriverName == "" || req.IdCardNumber == "" {
+		return nil, errors.New("司机姓名和身份证号不能为空")
 	}
 
-	// 根据手机号查找人员
-	p, err := s.dao.GetPersonnelByPhone(req.Username)
+	// 查询人员
+	p, err := s.dao.GetPersonnelByID(req.DriverId)
 	if err != nil {
-		return nil, errors.New("用户名错误")
+		return nil, errors.New("查询人员失败")
+	}
+	if p == nil {
+		return nil, errors.New("人员不存在")
 	}
 
-	// 密码校验（兼容旧版MD5和新版bcrypt）
-	if !pkg.CheckPassword(req.Password, p.Password) && p.Password != pkg.MD5(req.Password) {
-		return nil, errors.New("密码错误")
+	// 更新人员基础信息（姓名、身份证）
+	if err := s.dao.UpdatePersonnel(int64(p.ID), map[string]interface{}{
+		"name":    req.DriverName,
+		"id_card": req.IdCardNumber,
+	}); err != nil {
+		return nil, errors.New("更新人员基础信息失败")
 	}
 
-	// 角色校验：必须有调度员角色
-	roleTypes, err := s.dao.GetRoleTypesByPersonnelID(p.ID)
+	// 查询或创建司机扩展信息
+	dd, _ := s.dao.GetDriverDetailByPersonnelID(p.ID)
+	var auditID int64
+
+	if dd == nil {
+		// 首次提交：创建司机扩展信息
+		dd = &models.DriverDetail{
+			PersonnelID:   p.ID,
+			DriverType:    req.DriverType,
+			DriverLicense: req.LicenseDetail,
+			AuditStatus:   1, // 待审核
+			Score:         5.0,
+		}
+		// 关联车辆
+		if req.CarNo != "" {
+			v, err := s.dao.FindOrCreateVehicle(req.CarNo, req.CarModel)
+			if err != nil {
+				return nil, errors.New("创建车辆信息失败")
+			}
+			dd.VehicleID = v.ID
+		}
+		if err := s.dao.CreateDriverDetail(dd); err != nil {
+			return nil, errors.New("创建司机信息失败")
+		}
+		auditID = int64(dd.ID)
+	} else {
+		// 重新提交：更新司机扩展信息，重置审核状态
+		driverUpdates := map[string]interface{}{
+			"driver_type":    req.DriverType,
+			"driver_license": req.LicenseDetail,
+			"audit_status":   1, // 重置为待审核
+			"reject_reason":  "",
+		}
+		if req.CarNo != "" {
+			v, err := s.dao.FindOrCreateVehicle(req.CarNo, req.CarModel)
+			if err != nil {
+				return nil, errors.New("创建车辆信息失败")
+			}
+			driverUpdates["vehicle_id"] = v.ID
+		}
+		if err := s.dao.UpdateDriverDetail(p.ID, driverUpdates); err != nil {
+			return nil, errors.New("更新司机信息失败")
+		}
+		auditID = int64(dd.ID)
+	}
+
+	// 确保司机角色已分配
+	if err := s.dao.EnsureRole(p.ID, consts.RoleDriver); err != nil {
+		return nil, errors.New("分配司机角色失败")
+	}
+
+	return &pbp.SubmitDriverAuthResp{
+		Code:        200,
+		Message:     "资质提交成功，等待审核",
+		AuditId:     auditID,
+		AuditStatus: "Pending",
+	}, nil
+}
+
+// ===================== 司机端：状态变更 =====================
+
+// UpdateDriverStatus 司机状态变更（在线/离线/接单中）
+func (s *PersonnelService) UpdateDriverStatus(ctx context.Context, req *pbp.UpdateDriverStatusReq) (*pbp.UpdateDriverStatusResp, error) {
+	if req.DriverId <= 0 {
+		return nil, errors.New("司机ID不能为空")
+	}
+	// 校验状态值合法性：0离线 1在线 2接单中
+	if req.CurrentStatus < 0 || req.CurrentStatus > 2 {
+		return nil, errors.New("状态值非法，仅支持 0(离线) 1(在线) 2(接单中)")
+	}
+
+	// 查询人员
+	p, err := s.dao.GetPersonnelByID(req.DriverId)
+	if err != nil {
+		return nil, errors.New("查询人员失败")
+	}
+	if p == nil {
+		return nil, errors.New("人员不存在")
+	}
+
+	// 确认是司机角色
+	isDriver, err := s.dao.HasRole(p.ID, consts.RoleDriver)
 	if err != nil {
 		return nil, errors.New("查询角色失败")
 	}
-	hasDispatcherRole := false
-	for _, rt := range roleTypes {
-		if rt == consts.RoleDispatcher {
-			hasDispatcherRole = true
-			break
-		}
-	}
-	if !hasDispatcherRole {
-		return nil, errors.New("无调度员权限，禁止登录")
+
+	if !isDriver {
+		return nil, errors.New("该人员不是司机，无法变更司机状态")
 	}
 
-	// 生成Token
-
-	token, err := pkg.TokenHandler(strconv.Itoa(int(p.ID)), consts.RoleDispatcher)
-
-	if err != nil {
-		return nil, errors.New("token生成失败")
+	// 检查司机是否已通过审核
+	dd, _ := s.dao.GetDriverDetailByPersonnelID(p.ID)
+	if dd == nil {
+		return nil, errors.New("司机信息不存在，请先提交资质")
+	}
+	fmt.Println("============================")
+	fmt.Println(dd.AuditStatus)
+	if dd.AuditStatus != 2 {
+		return nil, errors.New("司机未通过审核，无法变更状态")
 	}
 
-	return &pbp.DispatcherLoginResp{
-		Code:    200,
-		Message: "登录成功",
-		Token:   token,
-		UserId:  int64(p.ID),
+	// 更新司机在线状态
+	if err := s.dao.UpdateDriverDetail(p.ID, map[string]interface{}{
+		"online_status": req.CurrentStatus,
+	}); err != nil {
+		return nil, errors.New("状态更新失败")
+	}
+
+	now := time.Now().Format(time.RFC3339)
+	return &pbp.UpdateDriverStatusResp{
+		Code:          200,
+		Message:       "状态更新成功",
+		NewStatus:     req.CurrentStatus,
+		EffectiveTime: now,
 	}, nil
 }
 
-// ===================== 通用搜索 =====================
+// ===================== 工具方法 =====================
 
-// SearchPersonnel 通用人员搜索（支持关键字+角色过滤）
-func (s *PersonnelService) SearchPersonnel(ctx context.Context, req *pbp.SearchPersonnelReq) (*pbp.SearchPersonnelResp, error) {
-	page := int(req.Page)
-	pageSize := int(req.PageSize)
-	if page <= 0 {
-		page = 1
+// hasRole 检查角色列表中是否包含指定角色
+func hasRole(roleTypes []int32, target int32) bool {
+	for _, rt := range roleTypes {
+		if rt == target {
+			return true
+		}
 	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	var roleTypes []int32
-	if req.RoleType > 0 {
-		roleTypes = []int32{req.RoleType}
-	}
-
-	list, total, err := s.dao.ListPersonnelByRoles(roleTypes, req.Keyword, page, pageSize)
-	if err != nil {
-		return nil, errors.New("搜索失败")
-	}
-
-	items := make([]*pbp.PersonnelInfo, 0, len(list))
-	for _, p := range list {
-		roles, _ := s.dao.GetRoleTypesByPersonnelID(p.ID)
-		items = append(items, &pbp.PersonnelInfo{
-			Id:        int64(p.ID),
-			UserNo:    p.UserNo,
-			Name:      p.Name,
-			Phone:     p.Phone,
-			IdCard:    p.IDCard,
-			Status:    int32(p.Status),
-			CreatedAt: p.CreatedAt.Format(time.RFC3339),
-			Roles:     roles,
-		})
-	}
-
-	return &pbp.SearchPersonnelResp{
-		Code:    200,
-		Message: "搜索成功",
-		List:    items,
-		Total:   total,
-	}, nil
+	return false
 }

@@ -13,21 +13,27 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 
 	pbo "taxi25k/common/proto/order"
+	pbp "taxi25k/common/proto/personnel"
 	pbt "taxi25k/common/proto/tracking"
 
 	pb "taxi25k/common/proto/user"
 )
 
 func GrpcInit() {
-	userGrpcInit()     //用户服务端
-	driverGrpcInit()   //司机服务端
-	orderGrpcInit()    //订单服务端
+	userGrpcInit()      //用户服务端
+	driverGrpcInit()    //司机服务端
+	orderGrpcInit()     //订单服务端
 	mapGrpcInit()
 	couponGrpcInit()
+<<<<<<< HEAD
 	trackingGrpcInit()    //追踪服务端
 	floodGrpcInit()       //积水上报服务端
 	trafficGrpcInit()     //交通提醒服务端
 	rainShelterGrpcInit() //避雨上车点服务端
+=======
+	trackingGrpcInit()  //追踪服务端
+	personnelGrpcInit() //人员管理服务端
+>>>>>>> dev_yao
 }
 
 // 用户微服务
@@ -98,6 +104,7 @@ func trackingGrpcInit() {
 	config.TrackingClient = pbt.NewTrackingClient(conn)
 }
 
+<<<<<<< HEAD
 // 积水上报服务端（道路积水风险评估）
 func floodGrpcInit() {
 	conn, err := grpc.Dial("127.0.0.1:50057", grpc.WithInsecure())
@@ -126,4 +133,14 @@ func rainShelterGrpcInit() {
 	}
 
 	config.RainShelterConn = conn
+=======
+// 人员管理服务端
+func personnelGrpcInit() {
+	conn, err := grpc.Dial("127.0.0.1:50058", grpc.WithInsecure())
+	if err != nil {
+		fmt.Printf("人员管理服务连接异常： %s\n", err)
+	}
+
+	config.PersonnelClient = pbp.NewPersonnelClient(conn)
+>>>>>>> dev_yao
 }

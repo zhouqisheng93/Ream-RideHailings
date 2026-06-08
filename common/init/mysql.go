@@ -27,6 +27,7 @@ func MysqlInit() {
 	})
 	fmt.Println("数据库连接成功")
 
+<<<<<<< HEAD
 	//// ── 修复外键类型不匹配：先删除使用旧 bigint 列类型的关联表，再由 AutoMigrate 重建为 int unsigned ──
 	//// 原因：gorm.Model.ID 是 uint → MySQL int unsigned，但之前错误地用了 type:bigint 导致外键创建失败(Error 1215)
 	//dropTables := []string{"user_roles", "driver_details", "import_logs"}
@@ -39,6 +40,9 @@ func MysqlInit() {
 	//临时：删除外键约束冲突的表，让 AutoMigrate 用正确的类型重建
 	// 先禁用外键检查，确保被引用的父表也能顺利删除
 	config.DB.Exec("SET FOREIGN_KEY_CHECKS = 0")
+=======
+	//临时：删除外键约束冲突的表，让 AutoMigrate 用正确的类型重建
+>>>>>>> dev_yao
 	dropTables := []string{
 		"common_addresses", "passenger_exts", "user_roles",
 		"driver_details", "import_logs", "vehicles", "personnels",
@@ -46,7 +50,11 @@ func MysqlInit() {
 	for _, t := range dropTables {
 		config.DB.Exec("DROP TABLE IF EXISTS " + t)
 	}
+<<<<<<< HEAD
 	config.DB.Exec("SET FOREIGN_KEY_CHECKS = 1")
+=======
+
+>>>>>>> dev_yao
 	err = config.DB.AutoMigrate(
 		&models.User{},           //用户表
 		&models.Car{},            //汽车表
@@ -62,9 +70,8 @@ func MysqlInit() {
 		&models.TimeLocation{},     //优惠卷表
 		&models.CouponRecord{},     //优惠券发放记录表
 		&models.Personnel{},        //统一人员基础表
-		&models.Role{},             //角色表
 		&models.UserRole{},         //用户角色关联表
-		&models.DriverExt{},        //司机详情扩展表
+		&models.DriverDetail{},     //司机详情扩展表
 		&models.Vehicle{},          //车辆信息表
 		&models.ImportLog{},        //导入日志表
 		&models.Permission{},       //接口权限配置表
@@ -82,6 +89,7 @@ func MysqlInit() {
 		&models.IdempotencyLog{},   //幂等审计表
 		&models.ReDispatchRecord{}, //改派链路记录表
 		&models.TrackingRecord{},   //司机位置轨迹表
+<<<<<<< HEAD
 		&models.FixedRoute{},       //固定路线表
 		&models.RouteWaypoint{},    //路线途经点表
 		&models.RouteAssignment{},  //路线分配记录表
@@ -105,12 +113,17 @@ func MysqlInit() {
 		&models.TrafficRoute{},           //可选替代路线表（push_traffic_notification）
 		&models.RainShelterPickupPoint{}, //避雨上车点推荐记录表（rain_shelter_pickup）
 >>>>>>> dev_zx
+=======
+		&models.PassengerExt{},     //乘客扩展信息表
+		&models.CommonAddress{},    //常用地址表
+>>>>>>> dev_yao
 	)
 	if err != nil {
 		panic(err)
 	}
 	fmt.Println("数据库迁移成功")
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 	//// 创建联合索引：来源+状态+创建时间，用于订单组合搜索加速
 	//// 注意：MySQL 不支持 CREATE INDEX IF NOT EXISTS，此处忽略索引已存在的错误
@@ -124,6 +137,8 @@ func MysqlInit() {
 
 =======
 >>>>>>> dev_yxy
+=======
+>>>>>>> dev_yao
 	sqlDB, err := config.DB.DB()
 
 	// SetMaxIdleConns 设置空闲连接池中连接的最大数量。
