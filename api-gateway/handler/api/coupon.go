@@ -1,7 +1,6 @@
 package api
 
 import (
-	"net/http"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
 	"taxi25k/common/pkg"
@@ -15,15 +14,11 @@ import (
 func CouponAdd(c *gin.Context) {
 	var form request.CouponAdd
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
-	var pbTimeRanges []*couponPb.TimeRange
+	pbTimeRanges := make([]*couponPb.TimeRange, 0, len(form.TimeLocationRule.TimeRange))
 	for _, tr := range form.TimeLocationRule.TimeRange {
 		pbTimeRanges = append(pbTimeRanges, &couponPb.TimeRange{
 			Start: tr.Start,
@@ -60,20 +55,13 @@ func CouponAdd(c *gin.Context) {
 func CouponIssue(c *gin.Context) {
 	var form request.CouponIssue
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
 	expireTime, err1 := time.ParseInLocation(time.DateTime, form.ExpireTime, time.Local)
 	if err1 != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"code": 400,
-			"msg":  "时间格式错误，正确格式：2006-01-02 15:04:05",
-		})
+		pkg.ErrorResponse(c, 400, "时间格式错误，正确格式：2006-01-02 15:04:05")
 		return
 	}
 
@@ -96,11 +84,7 @@ func CouponIssue(c *gin.Context) {
 func CouponDisplay(c *gin.Context) {
 	var form request.CouponDisplay
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -120,11 +104,7 @@ func CouponDisplay(c *gin.Context) {
 func CouponValidate(c *gin.Context) {
 	var form request.CouponValidate
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -149,11 +129,7 @@ func CouponValidate(c *gin.Context) {
 func CouponCollection(c *gin.Context) {
 	var form request.CouponCollection
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -172,11 +148,7 @@ func CouponCollection(c *gin.Context) {
 func CouponSharing(c *gin.Context) {
 	var form request.CouponSharing
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 

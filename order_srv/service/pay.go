@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"strconv"
 	"strings"
 	"taxi25k/common/config"
 	"taxi25k/common/models"
@@ -535,7 +536,8 @@ func (b *PaymentBusiness) CompleteAndPay(ctx context.Context, orderNo string, ac
 
 // handleDirectPaySuccess 模拟直接支付成功（余额/免密场景）。
 func (b *PaymentBusiness) handleDirectPaySuccess(orderNo string, amount float64) {
-	tradeNo := fmt.Sprintf("TRADE%d%s", time.Now().Unix(), orderNo[len(orderNo)-6:])
+	now := time.Now().Unix()
+	tradeNo := "TRADE" + strconv.FormatInt(now, 10) + orderNo[len(orderNo)-6:]
 
 	_ = config.DB.Transaction(func(tx *gorm.DB) error {
 		// 更新 Payment
@@ -579,6 +581,11 @@ func (b *PaymentBusiness) handleDirectPaySuccess(orderNo string, amount float64)
 //
 // 返回: 最终价格(保留2位小数)
 func CalcActualFare(distanceKM, durationMin float64, isPremium bool, tollFee float64) float64 {
+	return calcActualFare(distanceKM, durationMin, isPremium, tollFee, time.Now().Hour())
+}
+
+// calcActualFare 内部计价函数，接受 hour 参数避免重复调用 time.Now()
+func calcActualFare(distanceKM, durationMin float64, isPremium bool, tollFee float64, hour int) float64 {
 	// 1. 基础费：起步价
 	total := BasePrice
 
@@ -599,7 +606,6 @@ func CalcActualFare(distanceKM, durationMin float64, isPremium bool, tollFee flo
 	}
 
 	// 4. 夜间附加费：23:00~06:00 加价30%
-	hour := time.Now().Hour()
 	if hour >= NightStartHour || hour < NightEndHour {
 		total += total * NightSurchargeRate
 	}
@@ -630,6 +636,11 @@ type FareBreakdown struct {
 
 // CalcFareBreakdown 计算费用明细。
 func CalcFareBreakdown(distanceKM, durationMin float64, isPremium bool, tollFee float64) *FareBreakdown {
+	return calcFareBreakdown(distanceKM, durationMin, isPremium, tollFee, time.Now().Hour())
+}
+
+// calcFareBreakdown 内部费用明细计算，接受 hour 参数避免重复调用 time.Now()
+func calcFareBreakdown(distanceKM, durationMin float64, isPremium bool, tollFee float64, hour int) *FareBreakdown {
 	// 起步价
 	baseFee := BasePrice
 
@@ -651,7 +662,6 @@ func CalcFareBreakdown(distanceKM, durationMin float64, isPremium bool, tollFee 
 
 	// 夜间附加费
 	var nightFee float64
-	hour := time.Now().Hour()
 	if hour >= NightStartHour || hour < NightEndHour {
 		nightFee = (baseFee + mileageFee + durationFee) * NightSurchargeRate
 	}

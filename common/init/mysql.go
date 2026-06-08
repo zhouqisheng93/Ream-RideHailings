@@ -77,4 +77,7 @@ func MysqlInit() {
 
 	// SetConnMaxLifetime 设置了可以重新使用连接的最大时间。
 	sqlDB.SetConnMaxLifetime(time.Hour)
+
+	// SetConnMaxIdleTime 设置空闲连接最大存活时间，及时释放长期空闲连接，降低内存占用
+	sqlDB.SetConnMaxIdleTime(30 * time.Minute)
 }

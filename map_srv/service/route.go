@@ -166,6 +166,7 @@ func (b *RouteBusiness) PlanRoute(ctx context.Context, req *pbs.RoutePlanReq) (*
 	}
 
 	// 遍历高德返回的所有路线方案，转换为 proto 结构
+	resp.Paths = make([]*pbs.RoutePath, 0, len(detail.Paths))
 	for _, p := range detail.Paths {
 		path := &pbs.RoutePath{
 			Distance:      int32(p.Distance),
@@ -181,6 +182,7 @@ func (b *RouteBusiness) PlanRoute(ctx context.Context, req *pbs.RoutePlanReq) (*
 		// 仅当客户端请求详细信息(extensions="all") 时才填充导航步骤
 		// 导航步骤数据量较大，默认不返回以节省带宽
 		if ext == "all" {
+			path.Steps = make([]*pbs.RouteStep, 0, len(p.Steps))
 			for _, s := range p.Steps {
 				step := &pbs.RouteStep{
 					Instruction:     s.Instruction,
@@ -246,7 +248,9 @@ func (b *RouteBusiness) MeasureDistance(ctx context.Context, req *pbs.DistanceMe
 		return nil, fmt.Errorf("距离测量失败: %w", err)
 	}
 
-	resp := &pbs.DistanceMeasureResp{}
+	resp := &pbs.DistanceMeasureResp{
+		Results: make([]*pbs.DistResult, 0, len(results)),
+	}
 	origins := strings.Split(req.Origins, "|")
 
 	// 将高德API的字符串结果转为 int32，与原输入 origins 一一对应
@@ -310,9 +314,11 @@ func (b *RouteBusiness) AroundSearch(ctx context.Context, req *pbs.AroundSearchR
 	}
 
 	// 将高德原始POI数据转换为 proto 结构
-	resp := &pbs.AroundSearchResp{}
 	count, _ := strconv.Atoi(result.Count)
-	resp.Total = int32(count)
+	resp := &pbs.AroundSearchResp{
+		Total:   int32(count),
+		Pois:    make([]*pbs.PoiInfo, 0, len(result.POIs)),
+	}
 
 	for _, poi := range result.POIs {
 		resp.Pois = append(resp.Pois, &pbs.PoiInfo{
@@ -341,17 +347,17 @@ func (b *RouteBusiness) AroundSearch(ctx context.Context, req *pbs.AroundSearchR
 //	validateLngLat("200,50")              → error (经度超范围)
 //	validateLngLat("abc,def")             → error (非数字)
 func validateLngLat(s string) error {
-	parts := strings.Split(s, ",")
-	if len(parts) != 2 {
+	idx := strings.IndexByte(s, ',')
+	if idx < 0 {
 		return fmt.Errorf("格式错误，需要 lng,lat 格式")
 	}
 
-	lng, err := strconv.ParseFloat(strings.TrimSpace(parts[0]), 64)
+	lng, err := strconv.ParseFloat(strings.TrimSpace(s[:idx]), 64)
 	if err != nil {
 		return fmt.Errorf("经度解析失败: %w", err)
 	}
 
-	lat, err := strconv.ParseFloat(strings.TrimSpace(parts[1]), 64)
+	lat, err := strconv.ParseFloat(strings.TrimSpace(s[idx+1:]), 64)
 	if err != nil {
 		return fmt.Errorf("纬度解析失败: %w", err)
 	}

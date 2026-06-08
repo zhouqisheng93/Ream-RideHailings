@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"sync"
 	"time"
 
 	"taxi25k/common/pkg"
@@ -40,11 +41,28 @@ func (r *RabbitMQ) Destory() {
 	r.conn.Close()
 }
 
+// 连接缓存（按队列名复用 connection+channel，避免每次创建）
+var (
+	mqCacheMu sync.Mutex
+	mqCache   = make(map[string]*RabbitMQ)
+)
+
+// GetRabbitMQSimple 获取或创建可复用的 RabbitMQ 简单模式实例
+func GetRabbitMQSimple(queueName string) *RabbitMQ {
+	mqCacheMu.Lock()
+	defer mqCacheMu.Unlock()
+	if r, ok := mqCache[queueName]; ok {
+		return r
+	}
+	r := NewRabbitMQSimple(queueName)
+	mqCache[queueName] = r
+	return r
+}
+
 // 错误处理函数
 func (r *RabbitMQ) failOnErr(err error, message string) {
 	if err != nil {
 		log.Fatalf("%s:%s", message, err)
-		panic(fmt.Sprintf("%s:%s", message, err))
 	}
 }
 
@@ -135,7 +153,6 @@ func (r *RabbitMQ) ConsumeSimple() {
 		fmt.Println(err)
 	}
 
-	forever := make(chan bool)
 	//启用协程处理消息
 	go func() {
 		for d := range msgs {
@@ -146,7 +163,7 @@ func (r *RabbitMQ) ConsumeSimple() {
 	}()
 
 	log.Printf(" [*] Waiting for messages. To exit press CTRL+C")
-	<-forever
+	select {}
 
 }
 
@@ -188,21 +205,19 @@ func (r *RabbitMQ) AddOrderSimple() {
 		fmt.Println(err)
 	}
 
-	forever := make(chan bool)
 	//启用协程处理消息
 	go func() {
+		nowUnix := time.Now().Unix()
 		for d := range msgs {
 			//消息逻辑处理，可以自行设计逻辑
 			log.Printf("Received a message: %s", d.Body)
-			one := pkg.RabbitMqShop{}
+			var one pkg.RabbitMqShop
 			json.Unmarshal(d.Body, &one)
-			list := []pkg.RabbitMqShop{}
-			list = append(list, one)
+			list := []pkg.RabbitMqShop{one}
 			fmt.Println("未更改的订单")
 			fmt.Println(list)
-			times := time.Now().Unix()
 			for _, v := range list {
-				if v.Times < int(times) {
+				if v.Times < int(nowUnix) {
 					v.Status = "已取消"
 				}
 			}
@@ -211,6 +226,6 @@ func (r *RabbitMQ) AddOrderSimple() {
 	}()
 
 	log.Printf(" [*] Waiting for messages. To exit press CTRL+C")
-	<-forever
+	select {}
 
 }

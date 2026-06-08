@@ -3,6 +3,7 @@ package ws
 import (
 	"encoding/json"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -77,49 +78,63 @@ type MsgRecord struct {
 	Seq  int64       `json:"seq"`
 	Ts   int64       `json:"ts"`
 	Type string      `json:"type"`
-	Data interface{} `json:"data"`
+	Data json.RawMessage `json:"data"`
+}
+
+// ============================================================
+// 序列化辅助结构体（避免热路径中 map 分配）
+// ============================================================
+
+// simplePayload 用于 marshalSimple 单次序列化，替代 map[string]string
+type simplePayload struct {
+	Msg string `json:"msg"`
+}
+
+// msgPayload 完整消息结构，可一次序列化完成，避免双重 Marshal
+type msgPayload struct {
+	Type    string        `json:"type"`
+	Payload simplePayload `json:"payload,omitempty"`
+}
+
+// simpleMsgPool 复用 msgPayload，减少 GC 压力
+var simpleMsgPool = sync.Pool{
+	New: func() interface{} {
+		return &msgPayload{}
+	},
 }
 
 // ============================================================
 // 消息序号生成器（单调递增）
 // ============================================================
 
-var (
-	globalSeq   int64
-	globalSeqMu sync.Mutex
-)
+var globalSeq atomic.Int64
 
 func nextSeq() int64 {
-	globalSeqMu.Lock()
-	defer globalSeqMu.Unlock()
-	globalSeq++
-	return globalSeq
+	return globalSeq.Add(1)
 }
 
 // ============================================================
 // 序列化辅助
 // ============================================================
 
-func marshalMsg(msgType string, orderId int, payload interface{}, seq int64) ([]byte, error) {
+func marshalMsg(msgType string, orderId int, payload []byte, seq int64) ([]byte, error) {
 	ts := time.Now().UnixMilli()
-	p, _ := json.Marshal(payload)
 	return json.Marshal(WSMessage{
 		Type:    msgType,
 		OrderId: orderId,
 		Seq:     seq,
 		Ts:      ts,
-		Payload: p,
+		Payload: payload,
 	})
 }
 
 func marshalSimple(msgType, msg string) []byte {
-	data, _ := json.Marshal(WSMessage{
-		Type: msgType,
-		Payload: func() json.RawMessage {
-			m := map[string]string{"msg": msg}
-			b, _ := json.Marshal(m)
-			return b
-		}(),
-	})
+	// 复用 msgPayload 避免 map[string]string 分配和双重序列化
+	m := simpleMsgPool.Get().(*msgPayload)
+	m.Type = msgType
+	m.Payload.Msg = msg
+	data, _ := json.Marshal(m)
+	m.Payload.Msg = ""
+	simpleMsgPool.Put(m)
 	return data
 }

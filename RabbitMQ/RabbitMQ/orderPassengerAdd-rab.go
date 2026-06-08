@@ -136,7 +136,6 @@ func (r *RabbitMQ) OrderPassengerAddConsume() {
 		fmt.Println(err)
 	}
 
-	forever := make(chan bool)
 	//启用协程处理消息
 	go func() {
 		for d := range msgs {
@@ -176,7 +175,7 @@ func (r *RabbitMQ) OrderPassengerAddConsume() {
 	}()
 
 	log.Printf(" [*] Waiting for messages. To exit press CTRL+C")
-	<-forever
+	select {}
 
 }
 

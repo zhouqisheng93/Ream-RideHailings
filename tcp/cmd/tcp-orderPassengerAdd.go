@@ -8,8 +8,8 @@ import (
 
 func process(conn net.Conn) {
 	defer conn.Close() // 关闭连接
+	reader := bufio.NewReader(conn)
 	for {
-		reader := bufio.NewReader(conn)
 		var buf [1024]byte
 		n, err := reader.Read(buf[:]) // 读取数据
 		if err != nil {

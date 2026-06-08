@@ -41,9 +41,8 @@ func (r *RabbitMQ) RemindConsume() {
 		fmt.Println(err)
 	}
 
-	forever := make(chan bool)
-
 	go func() {
+		expiryThreshold := int64(24 * 3600 * 1000)
 		for d := range msgs {
 			log.Printf("[提醒消费者] 收到提醒消息: %s", d.Body)
 
@@ -58,7 +57,7 @@ func (r *RabbitMQ) RemindConsume() {
 				msg.RemindType, msg.DriverID, msg.DriverName, msg.PlateNo, msg.Message)
 
 			// 2. TCP 推送到司机端（如果消息未过期）
-			if time.Now().UnixMilli()-msg.CreatedAt < 24*3600*1000 {
+			if time.Now().UnixMilli()-msg.CreatedAt < expiryThreshold {
 				pushData, _ := json.Marshal(map[string]interface{}{
 					"type":    "remind",
 					"subtype": msg.RemindType,
@@ -72,7 +71,7 @@ func (r *RabbitMQ) RemindConsume() {
 	}()
 
 	log.Printf("[提醒消费者] 已启动，等待提醒消息...")
-	<-forever
+	select {}
 }
 
 // remindTcp TCP 推送提醒消息到司机端

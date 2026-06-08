@@ -54,7 +54,7 @@ func (dao *OrderDAO) GetOngoingOrdersByUserID(userID int32) ([]models.Order, err
 
 // GetHistoryOrdersByUserID 分页查询用户历史订单（状态为3或4）
 func (dao *OrderDAO) GetHistoryOrdersByUserID(userID int32, page, pageSize int32) ([]models.Order, int64, error) {
-	var list []models.Order
+	list := make([]models.Order, 0, int(pageSize))
 	var total int64
 	query := dao.db.Model(&models.Order{}).Where("user_id = ? AND order_status IN (3,4)", userID)
 	err := query.Count(&total).Error
@@ -92,7 +92,7 @@ func (dao *OrderDAO) UpdateOrder(order *models.Order) error {
 
 // FindOrdersByCondition 根据条件查询订单列表（可用于扩展）
 func (dao *OrderDAO) FindOrdersByCondition(condition map[string]interface{}, page, pageSize int32) ([]models.Order, int64, error) {
-	var list []models.Order
+	list := make([]models.Order, 0, int(pageSize))
 	var total int64
 	query := dao.db.Model(&models.Order{}).Where(condition)
 	err := query.Count(&total).Error

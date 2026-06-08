@@ -18,11 +18,7 @@ func OrderPassengerAdd(c *gin.Context) {
 	var form request.OrderPassengerAddRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.OrderClient.OrderPassengerAdd(c, &pbo.OrderPassengerAddReq{
@@ -47,11 +43,7 @@ func EstimatePrice(c *gin.Context) {
 	var form request.EstimatePriceRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.OrderClient.EstimatePrice(c, &pbo.EstimatePriceReq{
@@ -74,11 +66,7 @@ func CreateOrder(c *gin.Context) {
 	var form request.CreateOrderRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.OrderClient.CreateOrder(c, &pbo.CreateOrderReq{
@@ -100,11 +88,7 @@ func GetOngoingOrders(c *gin.Context) {
 	var form request.GetOngoingOrdersRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	uid := middleware.GetHeaderId(c)
@@ -155,11 +139,7 @@ func CancelOrder(c *gin.Context) {
 	var form request.CancelOrderRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	uid := middleware.GetHeaderId(c)
@@ -181,11 +161,7 @@ func GetOrderDetail(c *gin.Context) {
 	var form request.GetOrderDetailRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.OrderClient.GetOrderDetail(c, &pbo.GetOrderDetailReq{
@@ -205,11 +181,7 @@ func GetHistoryOrders(c *gin.Context) {
 	var form request.GetHistoryOrdersRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	uid := middleware.GetHeaderId(c)
@@ -313,19 +285,16 @@ func ReDispatchOrder(c *gin.Context) {
 	}
 
 	if !r.Success {
-		c.JSON(200, gin.H{
-			"code": r.Code,
-			"msg":  r.Msg,
-		})
+		pkg.ErrorResponse(c, int(r.Code), r.Msg)
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"msg":              r.Msg,
-		"dispatch_round":   r.DispatchRound,
-		"old_driver_id":    r.OldDriverId,
-		"old_order_status": r.OldOrderStatus,
-		"idempotency_key":  form.IdempotencyKey,
+	pkg.SuccessResponse(c, reDispatchResp{
+		Msg:             r.Msg,
+		DispatchRound:   r.DispatchRound,
+		OldDriverId:     r.OldDriverId,
+		OldOrderStatus:  r.OldOrderStatus,
+		IdempotencyKey:  form.IdempotencyKey,
 	})
 }
 
@@ -344,6 +313,27 @@ func ReDispatchOrder(c *gin.Context) {
 // @Param page_size query int false "每页条数，默认20，最大100"
 // @Success 200 {object} map[string]interface{}
 // @Router /api/v1/orders [get]
+// search result structs
+type searchOrdersResp struct {
+	List     interface{} `json:"list"`
+	Total    int64       `json:"total"`
+	Page     int32       `json:"page"`
+	PageSize int32       `json:"page_size"`
+}
+
+type reDispatchResp struct {
+	Msg             string `json:"msg"`
+	DispatchRound   int32  `json:"dispatch_round"`
+	OldDriverId     int64  `json:"old_driver_id"`
+	OldOrderStatus  int32  `json:"old_order_status"`
+	IdempotencyKey  string `json:"idempotency_key"`
+}
+
+type cancelOrderV2Resp struct {
+	Msg            string `json:"msg"`
+	IdempotencyKey string `json:"idempotency_key"`
+}
+
 func SearchOrders(c *gin.Context) {
 	var form request.SearchOrdersRequest
 	if err := c.ShouldBindQuery(&form); err != nil {
@@ -402,7 +392,7 @@ func SearchOrders(c *gin.Context) {
 		UpdatedAt     string  `json:"updated_at"`
 	}
 
-	var items []OrderItem
+	items := make([]OrderItem, 0, len(result.List))
 	for _, o := range result.List {
 		items = append(items, OrderItem{
 			ID:            o.ID,
@@ -427,11 +417,11 @@ func SearchOrders(c *gin.Context) {
 		})
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"list":      items,
-		"total":     result.Total,
-		"page":      result.Page,
-		"page_size": result.PageSize,
+	pkg.SuccessResponse(c, searchOrdersResp{
+		List:     items,
+		Total:    result.Total,
+		Page:     result.Page,
+		PageSize: result.PageSize,
 	})
 }
 
@@ -471,16 +461,13 @@ func CancelOrderV2(c *gin.Context) {
 	}
 
 	if !r.Success {
-		c.JSON(200, gin.H{
-			"code": r.Code,
-			"msg":  r.Msg,
-		})
+		pkg.ErrorResponse(c, int(r.Code), r.Msg)
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"msg":             r.Msg,
-		"idempotency_key": form.IdempotencyKey,
+	pkg.SuccessResponse(c, cancelOrderV2Resp{
+		Msg:            r.Msg,
+		IdempotencyKey: form.IdempotencyKey,
 	})
 }
 
@@ -489,11 +476,7 @@ func InitiatePayment(c *gin.Context) {
 	var form request.InitiatePaymentRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	uid := middleware.GetHeaderId(c)

@@ -54,7 +54,7 @@ type Client struct {
 	Subscriptions map[int]bool // 订阅的订单ID集合
 	hub           *Hub
 	mu            sync.Mutex
-	lastPong      time.Time
+	lastPongUnix  int64
 	closed        int32
 }
 
@@ -68,7 +68,7 @@ func NewClient(conn *websocket.Conn, userId, role int, hub *Hub) *Client {
 		Send:          make(chan []byte, writeBufSize),
 		Subscriptions: make(map[int]bool),
 		hub:           hub,
-		lastPong:      time.Now(),
+		lastPongUnix:  time.Now().UnixNano(),
 	}
 }
 
@@ -82,7 +82,7 @@ func (c *Client) ReadPump() {
 	c.Conn.SetReadDeadline(time.Now().Add(pongWait))
 	c.Conn.SetPongHandler(func(string) error {
 		c.Conn.SetReadDeadline(time.Now().Add(pongWait))
-		c.lastPong = time.Now()
+		atomic.StoreInt64(&c.lastPongUnix, time.Now().UnixNano())
 		return nil
 	})
 
@@ -105,13 +105,11 @@ func (c *Client) ReadPump() {
 		case MsgSubscribe:
 			if msg.OrderId > 0 {
 				c.Subscribe(msg.OrderId)
+				subPayload, _ := json.Marshal(SubAckPayload{OrderId: msg.OrderId, Msg: "订阅成功"})
 				ack, _ := json.Marshal(WSMessage{
 					Type:    MsgSubAck,
 					OrderId: msg.OrderId,
-					Payload: func() json.RawMessage {
-						b, _ := json.Marshal(SubAckPayload{OrderId: msg.OrderId, Msg: "订阅成功"})
-						return b
-					}(),
+					Payload: subPayload,
 				})
 				c.Send <- ack
 			}
@@ -122,13 +120,13 @@ func (c *Client) ReadPump() {
 			}
 
 		case MsgPong:
-			c.lastPong = time.Now()
+			atomic.StoreInt64(&c.lastPongUnix, time.Now().UnixNano())
 
 		case MsgReplay:
 			c.hub.ReplayMessages(c, msg.LastSeq)
 
 		default:
-			c.Send <- marshalSimple(MsgError, "未知消息类型: "+msg.Type)
+			c.Send <- marshalSimple(MsgError, msg.Type)
 		}
 	}
 }
@@ -156,7 +154,7 @@ func (c *Client) WritePump() {
 
 		case <-ticker.C:
 			// 心跳检测：超时未收到 pong 则断开
-			if time.Since(c.lastPong) > pongWait {
+			if time.Now().UnixNano()-atomic.LoadInt64(&c.lastPongUnix) > int64(pongWait) {
 				log.Printf("[WS] 心跳超时 userId=%d", c.UserId)
 				return
 			}
@@ -198,5 +196,5 @@ func (c *Client) Close() {
 // IsAlive 检查客户端是否存活
 func (c *Client) IsAlive() bool {
 	return atomic.LoadInt32(&c.closed) == 0 &&
-		time.Since(c.lastPong) < pongWait
+		time.Now().UnixNano()-atomic.LoadInt64(&c.lastPongUnix) < int64(pongWait)
 }

@@ -24,6 +24,12 @@ const (
 	ChannelOrderStatus    = "channel:ws:order_status"
 )
 
+// replayBatchPayload 消息补发批量结构（替代 map 减少 GC）
+type replayBatchPayload struct {
+	Messages []MsgRecord `json:"messages"`
+	Count    int         `json:"count"`
+}
+
 type Hub struct {
 	// 全部客户端：userId → *Client（支持同一用户多端连接）
 	clients map[int]map[*Client]bool
@@ -146,22 +152,24 @@ func (h *Hub) RemoveSubscriber(orderId int, c *Client) {
 func (h *Hub) BroadcastLocation(orderId int, data LocationUpdatePayload) {
 	msgType := MsgLocationUpdate
 	seq := nextSeq()
+	dataBytes, _ := json.Marshal(data)
 
-	h.archiveMessage(msgType, orderId, seq, data)
-	h.broadcastToOrder(orderId, msgType, seq, data)
+	h.archiveMessage(msgType, orderId, seq, dataBytes)
+	h.broadcastToOrder(orderId, msgType, seq, dataBytes)
 }
 
 // BroadcastOrderStatus 向订单的所有订阅者广播订单状态变更
 func (h *Hub) BroadcastOrderStatus(orderId int, data OrderStatusPayload) {
 	msgType := MsgOrderStatus
 	seq := nextSeq()
+	dataBytes, _ := json.Marshal(data)
 
-	h.archiveMessage(msgType, orderId, seq, data)
-	h.broadcastToOrder(orderId, msgType, seq, data)
+	h.archiveMessage(msgType, orderId, seq, dataBytes)
+	h.broadcastToOrder(orderId, msgType, seq, dataBytes)
 }
 
 // broadcastToOrder 向关注某订单的所有客户端广播消息
-func (h *Hub) broadcastToOrder(orderId int, msgType string, seq int64, data interface{}) {
+func (h *Hub) broadcastToOrder(orderId int, msgType string, seq int64, data []byte) {
 	h.mu.RLock()
 	subs, ok := h.orderSubs[orderId]
 	if !ok {
@@ -192,7 +200,7 @@ func (h *Hub) broadcastToOrder(orderId int, msgType string, seq int64, data inte
 }
 
 // archiveMessage 将消息计入环形归档（最多 replayWindowSize 条）
-func (h *Hub) archiveMessage(msgType string, orderId int, seq int64, data interface{}) {
+func (h *Hub) archiveMessage(msgType string, orderId int, seq int64, data []byte) {
 	h.archiveMu.Lock()
 	defer h.archiveMu.Unlock()
 
@@ -235,15 +243,13 @@ func (h *Hub) ReplayMessages(c *Client, lastSeq int64) {
 		batch = batch[len(batch)-50:]
 	}
 
+	payloadBytes, _ := json.Marshal(replayBatchPayload{
+		Messages: batch,
+		Count:    len(batch),
+	})
 	replayMsg, _ := json.Marshal(WSMessage{
-		Type: MsgReplayBatch,
-		Payload: func() json.RawMessage {
-			b, _ := json.Marshal(map[string]interface{}{
-				"messages": batch,
-				"count":    len(batch),
-			})
-			return b
-		}(),
+		Type:    MsgReplayBatch,
+		Payload: payloadBytes,
 	})
 
 	select {
@@ -282,10 +288,10 @@ func (h *Hub) SubscriberCount(orderId int) int {
 // Redis Pub/Sub 监听
 // ============================================================
 
-// listenLocationUpdates 订阅 Redis Pub/Sub，接收位置变更通知
-func (h *Hub) listenLocationUpdates() {
+// listenPubSub 通用 Redis Pub/Sub 监听器（减少代码重复）
+func (h *Hub) listenPubSub(channel string, handler func([]byte)) {
 	ctx := context.Background()
-	pubsub := config.RDB.Subscribe(ctx, ChannelLocationUpdate)
+	pubsub := config.RDB.Subscribe(ctx, channel)
 	defer pubsub.Close()
 
 	ch := pubsub.Channel()
@@ -297,39 +303,33 @@ func (h *Hub) listenLocationUpdates() {
 			if !ok {
 				return
 			}
-			var payload LocationUpdatePayload
-			if err := json.Unmarshal([]byte(msg.Payload), &payload); err != nil {
-				log.Printf("[Hub] 位置消息解析失败: %v", err)
-				continue
-			}
-			h.BroadcastLocation(payload.OrderId, payload)
+			handler([]byte(msg.Payload))
 		}
 	}
 }
 
+// listenLocationUpdates 订阅 Redis Pub/Sub，接收位置变更通知
+func (h *Hub) listenLocationUpdates() {
+	h.listenPubSub(ChannelLocationUpdate, func(data []byte) {
+		var payload LocationUpdatePayload
+		if err := json.Unmarshal(data, &payload); err != nil {
+			log.Printf("[Hub] 位置消息解析失败: %v", err)
+			return
+		}
+		h.BroadcastLocation(payload.OrderId, payload)
+	})
+}
+
 // listenOrderStatus 订阅 Redis Pub/Sub，接收订单状态变更通知
 func (h *Hub) listenOrderStatus() {
-	ctx := context.Background()
-	pubsub := config.RDB.Subscribe(ctx, ChannelOrderStatus)
-	defer pubsub.Close()
-
-	ch := pubsub.Channel()
-	for {
-		select {
-		case <-h.stopCh:
+	h.listenPubSub(ChannelOrderStatus, func(data []byte) {
+		var payload OrderStatusPayload
+		if err := json.Unmarshal(data, &payload); err != nil {
+			log.Printf("[Hub] 订单状态消息解析失败: %v", err)
 			return
-		case msg, ok := <-ch:
-			if !ok {
-				return
-			}
-			var payload OrderStatusPayload
-			if err := json.Unmarshal([]byte(msg.Payload), &payload); err != nil {
-				log.Printf("[Hub] 订单状态消息解析失败: %v", err)
-				continue
-			}
-			h.BroadcastOrderStatus(payload.OrderId, payload)
 		}
-	}
+		h.BroadcastOrderStatus(payload.OrderId, payload)
+	})
 }
 
 // ============================================================

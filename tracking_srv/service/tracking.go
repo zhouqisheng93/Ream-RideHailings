@@ -3,8 +3,9 @@ package service
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"log"
+	"strconv"
+	"sync"
 	"time"
 
 	"taxi25k/common/config"
@@ -12,6 +13,44 @@ import (
 	pbt "taxi25k/common/proto/tracking"
 	"taxi25k/tracking_srv/dao"
 )
+
+var hotDataPool = sync.Pool{
+	New: func() any {
+		return &HotLocationData{}
+	},
+}
+
+var wsPayloadPool = sync.Pool{
+	New: func() any {
+		return &wsLocationPayload{}
+	},
+}
+
+// HotLocationData 热数据结构体，替代 map[string]interface{} 避免堆分配
+type HotLocationData struct {
+	DriverID     int64   `json:"driver_id"`
+	Longitude    float64 `json:"longitude"`
+	Latitude     float64 `json:"latitude"`
+	Speed        float64 `json:"speed"`
+	Direction    float64 `json:"direction"`
+	Accuracy     float64 `json:"accuracy"`
+	Source       int32   `json:"source"`
+	OrderID      int64   `json:"order_id"`
+	ReportTime   int64   `json:"report_time"`
+	OnlineStatus int     `json:"online_status"`
+}
+
+// wsLocationPayload 位置推送结构体，替代 map[string]interface{} 避免堆分配
+type wsLocationPayload struct {
+	OrderID   int64   `json:"order_id"`
+	DriverID  int64   `json:"driver_id"`
+	Longitude float64 `json:"lng"`
+	Latitude  float64 `json:"lat"`
+	Speed     float64 `json:"speed"`
+	Direction float64 `json:"direction"`
+	Accuracy  float64 `json:"accuracy"`
+	Status    string  `json:"status"`
+}
 
 // 热数据缓存配置
 const (
@@ -33,6 +72,7 @@ type Service struct {
 func NewService(d *dao.TrackingDAO) *Service {
 	s := &Service{
 		dao:      d,
+		buffer:   make([]models.TrackingRecord, 0, batchFlushSize),
 		bufferCh: make(chan models.TrackingRecord, 1000),
 		stopCh:   make(chan struct{}),
 	}
@@ -53,9 +93,9 @@ func (s *Service) Stop() {
 	log.Println("[追踪服务] 已停止")
 }
 
-// redisKey 构造热数据 Redis Key
+// redisKey 构造热数据 Redis Key，使用 strconv 避免 fmt.Sprintf 额外分配
 func redisKey(driverID int64) string {
-	return fmt.Sprintf("tracking:latest:%d", driverID)
+	return "tracking:latest:" + strconv.FormatInt(driverID, 10)
 }
 
 // ReportLocation 司机位置上报（HTTP → API Gateway → gRPC → tracking_srv）
@@ -69,25 +109,25 @@ func (s *Service) ReportLocation(ctx context.Context, r *pbt.ReportLocationReq) 
 		return &pbt.ReportLocationResp{Code: 400, Msg: "经纬度不合法"}, nil
 	}
 
-	nowMs := time.Now().UnixMilli()
+	now := time.Now()
+	nowMs := now.UnixMilli()
 
-	// 2. 更新热数据到 Redis（Hash结构，保留最新一条）
-	hotData := map[string]interface{}{
-		"driver_id":     r.DriverId,
-		"longitude":     r.Longitude,
-		"latitude":      r.Latitude,
-		"speed":         r.Speed,
-		"direction":     r.Direction,
-		"accuracy":      r.Accuracy,
-		"source":        r.Source,
-		"order_id":      r.OrderId,
-		"report_time":   nowMs,
-		"online_status": 2, // 上报即视为在线
-	}
+	// 2. 更新热数据到 Redis（使用 struct 替代 map，减少 GC 压力）
+	hotData := hotDataPool.Get().(*HotLocationData)
+	hotData.DriverID = r.DriverId
+	hotData.Longitude = r.Longitude
+	hotData.Latitude = r.Latitude
+	hotData.Speed = r.Speed
+	hotData.Direction = r.Direction
+	hotData.Accuracy = r.Accuracy
+	hotData.Source = r.Source
+	hotData.OrderID = r.OrderId
+	hotData.ReportTime = nowMs
+	hotData.OnlineStatus = 2
 	jsonBytes, _ := json.Marshal(hotData)
-	if err := config.RDB.Set(ctx, redisKey(r.DriverId), string(jsonBytes), hotDataTTL).Err(); err != nil {
+	hotDataPool.Put(hotData)
+	if err := config.RDB.Set(ctx, redisKey(r.DriverId), jsonBytes, hotDataTTL).Err(); err != nil {
 		log.Printf("[追踪服务] Redis热数据写入失败: %v", err)
-		// 热数据写入失败不阻塞主流程
 	}
 
 	// 3. 更新司机表的当前位置（保持与现有 DriverUpdateLocation 一致）
@@ -96,7 +136,7 @@ func (s *Service) ReportLocation(ctx context.Context, r *pbt.ReportLocationReq) 
 		Updates(map[string]interface{}{
 			"current_lng": r.Longitude,
 			"current_lat": r.Latitude,
-			"updated_at":  time.Now(),
+			"updated_at":  now,
 		}).Error; err != nil {
 		log.Printf("[追踪服务] 更新司机位置失败: %v", err)
 		// 不影响主流程
@@ -120,19 +160,20 @@ func (s *Service) ReportLocation(ctx context.Context, r *pbt.ReportLocationReq) 
 		log.Printf("[追踪服务] 缓冲区已满，丢弃一条记录: driver=%d", r.DriverId)
 	}
 
-	// 5. 发布位置变更到 Redis Pub/Sub（供 WebSocket Hub 消费）
+	// 5. 发布位置变更到 Redis Pub/Sub（使用 struct 替代 map，减少 GC 压力）
 	if r.OrderId > 0 {
-		wsPayload, _ := json.Marshal(map[string]interface{}{
-			"order_id":  r.OrderId,
-			"driver_id": r.DriverId,
-			"lng":       r.Longitude,
-			"lat":       r.Latitude,
-			"speed":     r.Speed,
-			"direction": r.Direction,
-			"accuracy":  r.Accuracy,
-			"status":    "en_route",
-		})
-		if err := config.RDB.Publish(ctx, "channel:ws:location_update", string(wsPayload)).Err(); err != nil {
+		wsPayload := wsPayloadPool.Get().(*wsLocationPayload)
+		wsPayload.OrderID = r.OrderId
+		wsPayload.DriverID = r.DriverId
+		wsPayload.Longitude = r.Longitude
+		wsPayload.Latitude = r.Latitude
+		wsPayload.Speed = r.Speed
+		wsPayload.Direction = r.Direction
+		wsPayload.Accuracy = r.Accuracy
+		wsPayload.Status = "en_route"
+		wsBytes, _ := json.Marshal(wsPayload)
+		wsPayloadPool.Put(wsPayload)
+		if err := config.RDB.Publish(ctx, "channel:ws:location_update", wsBytes).Err(); err != nil {
 			log.Printf("[追踪服务] 位置推送发布失败: %v", err)
 		}
 	}
@@ -146,22 +187,22 @@ func (s *Service) GetLatestLocation(ctx context.Context, r *pbt.GetLatestLocatio
 		return &pbt.GetLatestLocationResp{Code: 400, Msg: "司机ID不合法"}, nil
 	}
 
-	// 1. 先从 Redis 热数据读取
+	// 1. 先从 Redis 热数据读取（使用 struct 替代 map，消除类型断言开销）
 	val, err := config.RDB.Get(ctx, redisKey(r.DriverId)).Result()
 	if err == nil && val != "" {
-		var data map[string]interface{}
+		var data HotLocationData
 		if json.Unmarshal([]byte(val), &data) == nil {
 			return &pbt.GetLatestLocationResp{
 				Code: 0,
 				Msg:  "查询成功",
 				Location: &pbt.LocationInfo{
-					DriverId:     int64(toFloat(data["driver_id"])),
-					Longitude:    toFloat(data["longitude"]),
-					Latitude:     toFloat(data["latitude"]),
-					Speed:        toFloat(data["speed"]),
-					Direction:    toFloat(data["direction"]),
-					ReportTime:   int64(toFloat(data["report_time"])),
-					OnlineStatus: int32(toFloat(data["online_status"])),
+					DriverId:     data.DriverID,
+					Longitude:    data.Longitude,
+					Latitude:     data.Latitude,
+					Speed:        data.Speed,
+					Direction:    data.Direction,
+					ReportTime:   data.ReportTime,
+					OnlineStatus: int32(data.OnlineStatus),
 				},
 			}, nil
 		}
@@ -238,7 +279,7 @@ func (s *Service) GetTrack(ctx context.Context, r *pbt.GetTrackReq) (*pbt.GetTra
 		return &pbt.GetTrackResp{Code: 500, Msg: "查询轨迹失败: " + err.Error()}, nil
 	}
 
-	var points []*pbt.TrackPoint
+	points := make([]*pbt.TrackPoint, 0, len(records))
 	for _, rec := range records {
 		points = append(points, &pbt.TrackPoint{
 			Longitude:  rec.Longitude,
@@ -295,21 +336,4 @@ func (s *Service) batchFlushWorker() {
 	}
 }
 
-// toFloat 辅助函数：将 interface{} 转为 float64
-func toFloat(v interface{}) float64 {
-	switch val := v.(type) {
-	case float64:
-		return val
-	case float32:
-		return float64(val)
-	case int:
-		return float64(val)
-	case int64:
-		return float64(val)
-	case json.Number:
-		f, _ := val.Float64()
-		return f
-	default:
-		return 0
-	}
-}
+

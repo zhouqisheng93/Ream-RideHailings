@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -15,16 +16,25 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// response structs (avoid gin.H/map allocation)
+type carRegisterResp struct {
+	CarID   int64  `json:"car_id"`
+	Msg     string `json:"msg"`
+	CarImg  string `json:"car_img"`
+	PlateNo string `json:"plate_no"`
+}
+
+type triggerRemindResp struct {
+	Scope string `json:"scope"`
+	Msg   string `json:"msg"`
+}
+
 // 司机注册
 func DriverAdd(c *gin.Context) {
 	var form request.DriverRegisterRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -51,11 +61,7 @@ func DriverAudit(c *gin.Context) {
 	var form request.DriverAuditRequest
 	// 绑定请求参数
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -77,11 +83,7 @@ func DriverUpdateLocation(c *gin.Context) {
 	var form request.DriverUpdateLocationRequest
 	// 绑定请求参数
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -104,11 +106,7 @@ func DriverList(c *gin.Context) {
 	var form request.DriverListRequest
 	// 绑定请求参数
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 
@@ -147,14 +145,10 @@ func CarRegister(c *gin.Context) {
 		return
 	}
 
-	driverId := 0
-	fmt.Sscanf(driverIdStr, "%d", &driverId)
-	carYear := 0
-	fmt.Sscanf(carYearStr, "%d", &carYear)
-	seatNum := 0
-	fmt.Sscanf(seatNumStr, "%d", &seatNum)
-	carType := 0
-	fmt.Sscanf(carTypeStr, "%d", &carType)
+	driverId, _ := strconv.Atoi(driverIdStr)
+	carYear, _ := strconv.Atoi(carYearStr)
+	seatNum, _ := strconv.Atoi(seatNumStr)
+	carType, _ := strconv.Atoi(carTypeStr)
 
 	if driverId <= 0 {
 		pkg.FailResponse(c, "driver_id 格式错误")
@@ -208,11 +202,11 @@ func CarRegister(c *gin.Context) {
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"car_id":   r.CarId,
-		"msg":      r.Msg,
-		"car_img":  carImgURL,
-		"plate_no": plateNo,
+	pkg.SuccessResponse(c, carRegisterResp{
+		CarID:   r.CarId,
+		Msg:     r.Msg,
+		CarImg:  carImgURL,
+		PlateNo: plateNo,
 	})
 }
 
@@ -255,12 +249,16 @@ func TriggerRemind(c *gin.Context) {
 	}
 
 	// 通过 Redis Pub/Sub 向 remind_srv 发送触发信号
-	trigger := map[string]interface{}{
-		"action":    "scan_all",
-		"driver_id": form.DriverId,
+	type remindTrigger struct {
+		Action   string `json:"action"`
+		DriverId int    `json:"driver_id"`
+	}
+	trigger := remindTrigger{
+		Action:   "scan_all",
+		DriverId: form.DriverId,
 	}
 	if form.Scope == "driver" {
-		trigger["action"] = "scan_driver"
+		trigger.Action = "scan_driver"
 	}
 
 	data, _ := json.Marshal(trigger)
@@ -269,9 +267,9 @@ func TriggerRemind(c *gin.Context) {
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"scope": form.Scope,
-		"msg":   "提醒扫描触发信号已发送",
+	pkg.SuccessResponse(c, triggerRemindResp{
+		Scope: form.Scope,
+		Msg:   "提醒扫描触发信号已发送",
 	})
 }
 

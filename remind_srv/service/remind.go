@@ -41,6 +41,7 @@ type RemindMessage struct {
 type RemindScanner struct {
 	remindQueue string // RabbitMQ 提醒消息队列
 	triggerKey  string // Redis Pub/Sub 触发通道
+	rabbitMQ    *RabbitMQ.RabbitMQ
 }
 
 // NewRemindScanner 创建扫描器实例
@@ -48,6 +49,7 @@ func NewRemindScanner() *RemindScanner {
 	return &RemindScanner{
 		remindQueue: "2310A_remind_queue",
 		triggerKey:  "channel:remind_trigger",
+		rabbitMQ:    RabbitMQ.GetRabbitMQSimple("2310A_remind_queue"),
 	}
 }
 
@@ -96,7 +98,8 @@ func (rs *RemindScanner) RunOnce() {
 
 	log.Printf("[提醒扫描器] 共查询到 %d 辆已通过审核的车辆", len(cars))
 
-	today := time.Now().Format("2006-01-02")
+	now := time.Now()
+	today := now.Format("2006-01-02")
 	published := 0
 
 	for _, car := range cars {
@@ -123,7 +126,8 @@ func (rs *RemindScanner) ScanForDriver(driverID int) {
 		return
 	}
 
-	today := time.Now().Format("2006-01-02")
+	now := time.Now()
+	today := now.Format("2006-01-02")
 	published := 0
 
 	if car.InspectionExpireAt != "" {
@@ -251,9 +255,7 @@ func (rs *RemindScanner) publishRemind(msg *RemindMessage) error {
 		return fmt.Errorf("序列化提醒消息失败: %w", err)
 	}
 
-	rabbitmq := RabbitMQ.NewRabbitMQSimple(rs.remindQueue)
-	defer rabbitmq.Destory()
-	rabbitmq.PublishSimple(string(data))
+	rs.rabbitMQ.PublishSimple(string(data))
 	return nil
 }
 

@@ -9,6 +9,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// response structs (replace gin.H to reduce GC)
+type reportLocationResp struct {
+	Msg string `json:"msg"`
+}
+
+type getTrackResp struct {
+	Points interface{} `json:"points"`
+	Total  int64       `json:"total"`
+}
+
 // ReportLocation 司机位置上报
 // @Summary POST /api/v1/tracking/report
 // @Description 司机端增量上报地理坐标，热数据写入Redis缓存，冷数据异步批量写入MySQL
@@ -41,11 +51,11 @@ func ReportLocation(c *gin.Context) {
 	}
 
 	if r.Code != 0 {
-		c.JSON(200, gin.H{"code": r.Code, "msg": r.Msg})
+		pkg.ErrorResponse(c, int(r.Code), r.Msg)
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{"msg": r.Msg})
+	pkg.SuccessResponse(c, reportLocationResp{Msg: r.Msg})
 }
 
 // GetLatestLocation 查询司机最新位置
@@ -71,7 +81,7 @@ func GetLatestLocation(c *gin.Context) {
 	}
 
 	if r.Code != 0 {
-		c.JSON(200, gin.H{"code": r.Code, "msg": r.Msg})
+		pkg.ErrorResponse(c, int(r.Code), r.Msg)
 		return
 	}
 
@@ -109,12 +119,12 @@ func GetTrack(c *gin.Context) {
 	}
 
 	if r.Code != 0 {
-		c.JSON(200, gin.H{"code": r.Code, "msg": r.Msg})
+		pkg.ErrorResponse(c, int(r.Code), r.Msg)
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"points": r.Points,
-		"total":  r.Total,
+	pkg.SuccessResponse(c, getTrackResp{
+		Points: r.Points,
+		Total:  r.Total,
 	})
 }

@@ -18,6 +18,16 @@ import (
 	"time"
 )
 
+var (
+	ErrPersonnelIDEmpty   = errors.New("人员ID不能为空")
+	ErrNoSelection        = errors.New("未选择要操作的人员")
+	ErrQueryFailed        = errors.New("查询人员列表失败")
+	ErrPersonnelNotFound  = errors.New("人员不存在")
+	ErrQueryPersonnel     = errors.New("查询人员失败")
+	ErrCreateFailed       = errors.New("创建人员失败")
+	ErrBatchOpFailed      = errors.New("批量操作失败")
+)
+
 // PersonnelService 人员管理微服务
 type PersonnelService struct {
 	pbp.UnimplementedPersonnelServer
@@ -56,7 +66,7 @@ func (s *PersonnelService) ListDrivers(ctx context.Context, req *pbp.ListDrivers
 	}
 
 	// 批量查询司机扩展信息
-	var ids []uint
+	ids := make([]uint, 0, len(list))
 	for _, p := range list {
 		ids = append(ids, p.ID)
 	}
@@ -92,15 +102,15 @@ func (s *PersonnelService) ListDrivers(ctx context.Context, req *pbp.ListDrivers
 // GetPersonnelDetail 获取人员详情（含角色列表，司机联动展示车辆信息）
 func (s *PersonnelService) GetPersonnelDetail(ctx context.Context, req *pbp.GetPersonnelDetailReq) (*pbp.GetPersonnelDetailResp, error) {
 	if req.Id <= 0 {
-		return nil, errors.New("人员ID不能为空")
+		return nil, ErrPersonnelIDEmpty
 	}
 
 	p, err := s.dao.GetPersonnelByID(req.Id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("人员不存在")
+			return nil, ErrPersonnelNotFound
 		}
-		return nil, errors.New("查询人员失败")
+		return nil, ErrQueryPersonnel
 	}
 
 	roleTypes, _ := s.dao.GetRoleTypesByPersonnelID(p.ID)
@@ -191,7 +201,7 @@ func (s *PersonnelService) BatchDelete(ctx context.Context, req *pbp.BatchDelete
 // BatchSwitchAccount 批量启用/禁用账号
 func (s *PersonnelService) BatchSwitchAccount(ctx context.Context, req *pbp.BatchSwitchAccountReq) (*pbp.BatchSwitchAccountResp, error) {
 	if len(req.Ids) == 0 {
-		return nil, errors.New("未选择要操作的人员")
+		return nil, ErrNoSelection
 	}
 	if req.Status != 0 && req.Status != 1 {
 		return nil, errors.New("状态值非法，请传入 0(禁用) 或 1(启用)")
@@ -199,7 +209,7 @@ func (s *PersonnelService) BatchSwitchAccount(ctx context.Context, req *pbp.Batc
 
 	updated, err := s.dao.BatchUpdateAccountStatus(req.Ids, int8(req.Status))
 	if err != nil {
-		return nil, errors.New("批量操作失败")
+		return nil, ErrBatchOpFailed
 	}
 
 	action := "启用"
@@ -218,7 +228,7 @@ func (s *PersonnelService) BatchSwitchAccount(ctx context.Context, req *pbp.Batc
 // AssignEmployeeRole 为用户分配角色（支持一人多角色，事务保证原子性）
 func (s *PersonnelService) AssignEmployeeRole(ctx context.Context, req *pbp.AssignEmployeeRoleReq) (*pbp.AssignEmployeeRoleResp, error) {
 	if req.PersonnelId <= 0 {
-		return nil, errors.New("人员ID不能为空")
+		return nil, ErrPersonnelIDEmpty
 	}
 	if len(req.RoleTypes) == 0 {
 		return nil, errors.New("至少分配一个角色")
@@ -253,7 +263,7 @@ func (s *PersonnelService) ListPersonnelByRole(ctx context.Context, req *pbp.Lis
 
 	list, total, err := s.dao.ListPersonnelByRoles(req.RoleTypes, req.Keyword, page, pageSize)
 	if err != nil {
-		return nil, errors.New("查询人员列表失败")
+		return nil, ErrQueryFailed
 	}
 
 	items := make([]*pbp.PersonnelInfo, 0, len(list))
@@ -311,7 +321,7 @@ func (s *PersonnelService) CreatePersonnel(ctx context.Context, req *pbp.CreateP
 		Status:   1,
 	}
 	if err := s.dao.CreatePersonnel(p); err != nil {
-		return nil, errors.New("创建人员失败")
+		return nil, ErrCreateFailed
 	}
 
 	// 通过策略模式处理各角色的特有逻辑（校验+创建后操作）

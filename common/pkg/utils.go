@@ -7,21 +7,38 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// response 通用JSON响应（内部使用）
+type response struct {
+	Code int         `json:"code"`
+	Msg  string      `json:"msg"`
+	Data interface{} `json:"data,omitempty"`
+}
+
+// ErrResponse 通用错误JSON响应（无Data字段，减少内存分配）
+type ErrResponse struct {
+	Code int    `json:"code"`
+	Msg  string `json:"msg"`
+}
+
 // 错误返回值
 func FailResponse(c *gin.Context, msg string) {
-	c.JSON(200, gin.H{
-		"code": 500,
-		"msg":  msg,
-		"data": nil,
+	c.JSON(200, response{
+		Code: 500,
+		Msg:  msg,
 	})
+}
+
+// ErrorResponse 自定义错误码返回值（避免使用gin.H）
+func ErrorResponse(c *gin.Context, code int, msg string) {
+	c.JSON(200, ErrResponse{Code: code, Msg: msg})
 }
 
 // 正确返回值
 func SuccessResponse(c *gin.Context, data interface{}) {
-	c.JSON(200, gin.H{
-		"code": 200,
-		"msg":  "success",
-		"data": data,
+	c.JSON(200, response{
+		Code: 200,
+		Msg:  "success",
+		Data: data,
 	})
 }
 
@@ -31,12 +48,12 @@ func MaskPhone(phone string) string {
 	if phone == "" {
 		return ""
 	}
-	n := len([]rune(phone))
+	n := len(phone)
 	if n < 3 {
 		return strings.Repeat("*", n)
 	}
 	if n <= 7 {
-		return string([]rune(phone)[:1]) + strings.Repeat("*", n-2) + string([]rune(phone)[n-1:])
+		return phone[:1] + strings.Repeat("*", n-2) + phone[n-1:]
 	}
 	return phone[:3] + "****" + phone[7:]
 }

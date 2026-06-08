@@ -17,6 +17,22 @@ import (
 	"gorm.io/gorm"
 )
 
+var (
+	ErrSystemBusy       = errors.New("系统繁忙,请稍后再试")
+	ErrSmsLimitExceeded = errors.New("一分钟之内只能发送三次")
+	ErrPhoneExists      = errors.New("该手机号绑定的用户已经注册过了")
+	ErrSmsCodeWrong     = errors.New("短信验证码错误")
+	ErrRegisterFailed   = errors.New("用户注册失败")
+	ErrCouponFailed     = errors.New("优惠卷领取失败")
+	ErrPhoneQueryFailed = errors.New("手机号查询失败")
+	ErrUserNotFound     = errors.New("用户不存在")
+	ErrPasswordWrong    = errors.New("密码错误")
+	ErrUserQueryFailed  = errors.New("用户查询失败")
+	ErrUserUpdateFailed = errors.New("用户完善信息失败")
+	ErrQueryFailed      = errors.New("查询失败")
+	ErrRealNameFailed   = errors.New("实名注册失败")
+)
+
 // 定义空接口
 type Service struct {
 	pb.UnimplementedUserServer
@@ -38,18 +54,18 @@ func (s *Service) getUserDAO() *dao.UserDAO {
 // @produce 短信发送响应（验证码）
 // @return error 业务错误信息（系统繁忙/一分钟内发送超限/短信发送失败）
 func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
-	key := fmt.Sprintf("sms:%v", r.Phone)
-	keys := fmt.Sprintf("dx:%v", r.Phone)
+	key := "sms:" + r.Phone
+	keys := "dx:" + r.Phone
 	code := rand.Intn(9000) + 1000
 	count, err := config.RDB.Incr(config.Ctx, keys).Result()
 	if err != nil {
-		return nil, errors.New("系统繁忙,请稍后再试")
+		return nil, ErrSystemBusy
 	}
 	if count == 1 {
 		config.RDB.Expire(config.Ctx, keys, time.Minute)
 	}
 	if count > 3 {
-		return nil, errors.New("一分钟之内只能发送三次")
+		return nil, ErrSmsLimitExceeded
 	}
 
 	//res, err := pkg.Sms(r.Phone, strconv.Itoa(code))
@@ -72,15 +88,15 @@ func (s *Service) Sms(ctx context.Context, r *pb.SmsReq) (*pb.SmsResp, error) {
 func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.RegisterResp, error) {
 	exists, err := s.getUserDAO().IsPhoneExists(r.Phone)
 	if err != nil {
-		return nil, errors.New("系统繁忙,请稍后再试")
+		return nil, ErrSystemBusy
 	}
 	if exists {
-		return nil, errors.New("该手机号绑定的用户已经注册过了")
+		return nil, ErrPhoneExists
 	}
-	key := fmt.Sprintf("sms:%v", r.Phone)
+	key := "sms:" + r.Phone
 	code, _ := config.RDB.Get(config.Ctx, key).Result()
 	if code != r.Code {
-		return nil, errors.New("短信验证码错误")
+		return nil, ErrSmsCodeWrong
 	}
 
 	tx := config.DB.Begin()
@@ -106,20 +122,21 @@ func (s *Service) Register(ctx context.Context, r *pb.RegisterReq) (*pb.Register
 	err = s.getUserDAO().CreateUser(&data)
 	if err != nil {
 		tx.Rollback()
-		return nil, errors.New("用户注册失败")
+		return nil, ErrRegisterFailed
 	}
 
+	now := time.Now()
 	couponRecord := models.CouponRecord{
 		UserID:         int(data.ID),
 		TimeLocationID: 2,
-		ObtainTime:     time.Now(),
-		ExpireTime:     time.Now().Add(time.Hour * 24 * 7),
+		ObtainTime:     now,
+		ExpireTime:     now.Add(time.Hour * 24 * 7),
 		SourceType:     1,
 	}
 
 	if err = couponRecord.AddCouponRecord(tx); err != nil {
 		tx.Rollback()
-		return nil, errors.New("优惠卷领取失败")
+		return nil, ErrCouponFailed
 	}
 
 	if err = tx.Commit().Error; err != nil {
@@ -142,24 +159,24 @@ func (s *Service) Login(ctx context.Context, r *pb.LoginReq) (*pb.LoginResp, err
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			user = &models.User{}
 		} else {
-			return nil, errors.New("手机号查询失败")
+			return nil, ErrPhoneQueryFailed
 		}
 	}
 	if r.Type == 1 {
 		if user.ID == 0 {
-			return nil, errors.New("用户不存在")
+			return nil, ErrUserNotFound
 		}
 		if user.Password != pkg.MD5(r.Password) {
-			return nil, errors.New("密码错误")
+			return nil, ErrPasswordWrong
 		}
 	} else {
-		key := fmt.Sprintf("sms:%v", r.Phone)
+		key := "sms:" + r.Phone
 		code, _ := config.RDB.Get(config.Ctx, key).Result()
 		if code != r.Code {
-			return nil, errors.New("短信验证码错误")
+			return nil, ErrSmsCodeWrong
 		}
 		if user.Password != pkg.MD5(r.Password) {
-			return nil, errors.New("密码错误")
+			return nil, ErrPasswordWrong
 		}
 	}
 	return &pb.LoginResp{Id: int64(user.ID)}, nil
@@ -177,11 +194,11 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			user = &models.User{}
 		} else {
-			return nil, errors.New("用户查询失败")
+			return nil, ErrUserQueryFailed
 		}
 	}
 	if user.ID == 0 {
-		return nil, errors.New("用户不存在")
+		return nil, ErrUserNotFound
 	}
 	user.NickName = r.NickName
 	user.IsName = r.IsName
@@ -190,7 +207,7 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 
 	err = s.getUserDAO().UpdateUser(user)
 	if err != nil {
-		return nil, errors.New("用户完善信息失败")
+		return nil, ErrUserUpdateFailed
 	}
 	return &pb.UserUpResp{Success: true}, nil
 }
@@ -205,9 +222,9 @@ func (s *Service) UserUp(ctx context.Context, r *pb.UserUpReq) (*pb.UserUpResp, 
 func (s *Service) UserSearch(ctx context.Context, r *pb.UserSearchReq) (*pb.UserSearchResp, error) {
 	list, err := s.getUserDAO().SearchUsers(r)
 	if err != nil {
-		return nil, errors.New("查询失败")
+		return nil, ErrQueryFailed
 	}
-	var userdata []*pb.UserSearchData
+	userdata := make([]*pb.UserSearchData, 0, len(list))
 	for _, v := range list {
 		data := &pb.UserSearchData{
 			Id:       int64(v.ID),
@@ -244,7 +261,7 @@ func (s *Service) RealNameRegister(ctx context.Context, r *pb.RealNameRegisterRe
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return &pb.RealNameRegisterResp{Success: false, Message: "用户不存在"}, nil
 		}
-		return nil, errors.New("用户查询失败")
+		return nil, ErrUserQueryFailed
 	}
 	if user.ID == 0 {
 		return &pb.RealNameRegisterResp{Success: false, Message: "用户不存在"}, nil
@@ -272,7 +289,7 @@ func (s *Service) RealNameRegister(ctx context.Context, r *pb.RealNameRegisterRe
 
 	err = s.getUserDAO().UpdateUser(user)
 	if err != nil {
-		return nil, errors.New("实名注册失败")
+		return nil, ErrRealNameFailed
 	}
 	return &pb.RealNameRegisterResp{Success: true, Message: "实名注册成功"}, nil
 }
@@ -283,15 +300,13 @@ func validateIdCard(idCard string) bool {
 		return false
 	}
 	for i := 0; i < 17; i++ {
-		if idCard[i] < '0' || idCard[i] > '9' {
+		c := idCard[i]
+		if c < '0' || c > '9' {
 			return false
 		}
 	}
 	last := idCard[17]
-	if (last >= '0' && last <= '9') || last == 'X' || last == 'x' {
-		return true
-	}
-	return false
+	return (last >= '0' && last <= '9') || last == 'X' || last == 'x'
 }
 
 // EmergencyContact 紧急救援
@@ -319,24 +334,27 @@ func (s *Service) EmergencyContact(ctx context.Context, r *pb.EmergencyContactRe
 	}
 
 	// 根据事件类型设置描述和紧急联系电话
-	var emergencyPhone, description string
+	var emergencyPhone string
 	if r.EmergencyType == 1 {
-		emergencyPhone = "400-123-4567" // 平台客服热线
-		description = "已收到您的求助信息，客服人员将尽快与您联系，请保持手机畅通。"
+		emergencyPhone = "400-123-4567"
 		event.Description = "用户联系客服"
-	} else {
-		emergencyPhone = "110" // 报警电话
-		description = "已向警方发送求助信号，请保持冷静，注意自身安全。如情况紧急请直接拨打110。"
-		event.Description = "用户一键报警"
+		if err := config.DB.Create(event).Error; err != nil {
+			return &pb.EmergencyContactResp{Success: false, Message: "记录安全事件失败"}, nil
+		}
+		return &pb.EmergencyContactResp{
+			Success:        true,
+			Message:        "已收到您的求助信息，客服人员将尽快与您联系，请保持手机畅通。",
+			EmergencyPhone: emergencyPhone,
+		}, nil
 	}
-
+	emergencyPhone = "110"
+	event.Description = "用户一键报警"
 	if err := config.DB.Create(event).Error; err != nil {
 		return &pb.EmergencyContactResp{Success: false, Message: "记录安全事件失败"}, nil
 	}
-
 	return &pb.EmergencyContactResp{
 		Success:        true,
-		Message:        description,
+		Message:        "已向警方发送求助信号，请保持冷静，注意自身安全。如情况紧急请直接拨打110。",
 		EmergencyPhone: emergencyPhone,
 	}, nil
 }

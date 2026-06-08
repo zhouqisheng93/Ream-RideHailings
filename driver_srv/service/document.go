@@ -9,6 +9,16 @@ import (
 	"time"
 )
 
+// 支持的证件类型
+var validDocTypes = map[string]bool{
+	models.DocTypeDriverLicense:  true,
+	models.DocTypeVehicleLicense: true,
+	models.DocTypeVehicleInsp:    true,
+	models.DocTypeInsurance:      true,
+	models.DocTypeIDCardFront:    true,
+	models.DocTypeIDCardBack:     true,
+}
+
 // DocumentService 司机证件管理服务
 type DocumentService struct {
 	pkg.UnimplementedDocumentServer
@@ -38,21 +48,14 @@ func (s *DocumentService) DriverSaveDocument(ctx context.Context, req *pkg.Drive
 	}
 
 	// 校验证件类型
-	validTypes := map[string]bool{
-		models.DocTypeDriverLicense:  true,
-		models.DocTypeVehicleLicense: true,
-		models.DocTypeVehicleInsp:    true,
-		models.DocTypeInsurance:      true,
-		models.DocTypeIDCardFront:    true,
-		models.DocTypeIDCardBack:     true,
-	}
-	if !validTypes[req.DocType] {
+	if !validDocTypes[req.DocType] {
 		return &pkg.DriverSaveDocumentResp{
 			Code: 500,
 			Msg:  fmt.Sprintf("不支持的证件类型: %s", req.DocType),
 		}, nil
 	}
 
+	now := time.Now()
 	doc := &models.DriverDocument{
 		DriverID:  uint(req.DriverId),
 		DocType:   req.DocType,
@@ -60,14 +63,14 @@ func (s *DocumentService) DriverSaveDocument(ctx context.Context, req *pkg.Drive
 		FileName:  req.FileName,
 		FileSize:  req.FileSize,
 		Status:    models.DocStatusPending,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
+		CreatedAt: now,
+		UpdatedAt: now,
 	}
 
 	if err := config.DB.Create(doc).Error; err != nil {
 		return &pkg.DriverSaveDocumentResp{
 			Code: 500,
-			Msg:  "保存证件记录失败: " + err.Error(),
+			Msg:  fmt.Sprintf("保存证件记录失败: %s", err.Error()),
 		}, nil
 	}
 
@@ -95,11 +98,11 @@ func (s *DocumentService) DriverGetDocuments(ctx context.Context, req *pkg.Drive
 	if err := tx.Order("created_at DESC").Find(&docs).Error; err != nil {
 		return &pkg.DriverGetDocumentsResp{
 			Code: 500,
-			Msg:  "查询证件失败: " + err.Error(),
+			Msg:  fmt.Sprintf("查询证件失败: %s", err.Error()),
 		}, nil
 	}
 
-	var list []pkg.DriverDocumentInfo
+	list := make([]pkg.DriverDocumentInfo, 0, len(docs))
 	for _, doc := range docs {
 		list = append(list, pkg.DriverDocumentInfo{
 			ID:           int64(doc.ID),
@@ -151,9 +154,10 @@ func (s *DocumentService) DriverAuditDocument(ctx context.Context, req *pkg.Driv
 		}, nil
 	}
 
+	now := time.Now()
 	updates := map[string]interface{}{
 		"status":     req.Status,
-		"updated_at": time.Now(),
+		"updated_at": now,
 	}
 	if req.Status == models.DocStatusRejected {
 		updates["reject_reason"] = req.RejectReason
@@ -162,7 +166,7 @@ func (s *DocumentService) DriverAuditDocument(ctx context.Context, req *pkg.Driv
 	if err := config.DB.Model(&doc).Updates(updates).Error; err != nil {
 		return &pkg.DriverAuditDocumentResp{
 			Code: 500,
-			Msg:  "更新证件审核状态失败: " + err.Error(),
+			Msg:  fmt.Sprintf("更新证件审核状态失败: %s", err.Error()),
 		}, nil
 	}
 

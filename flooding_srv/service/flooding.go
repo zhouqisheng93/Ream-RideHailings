@@ -206,7 +206,7 @@ func assessRisk(lng, lat float64, description, city string) (riskLevel string, r
 	if description != "" {
 		descLower := strings.ToLower(description)
 		for keyword, reason := range descriptionKeywords {
-			if strings.Contains(descLower, strings.ToLower(keyword)) {
+			if strings.Contains(descLower, keyword) {
 				enhanced = true
 				enhanceReason = reason
 				break // 匹配到第一个关键词即停止
@@ -226,16 +226,18 @@ func assessRisk(lng, lat float64, description, city string) (riskLevel string, r
 	return baseLevel, baseDesc
 }
 
+// severityRank 风险等级排序（数字越大越严重）
+var severityRank = map[string]int{
+	models.FloodRiskLow:      0,
+	models.FloodRiskMedium:   1,
+	models.FloodRiskHigh:     2,
+	models.FloodRiskCritical: 3,
+}
+
 // isMoreSevere 判断 levelA 是否比 levelB 更严重
 // 严重程度排序：critical > high > medium > low
 func isMoreSevere(levelA, levelB string) bool {
-	severity := map[string]int{
-		models.FloodRiskLow:      0,
-		models.FloodRiskMedium:   1,
-		models.FloodRiskHigh:     2,
-		models.FloodRiskCritical: 3,
-	}
-	return severity[levelA] > severity[levelB]
+	return severityRank[levelA] > severityRank[levelB]
 }
 
 // escalateRisk 将风险等级提升一级

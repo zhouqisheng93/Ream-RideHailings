@@ -9,7 +9,6 @@ import (
 	"taxi25k/common/config"
 	"taxi25k/common/models"
 	couponPb "taxi25k/common/proto/coupon"
-	"taxi25k/common/response"
 	"taxi25k/coupon-service/dao"
 	"time"
 
@@ -30,8 +29,17 @@ func (s *Server) GetCouponDAO() *dao.CouponDAO {
 }
 
 func (s *Server) CouponAdd(_ context.Context, in *couponPb.CouponAddReq) (*couponPb.CouponAddResp, error) {
+	if in == nil || in.TimeLocationRule == nil {
+		return nil, fmt.Errorf("优惠卷参数不能为空")
+	}
+	if in.Name == "" {
+		return nil, fmt.Errorf("优惠卷名称不能为空")
+	}
+	if in.IssueCount < 0 {
+		return nil, fmt.Errorf("优惠卷发行数量不能小于0")
+	}
 
-	var timeRanges []models.TimeRange
+	timeRanges := make([]models.TimeRange, 0, len(in.TimeLocationRule.TimeRanges))
 	for _, tr := range in.TimeLocationRule.TimeRanges {
 		timeRanges = append(timeRanges, models.TimeRange{
 			Start: tr.Start,
@@ -51,7 +59,7 @@ func (s *Server) CouponAdd(_ context.Context, in *couponPb.CouponAddReq) (*coupo
 			CarTypes:   in.TimeLocationRule.CarTypes,
 		},
 		IssueCount:  int(in.IssueCount),
-		IssuedCount: int(in.IssueCount),
+		IssuedCount: 0,
 		Status:      int(in.Status),
 	}
 
@@ -65,12 +73,19 @@ func (s *Server) CouponAdd(_ context.Context, in *couponPb.CouponAddReq) (*coupo
 }
 
 func (s *Server) CouponIssue(_ context.Context, in *couponPb.CouponIssueReq) (*couponPb.CouponIssueResp, error) {
+	if in == nil || in.UserId <= 0 || in.TimeLocationId <= 0 {
+		return nil, fmt.Errorf("用户或优惠卷不合法")
+	}
 	if err := s.GetCouponDAO().FirstUser(in.UserId); err != nil {
 		return nil, fmt.Errorf("用户查询失败: %v", err)
 	}
 
-	if err := s.GetCouponDAO().FirstTimeLocations(in.TimeLocationId); err != nil {
+	timeLocation, err := s.GetCouponDAO().GetTimeLocationByID(in.TimeLocationId)
+	if err != nil {
 		return nil, fmt.Errorf("优惠卷查询失败: %v", err)
+	}
+	if timeLocation.Status == 3 || timeLocation.Status == 4 {
+		return nil, fmt.Errorf("优惠券不可发放")
 	}
 
 	expireTime, err := time.Parse(time.DateTime, in.ExpireTime)
@@ -78,14 +93,30 @@ func (s *Server) CouponIssue(_ context.Context, in *couponPb.CouponIssueReq) (*c
 		return nil, fmt.Errorf("时间格式解析失败: %v", err)
 	}
 
-	CouponRecord := models.CouponRecord{
-		UserID:         int(in.UserId),
-		TimeLocationID: int(in.TimeLocationId),
-		ExpireTime:     expireTime,
-		SourceType:     int(in.SourceType),
-	}
+	err = config.DB.Transaction(func(tx *gorm.DB) error {
+		if timeLocation.IssueCount > 0 {
+			res := tx.Model(&models.TimeLocation{}).
+				Where("id = ? AND (issue_count = 0 OR issued_count < issue_count)", in.TimeLocationId).
+				UpdateColumn("issued_count", gorm.Expr("issued_count + ?", 1))
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected == 0 {
+				return fmt.Errorf("优惠券库存不足")
+			}
+		}
 
-	if err = s.GetCouponDAO().AddCouponRecord(&CouponRecord); err != nil {
+		couponRecord := models.CouponRecord{
+			UserID:         int(in.UserId),
+			TimeLocationID: int(in.TimeLocationId),
+			Status:         models.CouponRecordStatusAvailable,
+			ObtainTime:     time.Now(),
+			ExpireTime:     expireTime,
+			SourceType:     int(in.SourceType),
+		}
+		return couponRecord.AddCouponRecord(tx)
+	})
+	if err != nil {
 		return nil, fmt.Errorf("优惠卷发放失败: %v", err)
 	}
 
@@ -95,6 +126,9 @@ func (s *Server) CouponIssue(_ context.Context, in *couponPb.CouponIssueReq) (*c
 }
 
 func (s *Server) CouponValidate(_ context.Context, in *couponPb.CouponValidateReq) (*couponPb.CouponValidateResp, error) {
+	if in == nil {
+		return nil, fmt.Errorf("优惠券校验参数不能为空")
+	}
 	log.Printf("[CouponValidate] 用户[%d]校验优惠券[%d], 订单金额[%.2f], 起点[%s], 终点[%s], 车型[%s]",
 		in.UserId, in.CouponRecordId, in.OrderAmount, in.StartCity, in.EndCity, in.CarType)
 
@@ -131,12 +165,14 @@ func (s *Server) CouponValidate(_ context.Context, in *couponPb.CouponValidateRe
 		}, nil
 	}
 
-	if record.Status != 1 {
+	if record.Status != models.CouponRecordStatusAvailable {
 		msg := "优惠券状态异常"
-		if record.Status == 2 {
+		if record.Status == models.CouponRecordStatusUsed {
 			msg = "优惠券已使用"
-		} else if record.Status == 3 {
+		} else if record.Status == models.CouponRecordStatusExpired {
 			msg = "优惠券已过期"
+		} else if record.Status == models.CouponRecordStatusLocked {
+			msg = "优惠券已被订单锁定"
 		}
 		log.Printf("[CouponValidate] 优惠券状态校验失败: recordId=%d, status=%d, msg=%s", record.ID, record.Status, msg)
 		return &couponPb.CouponValidateResp{
@@ -283,13 +319,12 @@ func (s *Server) CouponValidate(_ context.Context, in *couponPb.CouponValidateRe
 }
 
 func (s *Server) CouponDisplay(_ context.Context, in *couponPb.CouponDisplayReq) (*couponPb.CouponDisplayResp, error) {
-	var (
-		CouponRecord models.CouponRecord
-		data         []response.CouponDisplay
-		item         []*couponPb.CouponDisplayData
-	)
-
-	data = CouponRecord.FindCouponRecord(config.DB, in)
+	if in == nil || in.UserId <= 0 {
+		return nil, fmt.Errorf("用户ID不合法")
+	}
+	CouponRecord := models.CouponRecord{}
+	data := CouponRecord.FindCouponRecord(config.DB, in)
+	item := make([]*couponPb.CouponDisplayData, 0, len(data))
 
 	for _, v := range data {
 		var rule models.TimeLocationRule
@@ -324,7 +359,7 @@ func (s *Server) CouponDisplay(_ context.Context, in *couponPb.CouponDisplayReq)
 		}
 
 		// 将时间范围转换为 protobuf 格式
-		var timeRanges []*couponPb.TimeRange
+		timeRanges := make([]*couponPb.TimeRange, 0, len(rule.TimeRanges))
 		for _, tr := range rule.TimeRanges {
 			timeRanges = append(timeRanges, &couponPb.TimeRange{
 				Start: tr.Start,
@@ -352,6 +387,9 @@ func (s *Server) CouponDisplay(_ context.Context, in *couponPb.CouponDisplayReq)
 }
 
 func (s *Server) CouponCollection(_ context.Context, in *couponPb.CouponCollectionReq) (*couponPb.CouponCollectionResp, error) {
+	if in == nil || in.UserId <= 0 || in.TimeLocationId <= 0 {
+		return nil, fmt.Errorf("用户或优惠券不合法")
+	}
 	uid := int(in.UserId)
 	tid := int(in.TimeLocationId)
 
@@ -403,9 +441,15 @@ func (s *Server) CouponCollection(_ context.Context, in *couponPb.CouponCollecti
 }
 
 func (s *Server) CouponSharing(_ context.Context, in *couponPb.CouponSharingReq) (*couponPb.CouponSharingResp, error) {
+	if in == nil || in.UserId <= 0 || in.TimeLocationId <= 0 || in.RecipientId <= 0 {
+		return nil, fmt.Errorf("用户或优惠券不合法")
+	}
 	uid := int(in.UserId)
 	tid := int(in.TimeLocationId)
 	rid := int(in.RecipientId)
+	if uid == rid {
+		return nil, fmt.Errorf("不能分享给自己")
+	}
 
 	if err := s.GetCouponDAO().FirstUser(in.UserId); err != nil {
 		return nil, fmt.Errorf("用户查询失败: %v", err)
@@ -415,64 +459,52 @@ func (s *Server) CouponSharing(_ context.Context, in *couponPb.CouponSharingReq)
 		return nil, fmt.Errorf("接收者查询失败: %v", err)
 	}
 
-	var couponRecordModel models.CouponRecord
-	if err := couponRecordModel.FirstCouponRecord(config.DB, uid, tid); err != nil {
-		return nil, fmt.Errorf("优惠卷查询失败: %v", err)
-	}
-
-	if couponRecordModel.Status == 2 || couponRecordModel.Status == 3 {
-		return nil, fmt.Errorf("优惠卷已被使用或已过期")
-	}
-
-	tx := config.DB.Begin()
-
-	if tx.Error != nil {
-		return nil, fmt.Errorf("事务开启失败: %v", tx.Error)
-	}
-
-	defer func() {
-		if rec := recover(); rec != nil {
-			tx.Rollback()
-			panic(rec)
-		} else if tx.Error != nil {
-			tx.Rollback()
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		var couponRecordModel models.CouponRecord
+		if err := tx.Set("gorm:query_option", "FOR UPDATE").
+			Where("user_id = ? AND time_location_id = ? AND status = ?", uid, tid, models.CouponRecordStatusAvailable).
+			First(&couponRecordModel).Error; err != nil {
+			return fmt.Errorf("优惠卷查询失败: %v", err)
 		}
-	}()
+		if couponRecordModel.ExpireTime.Before(time.Now()) {
+			return fmt.Errorf("优惠卷已过期")
+		}
 
-	sharing := models.CouponSharing{
-		UserId:         uid,
-		TimeLocationId: tid,
-		RecipientId:    rid,
-		Remark:         in.Remark,
-	}
+		sharing := models.CouponSharing{
+			UserId:         uid,
+			TimeLocationId: tid,
+			RecipientId:    rid,
+			Remark:         in.Remark,
+		}
 
-	if err := sharing.AddCouponSharing(tx); err != nil {
-		tx.Rollback()
-		return nil, fmt.Errorf("优惠卷分享失败: %v", err)
-	}
+		if err := sharing.AddCouponSharing(tx); err != nil {
+			return fmt.Errorf("优惠卷分享失败: %v", err)
+		}
 
-	couponRecord := models.CouponRecord{
-		UserID:         rid,
-		TimeLocationID: tid,
-		ObtainTime:     time.Now(),
-		ExpireTime:     couponRecordModel.ExpireTime,
-		SourceType:     4,
-	}
+		couponRecord := models.CouponRecord{
+			UserID:         rid,
+			TimeLocationID: tid,
+			Status:         models.CouponRecordStatusAvailable,
+			ObtainTime:     time.Now(),
+			ExpireTime:     couponRecordModel.ExpireTime,
+			SourceType:     models.CouponSourceReward,
+		}
 
-	if err := couponRecord.AddCouponRecord(tx); err != nil {
-		tx.Rollback()
-		return nil, fmt.Errorf("优惠卷分享添加失败: %v", err)
-	}
+		if err := couponRecord.AddCouponRecord(tx); err != nil {
+			return fmt.Errorf("优惠卷分享添加失败: %v", err)
+		}
 
-	couponRecordModel.Status = 2
-	if err := couponRecordModel.UpdateStatus(tx); err != nil {
-		tx.Rollback()
-		return nil, fmt.Errorf("优惠卷分享更新失败: %v", err)
-	}
-
-	if err := tx.Commit().Error; err != nil {
-		tx.Rollback()
-		return nil, fmt.Errorf("事务提交失败: %v", err)
+		ok, err := couponRecordModel.UpdateStatusCAS(tx, models.CouponRecordStatusAvailable, models.CouponRecordStatusUsed, nil)
+		if err != nil {
+			return fmt.Errorf("优惠卷分享更新失败: %v", err)
+		}
+		if !ok {
+			return fmt.Errorf("优惠卷状态已变化")
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	return &couponPb.CouponSharingResp{Message: "优惠券分享成功"}, nil

@@ -14,6 +14,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+type uploadDocResp struct {
+	DocumentId int64  `json:"document_id"`
+	FileURL    string `json:"file_url"`
+	FileName   string `json:"file_name"`
+	FileSize   int64  `json:"file_size"`
+	Status     string `json:"status"`
+}
+
 // getDocumentClient 创建文档gRPC客户端
 func getDocumentClient() pkg.DocumentClient {
 	return pkg.NewDocumentClient(config.DriverConn)
@@ -86,12 +94,12 @@ func DriverUploadDocument(c *gin.Context) {
 		return
 	}
 
-	pkg.SuccessResponse(c, gin.H{
-		"document_id": resp.DocumentId,
-		"file_url":    fileURL,
-		"file_name":   file.Filename,
-		"file_size":   file.Size,
-		"status":      resp.Msg,
+	pkg.SuccessResponse(c, uploadDocResp{
+		DocumentId: resp.DocumentId,
+		FileURL:    fileURL,
+		FileName:   file.Filename,
+		FileSize:   file.Size,
+		Status:     resp.Msg,
 	})
 }
 

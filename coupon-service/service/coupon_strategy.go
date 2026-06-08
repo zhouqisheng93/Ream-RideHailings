@@ -10,6 +10,12 @@ import (
 	"taxi25k/common/models"
 )
 
+var (
+	ErrOrderAmountZero = errors.New("订单金额必须大于0")
+	ErrCouponValueZero = errors.New("现金券面值必须大于0")
+	errDiscountRate    = fmt.Errorf("折扣率必须在%.2f-%.2f之间", MinDiscountRate, MaxDiscountRate)
+)
+
 const (
 	CouponTypeDiscount = 1 // 折扣券
 	CouponTypeCash     = 2 // 现金券
@@ -28,10 +34,10 @@ type DiscountCoupon struct{}
 
 func (d *DiscountCoupon) Calculate(orderAmount, couponValue float64) (float64, float64, error) {
 	if orderAmount <= 0 {
-		return 0, orderAmount, errors.New("订单金额必须大于0")
+		return 0, orderAmount, ErrOrderAmountZero
 	}
 	if couponValue <= MinDiscountRate || couponValue > MaxDiscountRate {
-		return 0, orderAmount, fmt.Errorf("折扣率必须在%.2f-%.2f之间", MinDiscountRate, MaxDiscountRate)
+		return 0, orderAmount, errDiscountRate
 	}
 	discount := orderAmount * (couponValue / 100)
 	discount = math.Round(discount*100) / 100
@@ -48,10 +54,10 @@ type CashCoupon struct{}
 
 func (c *CashCoupon) Calculate(orderAmount, couponValue float64) (float64, float64, error) {
 	if orderAmount <= 0 {
-		return 0, orderAmount, errors.New("订单金额必须大于0")
+		return 0, orderAmount, ErrOrderAmountZero
 	}
 	if couponValue <= 0 {
-		return 0, orderAmount, errors.New("现金券面值必须大于0")
+		return 0, orderAmount, ErrCouponValueZero
 	}
 	if couponValue > orderAmount {
 		return orderAmount, 0, nil
@@ -69,7 +75,7 @@ type FreeRideCoupon struct{}
 
 func (f *FreeRideCoupon) Calculate(orderAmount, couponValue float64) (float64, float64, error) {
 	if orderAmount <= 0 {
-		return 0, orderAmount, errors.New("订单金额必须大于0")
+		return 0, orderAmount, ErrOrderAmountZero
 	}
 	discount := math.Round(orderAmount*100) / 100
 	return discount, 0, nil
@@ -140,11 +146,18 @@ func ValidateTimeRange(timeRanges []models.TimeRange) bool {
 	if len(timeRanges) == 0 {
 		return true
 	}
-	now := time.Now()
-	currentTime := fmt.Sprintf("%02d:%02d", now.Hour(), now.Minute())
+	currentTime := time.Now().Format("15:04")
 
 	for _, tr := range timeRanges {
-		if currentTime >= tr.Start && currentTime <= tr.End {
+		start := strings.TrimSpace(tr.Start)
+		end := strings.TrimSpace(tr.End)
+		if start == "" || end == "" {
+			continue
+		}
+		if start <= end && currentTime >= start && currentTime <= end {
+			return true
+		}
+		if start > end && (currentTime >= start || currentTime <= end) {
 			return true
 		}
 	}

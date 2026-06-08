@@ -3,7 +3,6 @@ package api
 import (
 	"fmt"
 	"log"
-	"net/http"
 	"strconv"
 	ws2 "taxi25k/common/ws"
 
@@ -12,6 +11,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+type wsHealthResp struct {
+	Status        string `json:"status"`
+	OnlineClients int    `json:"online_clients,omitempty"`
+}
 
 // WsTracking WebSocket 实时状态追踪
 // @Summary WS /api/v1/ws/tracking
@@ -30,14 +34,14 @@ func WsTracking(c *gin.Context) {
 	// 1. 认证：通过 query 参数 token 鉴权
 	token := c.Query("token")
 	if token == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"code": 400, "msg": "token不能为空", "data": nil})
+		pkg.ErrorResponse(c, 400, "token不能为空")
 		return
 	}
 
 	// 从 token 解析用户ID和角色
 	claims, err := pkg.GetToken(token)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"code": 400, "msg": "token解析失败", "data": nil})
+		pkg.ErrorResponse(c, 400, "token解析失败")
 		return
 	}
 
@@ -47,7 +51,7 @@ func WsTracking(c *gin.Context) {
 	}
 	userId, _ := strconv.Atoi(userIdStr)
 	if userId <= 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"code": 400, "msg": "用户ID无效", "data": nil})
+		pkg.ErrorResponse(c, 400, "用户ID无效")
 		return
 	}
 
@@ -88,11 +92,11 @@ func WsTracking(c *gin.Context) {
 // @Router /api/v1/ws/health [get]
 func WsHealth(c *gin.Context) {
 	if ws2.GlobalHub == nil {
-		pkg.SuccessResponse(c, gin.H{"status": "not_initialized"})
+		pkg.SuccessResponse(c, wsHealthResp{Status: "not_initialized"})
 		return
 	}
-	pkg.SuccessResponse(c, gin.H{
-		"status":         "running",
-		"online_clients": ws2.GlobalHub.GetOnlineCount(),
+	pkg.SuccessResponse(c, wsHealthResp{
+		Status:        "running",
+		OnlineClients: ws2.GlobalHub.GetOnlineCount(),
 	})
 }

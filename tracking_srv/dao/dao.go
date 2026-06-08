@@ -29,7 +29,7 @@ func (dao *TrackingDAO) BatchInsert(records []models.TrackingRecord) error {
 
 // GetTrackByDriver 分页查询司机轨迹
 func (dao *TrackingDAO) GetTrackByDriver(driverID int, startTime, endTime int64, page, pageSize int32) ([]models.TrackingRecord, int64, error) {
-	var list []models.TrackingRecord
+	list := make([]models.TrackingRecord, 0, pageSize)
 	var total int64
 
 	tx := dao.db.Model(&models.TrackingRecord{}).

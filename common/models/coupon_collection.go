@@ -9,9 +9,9 @@ const (
 
 type CouponCollection struct {
 	gorm.Model
-	UserID         int `gorm:"type:bigint unsigned;not null;comment:用户关联ID" json:"user_id"`
-	TimeLocationID int `gorm:"type:bigint unsigned;not null;comment:优惠券ID" json:"time_location_id"`
-	CollectionType int `gorm:"type:tinyint(1);not null;comment:收藏状态: 1=已收藏, 2=取消收藏" json:"collection_type"`
+	UserID         int `gorm:"type:bigint unsigned;not null;index:idx_coupon_collection_user,priority:1;index:idx_coupon_collection_template,priority:1;comment:用户关联ID" json:"user_id"`
+	TimeLocationID int `gorm:"type:bigint unsigned;not null;index:idx_coupon_collection_user,priority:3;index:idx_coupon_collection_template,priority:2;comment:优惠券ID" json:"time_location_id"`
+	CollectionType int `gorm:"type:tinyint(1);not null;index:idx_coupon_collection_user,priority:2;comment:收藏状态: 1=已收藏, 2=取消收藏" json:"collection_type"`
 }
 
 func (c *CouponCollection) TableName() string {

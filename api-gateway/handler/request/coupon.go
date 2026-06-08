@@ -57,3 +57,46 @@ type CouponSharing struct {
 	RecipientId    int64  `form:"recipient_id" json:"recipient_id" xml:"recipient_id" binding:"required"`
 	Remark         string `form:"remark" json:"remark" xml:"remark" binding:"required"`
 }
+
+type CouponClaim struct {
+	Source string `json:"source" form:"source"`
+}
+
+type CouponRedeem struct {
+	PromoCode string `json:"promo_code" form:"promo_code" binding:"required"`
+	Channel   string `json:"channel" form:"channel"`
+	ShareCode string `json:"share_code" form:"share_code"`
+}
+
+type CouponShareMaterial struct {
+	Scene        string `json:"scene" form:"scene"`
+	MaterialType string `json:"material_type" form:"material_type"`
+}
+
+type ShareClaim struct {
+	DeviceID string `json:"device_id" form:"device_id"`
+	Channel  string `json:"channel" form:"channel"`
+}
+
+type CouponPreview struct {
+	UserID                 int64   `json:"user_id" form:"user_id"`
+	OrderAmount            float64 `json:"order_amount" form:"order_amount" binding:"required"`
+	CityCode               string  `json:"city_code" form:"city_code"`
+	Category               string  `json:"category" form:"category"`
+	VehicleType            string  `json:"vehicle_type" form:"vehicle_type"`
+	OrderTime              string  `json:"order_time" form:"order_time"`
+	CandidateUserCouponIDs []int64 `json:"candidate_user_coupon_ids" form:"candidate_user_coupon_ids"`
+}
+
+type CouponLock struct {
+	UserCouponID   int64   `json:"user_coupon_id" form:"user_coupon_id" binding:"required"`
+	OrderAmount    float64 `json:"order_amount" form:"order_amount" binding:"required"`
+	DiscountAmount float64 `json:"discount_amount" form:"discount_amount"`
+}
+
+type CouponStateEvent struct {
+	EventID      string `json:"event_id" form:"event_id" binding:"required"`
+	OrderStatus  string `json:"order_status" form:"order_status" binding:"required"`
+	EventTime    string `json:"event_time" form:"event_time"`
+	UserCouponID int64  `json:"user_coupon_id" form:"user_coupon_id" binding:"required"`
+}

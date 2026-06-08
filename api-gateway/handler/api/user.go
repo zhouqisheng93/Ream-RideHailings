@@ -7,7 +7,6 @@ import (
 	"github.com/goccy/go-json"
 	"io"
 	"log"
-	"net/http"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -21,15 +20,37 @@ import (
 	"time"
 )
 
+// response structs (replace gin.H/map to reduce GC pressure)
+type loginResp struct {
+	Token string        `json:"token"`
+	User  loginUserResp `json:"user"`
+}
+
+type loginUserResp struct {
+	Id       int64  `json:"id"`
+	Role     int    `json:"role"`
+	RoleName string `json:"roleName"`
+}
+
+type baiDuFaceResp struct {
+	Msg string `json:"msg"`
+}
+
+type floodReportResp struct {
+	ReportId        int64  `json:"report_id"`
+	FileURL         string `json:"file_url"`
+	RiskLevel       string `json:"risk_level"`
+	RiskDescription string `json:"risk_description"`
+	SafetyTips      []string `json:"safety_tips"`
+	AlertTriggered  bool   `json:"alert_triggered"`
+	AlertMessage    string `json:"alert_message"`
+}
+
 func Sms(c *gin.Context) {
 	var form request.SmsRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.UserClient.Sms(c, &pbu.SmsReq{Phone: form.Phone})
@@ -46,11 +67,7 @@ func Register(c *gin.Context) {
 	var form request.RegisterRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.UserClient.Register(c, &pbu.RegisterReq{
@@ -70,11 +87,7 @@ func Login(c *gin.Context) {
 	var form request.LoginRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.UserClient.Login(c, &pbu.LoginReq{
@@ -96,12 +109,12 @@ func Login(c *gin.Context) {
 	}
 
 	token, _ := pkg.TokenHandler(strconv.FormatInt(r.Id, 10), role)
-	pkg.SuccessResponse(c, gin.H{
-		"token": token,
-		"user": gin.H{
-			"id":       r.Id,
-			"role":     role,
-			"roleName": consts.RoleName[role],
+	pkg.SuccessResponse(c, loginResp{
+		Token: token,
+		User: loginUserResp{
+			Id:       r.Id,
+			Role:     role,
+			RoleName: consts.RoleName[role],
 		},
 	})
 }
@@ -110,11 +123,7 @@ func UserUp(c *gin.Context) {
 	var form request.UpUserRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.UserClient.UserUp(c, &pbu.UserUpReq{
@@ -147,11 +156,7 @@ func UserSearch(c *gin.Context) {
 func RealNameRegister(c *gin.Context) {
 	var form request.RealNameRegisterRequest
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(200, gin.H{
-			"code": 500,
-			"msg":  "请求参数缺失",
-			"data": nil,
-		})
+		pkg.FailResponse(c, "请求参数缺失")
 		return
 	}
 	r, err := config.UserClient.RealNameRegister(c, &pbu.RealNameRegisterReq{
@@ -174,7 +179,7 @@ func Weather(c *gin.Context) {
 	var form request.WeatherRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "请求参数缺失"})
+		pkg.ErrorResponse(c, 400, "请求参数缺失")
 		return
 	}
 	str1 := pkg.GetSetTianqi(form.City)
@@ -187,7 +192,7 @@ func Seckill(c *gin.Context) {
 	var form request.SeckillRequest
 	// This will infer what binder to use depending on the content-type header.
 	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "请求参数缺失"})
+		pkg.ErrorResponse(c, 400, "请求参数缺失")
 		return
 	}
 	num, err := config.RDB.LPop(config.Ctx, key).Result()
@@ -225,20 +230,20 @@ func BaiDuFace(c *gin.Context) {
 	// 2. 从 HTTP 请求中读取上传的文件（关键改动）
 	file, err := c.FormFile("image") // 前端上传的字段名是 "image"
 	if err != nil {
-		c.JSON(400, gin.H{"code": 400, "msg": "获取上传文件失败: " + err.Error()})
+		pkg.ErrorResponse(c, 400, "获取上传文件失败: "+err.Error())
 		return
 	}
 
 	// 3. 基础校验：文件大小（和你 pkg 里的 2MB 限制保持一致）
 	if file.Size > 2*1024*1024 {
-		c.JSON(400, gin.H{"code": 400, "msg": "图片大小不能超过2MB"})
+		pkg.ErrorResponse(c, 400, "图片大小不能超过2MB")
 		return
 	}
 
 	// 4. 打开文件并读取内容
 	src, err := file.Open()
 	if err != nil {
-		c.JSON(500, gin.H{"code": 500, "msg": "打开上传文件失败: " + err.Error()})
+		pkg.FailResponse(c, "打开上传文件失败: "+err.Error())
 		return
 	}
 	defer src.Close()
@@ -246,22 +251,19 @@ func BaiDuFace(c *gin.Context) {
 	// 5. 读取文件内容并转 Base64（兼容你现有的 pkg 逻辑）
 	fileBytes, err := io.ReadAll(src)
 	if err != nil {
-		c.JSON(500, gin.H{"code": 500, "msg": "读取文件内容失败: " + err.Error()})
+		pkg.FailResponse(c, "读取文件内容失败: "+err.Error())
 		return
 	}
 	imgBase64 := base64.StdEncoding.EncodeToString(fileBytes)
 
 	// 6. 调用百度人脸添加接口（和原来保持一致）
 	if err := client.BaiDuFaceAdd(imgBase64); err != nil {
-		c.JSON(500, gin.H{"code": 500, "msg": "人脸添加失败: " + err.Error()})
+		pkg.FailResponse(c, "人脸添加失败: "+err.Error())
 		return
 	}
 
 	// 7. 成功响应（可以把 face_token 返回给前端）
-	c.JSON(200, gin.H{
-		"code": 200,
-		"msg":  "人脸添加成功",
-	})
+	pkg.SuccessResponse(c, baiDuFaceResp{Msg: "人脸添加成功"})
 }
 
 // EmergencyContact 紧急救援
@@ -429,14 +431,14 @@ func ReportFlooding(c *gin.Context) {
 	}
 
 	// ==================== Step 7: 返回成功响应（含风险评估结果） ====================
-	pkg.SuccessResponse(c, gin.H{
-		"report_id":        rpcResp.ReportId,
-		"file_url":         fileURL,
-		"risk_level":       rpcResp.RiskLevel,
-		"risk_description": rpcResp.RiskDescription,
-		"safety_tips":      rpcResp.SafetyTips,
-		"alert_triggered":  rpcResp.AlertTriggered,
-		"alert_message":    rpcResp.AlertMessage,
+	pkg.SuccessResponse(c, floodReportResp{
+		ReportId:        rpcResp.ReportId,
+		FileURL:         fileURL,
+		RiskLevel:       rpcResp.RiskLevel,
+		RiskDescription: rpcResp.RiskDescription,
+		SafetyTips:      rpcResp.SafetyTips,
+		AlertTriggered:  rpcResp.AlertTriggered,
+		AlertMessage:    rpcResp.AlertMessage,
 	})
 
 	// 日志记录：用于运维审计

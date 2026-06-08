@@ -1,9 +1,14 @@
 package models
 
 import (
+	"errors"
 	"gorm.io/gorm"
 	"taxi25k/common/pkg"
 	pbd "taxi25k/common/proto/driver"
+)
+
+var (
+	ErrDriverNotFound = errors.New("司机不存在")
 )
 
 // 司机表
