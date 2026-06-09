@@ -29,37 +29,14 @@ func Router(r *gin.Engine) {
 
 		//auth.POST("/order/initiate/payment", api.InitiatePayment)    // 发起支付
 
-		auth.POST("/user/weather", api.Weather)          //天气预报
-		auth.POST("/user/seckill", api.Seckill)          //秒杀
-		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
-		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
-
-		auth.POST("/user/weather", api.Weather)                //天气预报
-		auth.POST("/user/rain_adaption", api.RainAdaption)     //AI雨天出行推荐
-		auth.POST("/user/report_flooding", api.ReportFlooding) //道路积水上报
-
-		auth.POST("/user/weather", api.Weather) //天气预报
-
-		auth.POST("/user/baidu/face", api.BaiDuFace) //百度人脸识别
-
-		auth.POST("/order/TripPublish", api.TripPublish) //行程发布
-		auth.POST("/user/baidu/face", api.BaiDuFace)     //百度人脸识别
-
-		auth.POST("/user/weather", api.Weather) //天气预报
-
-		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
-		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表
-		auth.POST("/driver/document/list", api.DriverGetDocuments) // 查询司机证件
-
-		auth.POST("/user/weather", api.Weather)                    //天气预报
+		auth.POST("/order/TripPublish", api.TripPublish)           //行程发布
 		auth.POST("/user/baidu/face", api.BaiDuFace)               //百度人脸识别
 		auth.POST("/user/realname/register", api.RealNameRegister) //用户实名注册
+		auth.POST("/driver/document/list", api.DriverGetDocuments) // 查询司机证件
+		auth.POST("/user/weather", api.Weather)                    //天气预报
 		auth.POST("/driver/list", api.DriverList)                  // 分页查询司机列表
 		auth.POST("/driver/add", api.DriverAdd)                    // 司机注册
-		auth.POST("/driver/document/list", api.DriverGetDocuments) // 查询司机证件
-		auth.POST("/driver/car/register", api.CarRegister)         // 车辆信息备案（临时放开权限）
-		auth.POST("/order/TripPublish", api.TripPublish)           //行程发布
-
+		//auth.POST("/driver/car/register", api.CarRegister)         // 车辆信息备案（临时放开权限）
 		// 安全交互
 		auth.POST("/user/safety/emergency", api.EmergencyContact) // 紧急救援（联系客服/报警）
 		auth.POST("/user/safety/share/trip", api.TripShare)       // 行程分享
@@ -91,11 +68,11 @@ func Router(r *gin.Engine) {
 		auth.POST("/api/v1/orders/:order_id/re-dispatch", api.ReDispatchOrder) // 订单改派
 		// 合规状态查询（所有人可查询自己）
 		auth.POST("/driver/compliance/status", api.ComplianceStatus) // 查询合规状态
-		auth.POST("/driver/document/audit", api.DriverAuditDocument) // 审核司机证件（临时放开权限）
-		auth.POST("/route/create", api.CreateFixedRoute)             // 创建固定路线（临时放开权限）
-		auth.GET("/route/list", api.ListFixedRoutes)                 // 查询所有固定路线（临时放开权限）
-		auth.GET("/route/detail/:route_id", api.GetRouteDetail)      // 根据ID查询路线详情（临时放开权限）
-		auth.POST("/route/assign", api.AssignRouteToOrder)           // 为订单分配路线（临时放开权限）
+		//auth.POST("/driver/document/audit", api.DriverAuditDocument) // 审核司机证件（临时放开权限）
+		auth.POST("/route/create", api.CreateFixedRoute)        // 创建固定路线（临时放开权限）
+		auth.GET("/route/list", api.ListFixedRoutes)            // 查询所有固定路线（临时放开权限）
+		auth.GET("/route/detail/:route_id", api.GetRouteDetail) // 根据ID查询路线详情（临时放开权限）
+		auth.POST("/route/assign", api.AssignRouteToOrder)      // 为订单分配路线（临时放开权限）
 
 		// ── 人员管理（乘客/司机） ──
 		auth.POST("/personnel/detail", api.GetPersonnelDetail)        // 人员详情查询
@@ -110,10 +87,6 @@ func Router(r *gin.Engine) {
 			admin.POST("/driver/compliance/audit", api.ComplianceAudit)   // 统一合规审核
 			admin.POST("/driver/remind/trigger", api.TriggerRemind)       // 手动触发到期提醒
 			admin.POST("/user/seckill", api.Seckill)                      // 秒杀管理
-
-			admin.POST("/driver/compliance/audit", api.ComplianceAudit) // 统一合规审核
-			admin.POST("/driver/remind/trigger", api.TriggerRemind)     // 手动触发到期提醒
-			admin.POST("/user/seckill", api.Seckill)                    // 秒杀管理
 			// 固定路线管理
 			admin.POST("/route/update", api.UpdateFixedRoute) // 更新固定路线
 			admin.POST("/route/delete", api.DeleteFixedRoute) // 删除固定路线

@@ -4,10 +4,9 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
-	"github.com/gin-gonic/gin"
-	"github.com/goccy/go-json"
 	"io"
 	"log"
+	"net/http"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -19,6 +18,9 @@ import (
 	"taxi25k/common/pkg/consts"
 	pbu "taxi25k/common/proto/user"
 	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/goccy/go-json"
 )
 
 // response structs (replace gin.H/map to reduce GC pressure)
@@ -38,13 +40,13 @@ type baiDuFaceResp struct {
 }
 
 type floodReportResp struct {
-	ReportId        int64  `json:"report_id"`
-	FileURL         string `json:"file_url"`
-	RiskLevel       string `json:"risk_level"`
-	RiskDescription string `json:"risk_description"`
+	ReportId        int64    `json:"report_id"`
+	FileURL         string   `json:"file_url"`
+	RiskLevel       string   `json:"risk_level"`
+	RiskDescription string   `json:"risk_description"`
 	SafetyTips      []string `json:"safety_tips"`
-	AlertTriggered  bool   `json:"alert_triggered"`
-	AlertMessage    string `json:"alert_message"`
+	AlertTriggered  bool     `json:"alert_triggered"`
+	AlertMessage    string   `json:"alert_message"`
 }
 
 func Sms(c *gin.Context) {

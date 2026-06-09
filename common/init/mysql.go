@@ -62,39 +62,15 @@ func MysqlInit() {
 		&models.DriverDocument{}, //司机证件表
 		&models.SafetyEvent{},    //安全事件表
 		//&models.Message{}, //消息表
-
-		&models.TimeLocation{}, //优惠卷表
-		&models.CouponRecord{}, //优惠券发放记录表
-		&models.Personnel{},    //统一人员基础表
-		&models.UserRole{},     //用户角色关联表
-		&models.DriverDetail{}, //司机详情扩展表
-		&models.Vehicle{},      //车辆信息表
-		&models.ImportLog{},    //导入日志表
-		&models.Permission{},   //接口权限配置表
-
 		&models.TimeLocation{}, //优惠卷表
 		&models.CouponRecord{}, //优惠券发放记录表
 		&models.Personnel{},    //统一人员基础表
 		//用户角色关联表
-
-		&models.Vehicle{}, //车辆信息表
-		// ImportLog 由 Personnel.HasMany 自动迁移，无需单独传入
-		&models.Permission{}, //接口权限配置表
-
-		&models.IdempotencyLog{},   //幂等审计表
-		&models.ReDispatchRecord{}, //改派链路记录表
-		&models.TrackingRecord{},   //司机位置轨迹表
-
-		&models.FixedRoute{},      //固定路线表
-		&models.RouteWaypoint{},   //路线途经点表
-		&models.RouteAssignment{}, //路线分配记录表
-		&models.DriverShiftTask{}, //班次任务表
-		&models.StationCheckIn{},  //站点签到记录表
-
-		&models.TimeLocation{}, //优惠卷表
-		&models.CouponRecord{}, //优惠券发放记录表
-		&models.Personnel{},    //统一人员基础表
-
+		&models.FixedRoute{},             //固定路线表
+		&models.RouteWaypoint{},          //路线途经点表
+		&models.RouteAssignment{},        //路线分配记录表
+		&models.DriverShiftTask{},        //班次任务表
+		&models.StationCheckIn{},         //站点签到记录表
 		&models.UserRole{},               //用户角色关联表
 		&models.DriverDetail{},           //司机详情扩展表
 		&models.Vehicle{},                //车辆信息表
@@ -107,10 +83,8 @@ func MysqlInit() {
 		&models.TrafficNotification{},    //交通预警通知表（push_traffic_notification）
 		&models.TrafficRoute{},           //可选替代路线表（push_traffic_notification）
 		&models.RainShelterPickupPoint{}, //避雨上车点推荐记录表（rain_shelter_pickup）
-
-		&models.PassengerExt{},  //乘客扩展信息表
-		&models.CommonAddress{}, //常用地址表
-
+		&models.PassengerExt{},           //乘客扩展信息表
+		&models.CommonAddress{},          //常用地址表
 	)
 	if err != nil {
 		panic(err)

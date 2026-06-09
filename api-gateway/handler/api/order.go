@@ -2,7 +2,6 @@ package api
 
 import (
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"strconv"
 	"taxi25k/api-gateway/handler/request"
 	"taxi25k/common/config"
@@ -12,6 +11,8 @@ import (
 	pbo "taxi25k/common/proto/order"
 	"taxi25k/order_srv/dao"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 // OrderPassengerAdd 乘客下单
@@ -483,13 +484,13 @@ func GetOrderStats(c *gin.Context) {
 	}
 
 	pkg.SuccessResponse(c, gin.H{
-		"total_count":         result.TotalCount,
-		"total_amount":        result.TotalAmount,
-		"status_breakdown":    result.StatusBreakdown,
-		"source_normal_count": result.SourceNormalCount,
-		"source_carpool_count":result.SourceCarpoolCount,
-		"today_count":         result.TodayCount,
-		"today_amount":        result.TodayAmount,
+		"total_count":          result.TotalCount,
+		"total_amount":         result.TotalAmount,
+		"status_breakdown":     result.StatusBreakdown,
+		"source_normal_count":  result.SourceNormalCount,
+		"source_carpool_count": result.SourceCarpoolCount,
+		"today_count":          result.TodayCount,
+		"today_amount":         result.TodayAmount,
 	})
 }
 
@@ -533,10 +534,7 @@ func CancelOrderV2(c *gin.Context) {
 		return
 	}
 
-	pkg.SuccessResponse(c, cancelOrderV2Resp{
-		Msg:            r.Msg,
-		IdempotencyKey: form.IdempotencyKey,
-	})
+	pkg.SuccessResponse(c, r)
 }
 
 // InitiatePayment 发起支付
@@ -654,18 +652,18 @@ func RefundStatus(c *gin.Context) {
 	}
 
 	pkg.SuccessResponse(c, gin.H{
-		"order_no":       r.OrderNo,
-		"refund_amount":  r.RefundAmount,
-		"refund_type":    r.RefundType,
-		"refund_status":  r.RefundStatus,
-		"refund_reason":  r.RefundReason,
-		"refund_way":     r.RefundWay,
-		"refund_time":    r.RefundTime,
-		"review_comment": r.ReviewComment,
-		"apply_time":     r.ApplyTime,
+		"order_no":        r.OrderNo,
+		"refund_amount":   r.RefundAmount,
+		"refund_type":     r.RefundType,
+		"refund_status":   r.RefundStatus,
+		"refund_reason":   r.RefundReason,
+		"refund_way":      r.RefundWay,
+		"refund_time":     r.RefundTime,
+		"review_comment":  r.ReviewComment,
+		"apply_time":      r.ApplyTime,
 		"est_review_time": r.EstReviewTime,
-		"cancel_reason":  r.CancelReason,
-		"msg":            r.Msg,
+		"cancel_reason":   r.CancelReason,
+		"msg":             r.Msg,
 	})
 }
 
