@@ -43,10 +43,13 @@ func Router(r *gin.Engine) {
 		// 安全交互
 		auth.POST("/user/safety/emergency", api.EmergencyContact) // 紧急救援（联系客服/报警）
 		auth.POST("/user/safety/share/trip", api.TripShare)       // 行程分享
-		auth.POST("/user/hierarchy", api.UserHierarchy)            // 人员层级查询（上两级+下两级）
+		auth.POST("/user/hierarchy", api.UserHierarchy)            // 人员层级查询（上三级+下三级）
+		auth.POST("/user/hierarchy/v2", api.UserHierarchyV2)      // 人员层级查询V2（上两级+下两级，带user_id+parent_id）
+		auth.POST("/user/recommend", api.Recommend)                // 千人千面个性化推荐
 		// 评价反馈
 		auth.POST("/order/comment/create", api.CreateComment) // 创建评价
 		auth.POST("/order/comment/list", api.GetComments)     // 查询评价
+		auth.POST("/order/comment/stats", api.GetCommentStats) // 评价统计
 
 		// Coze AI 智能对话
 		auth.POST("/user/coze/chat", api.CozeChat)       // Coze Bot对话
@@ -56,6 +59,7 @@ func Router(r *gin.Engine) {
 		auth.POST("/api/v1/tracking/report", api.ReportLocation)                   // 司机位置上报（POST）
 		auth.GET("/api/v1/tracking/location", api.GetLatestLocation)               // 查询司机最新位置（GET）
 		auth.GET("/api/v1/tracking/track", api.GetTrack)                           // 查询司机历史轨迹（GET）
+		auth.POST("/api/v1/tracking/stats", api.GetTrackingStats)                  // 追踪数据统计
 		auth.POST("/user/rain_adaption", api.RainAdaption)                         //AI雨天出行推荐
 		auth.POST("/user/report_flooding", api.ReportFlooding)                     //道路积水上报
 		auth.POST("/user/push_traffic_notification", api.PushTrafficNotification)  //动态路线/交通提醒

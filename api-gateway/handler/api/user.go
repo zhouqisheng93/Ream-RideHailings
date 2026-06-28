@@ -18,6 +18,7 @@ import (
 	"taxi25k/common/models"
 	"taxi25k/common/pkg"
 	"taxi25k/common/pkg/consts"
+	"taxi25k/common/recommend"
 	pbu "taxi25k/common/proto/user"
 	"time"
 )
@@ -806,4 +807,133 @@ func UserHierarchy(c *gin.Context) {
 
 	// 返回成功结果，携带完整人员层级结构
 	pkg.SuccessResponse(c, resp)
+}
+
+// UserHierarchyV2 人员层级查询V2接口（上两级+下两级）
+// @summary   人员上下级关系查询V2
+// @description  根据用户ID和父ID查询上两级（父级、祖父级）和下两级（子级、孙级）
+// @tags     后台管理接口
+// @accept    application/json
+// @produce   application/json
+// @param     body  body  request.UserHierarchyV2Request  true  "人员层级查询V2请求"
+// @success   200   {object} request.UserHierarchyV2Response "层级关系数据"
+// @router    /auth/user/hierarchy/v2 [post]
+func UserHierarchyV2(c *gin.Context) {
+	var form request.UserHierarchyV2Request
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 模型转返回结构体
+	toInfo := func(p *models.Personnel) *request.PersonnelInfo {
+		if p == nil {
+			return nil
+		}
+		return &request.PersonnelInfo{
+			ID:       p.ID,
+			UserNo:   p.UserNo,
+			Name:     p.Name,
+			Phone:    p.Phone,
+			Status:   p.Status,
+			ParentID: p.ParentID,
+		}
+	}
+
+	// Step 1: 查询当前用户
+	var user models.Personnel
+	if err := config.DB.First(&user, form.UserId).Error; err != nil {
+		pkg.FailResponse(c, "人员不存在: "+err.Error())
+		return
+	}
+
+	// Step 2: 根据 parent_id 查询父级，再向上查祖父级（上两级）
+	var parent *models.Personnel
+	var grandparent *models.Personnel
+
+	if form.ParentId > 0 {
+		// 查询父级
+		p := models.Personnel{}
+		if err := config.DB.First(&p, form.ParentId).Error; err == nil {
+			parent = &p
+			// 父级还有上级 → 查询祖父级
+			if p.ParentID != nil && *p.ParentID > 0 {
+				gp := models.Personnel{}
+				if err := config.DB.First(&gp, *p.ParentID).Error; err == nil {
+					grandparent = &gp
+				}
+			}
+		}
+	}
+
+	// Step 3: 向下查询两级：子级 → 孙级
+	// 查所有直接子级（parent_id = 当前用户ID）
+	var children []models.Personnel
+	config.DB.Where("parent_id = ?", form.UserId).Find(&children)
+
+	// 收集子级ID，批量查孙级
+	childIDs := make([]uint, 0, len(children))
+	for _, c := range children {
+		childIDs = append(childIDs, c.ID)
+	}
+
+	var grandchildren []models.Personnel
+	if len(childIDs) > 0 {
+		config.DB.Where("parent_id IN ?", childIDs).Find(&grandchildren)
+	}
+
+	// Step 4: 组装响应
+	resp := request.UserHierarchyV2Response{
+		User:        toInfo(&user),
+		Parent:      toInfo(parent),
+		Grandparent: toInfo(grandparent),
+	}
+
+	// 子级列表
+	childrenInfo := make([]request.PersonnelInfo, 0, len(children))
+	for _, c := range children {
+		childrenInfo = append(childrenInfo, *toInfo(&c))
+	}
+	resp.Children = childrenInfo
+
+	// 孙级列表
+	grandchildrenInfo := make([]request.PersonnelInfo, 0, len(grandchildren))
+	for _, gc := range grandchildren {
+		grandchildrenInfo = append(grandchildrenInfo, *toInfo(&gc))
+	}
+	resp.Grandchildren = grandchildrenInfo
+
+	pkg.SuccessResponse(c, resp)
+}
+
+// Recommend 千人千面推荐接口
+// @summary   千人千面个性化出行推荐
+// @description  基于用户画像（历史订单、评价、行为模式）融合协同过滤+内容推荐+实时上下文，
+//               为每位用户生成独一无二的出行推荐（目的地/出行策略/服务升级建议）
+// @tags     前台功能接口
+// @accept    application/json
+// @produce   application/json
+// @param     body  body  request.RecommendRequest  true  "推荐请求"
+// @success   200   {object} pkg.PersonalizedRecommendation "个性化推荐结果"
+// @router    /auth/user/recommend [post]
+func Recommend(c *gin.Context) {
+	var form request.RecommendRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	engine := recommend.NewRecommendEngine(config.DB,
+		recommend.WithTopN(10),
+		recommend.WithMinOrders(1),
+		recommend.WithThreshold(0.3),
+	)
+
+	result, err := engine.GetPersonalizedRecommendations(form.UserId)
+	if err != nil {
+		pkg.FailResponse(c, "推荐服务暂时不可用: "+err.Error())
+		return
+	}
+
+	pkg.SuccessResponse(c, result)
 }

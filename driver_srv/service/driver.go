@@ -22,7 +22,7 @@ type Service struct {
 
 // DriverAdd 司机注册业务
 // Author syy
-// Time 2026-05-25
+// Time 2026-06-23
 // Tags DriverAdd
 // @summary 司机注册（含手机号/身份证去重校验、驾龄判断、年龄判断）
 // @parameter 司机注册请求参数（包含用户ID、姓名、手机号、身份证、驾照信息、车辆信息）
@@ -532,9 +532,10 @@ var requiredDocTypes = []string{
 
 // ComplianceAudit 统一合规审核
 // 状态流转图：
-//   待审(1) --提交审核(1)--> 待审(1) [校验材料完整性]
-//   待审(1) --审核通过(2)--> 正常(2) [同时自动通过车辆和证件]
-//   待审(1) --审核驳回(3)--> 待审(1) [记录驳回原因，驳回车辆和证件]
+//
+//	待审(1) --提交审核(1)--> 待审(1) [校验材料完整性]
+//	待审(1) --审核通过(2)--> 正常(2) [同时自动通过车辆和证件]
+//	待审(1) --审核驳回(3)--> 待审(1) [记录驳回原因，驳回车辆和证件]
 func (s *Service) ComplianceAudit(ctx context.Context, req *pbd.ComplianceAuditReq) (*pbd.ComplianceAuditResp, error) {
 	// 1. 参数校验
 	if req.DriverId <= 0 {
@@ -823,17 +824,17 @@ func (s *Service) ComplianceStatus(ctx context.Context, req *pbd.ComplianceStatu
 	total := len(requiredDocTypes)
 
 	return &pbd.ComplianceStatusResp{
-		Code:              200,
-		Msg:               "查询成功",
-		DriverStatus:      int32(driver.Status),
-		CarStatus:         carStatus,
-		PlateNo:           plateNo,
-		CarBrand:          carBrand,
-		CarModel:          carModel,
-		DocumentApproved:  int32(approved),
-		DocumentPending:   int32(pending),
-		DocumentTotal:     int32(total),
-		RejectReason:      driver.RejectReason,
+		Code:             200,
+		Msg:              "查询成功",
+		DriverStatus:     int32(driver.Status),
+		CarStatus:        carStatus,
+		PlateNo:          plateNo,
+		CarBrand:         carBrand,
+		CarModel:         carModel,
+		DocumentApproved: int32(approved),
+		DocumentPending:  int32(pending),
+		DocumentTotal:    int32(total),
+		RejectReason:     driver.RejectReason,
 	}, nil
 }
 

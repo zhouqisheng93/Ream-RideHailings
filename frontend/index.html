@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>滴滴出行 - 乘客端</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 高德地图 JS API 安全密钥 -->
+    <script>
+        window._AMapSecurityConfig = {
+            securityJsCode: '0218a8dc654a2df63b5848cedc040c20',
+        };
+    </script>
+    <!-- 高德地图 JS API -->
+    <script src="https://webapi.amap.com/maps?v=2.0&key=7fa50a37a4cb74a8700eb4d9d061ce1e&plugin=AMap.Geocoder,AMap.AutoComplete,AMap.Driving,AMap.Geolocation,AMap.PlaceSearch"></script>
+</head>
+<body>
+<div id="app" class="app">
+    <!-- ==================== 登录页 ==================== -->
+    <div id="page-login" class="page active">
+        <div class="login-container">
+            <div class="login-logo">
+                <svg viewBox="0 0 120 120" width="80" height="80"><circle cx="60" cy="60" r="55" fill="#FF7A00"/><text x="60" y="75" text-anchor="middle" fill="#fff" font-size="36" font-weight="bold">D</text></svg>
+            </div>
+            <h2 class="login-title">滴滴出行</h2>
+            <p class="login-subtitle">美好出行，一触即达</p>
+            <div class="login-form">
+                <div class="input-group">
+                    <span class="input-prefix">+86</span>
+                    <input type="tel" id="loginPhone" class="login-input" placeholder="请输入手机号" maxlength="11">
+                </div>
+                <!-- 登录方式切换 -->
+                <div class="login-tabs" id="loginTabs">
+                    <span class="ltab active" data-mode="code" onclick="App.switchLoginMode('code')">验证码登录</span>
+                    <span class="ltab" data-mode="pwd" onclick="App.switchLoginMode('pwd')">密码登录</span>
+                </div>
+                <!-- 验证码输入 -->
+                <div class="input-group" id="codeGroup">
+                    <input type="text" id="loginCode" class="login-input" placeholder="请输入验证码" maxlength="6">
+                    <button id="btnSendSms" class="btn-sms" onclick="App.sendSms()">获取验证码</button>
+                </div>
+                <!-- 密码输入 -->
+                <div class="input-group" id="pwdGroup" style="display:none">
+                    <input type="password" id="loginPwd" class="login-input" placeholder="请输入密码">
+                </div>
+                <div class="login-agreement">
+                    <input type="checkbox" id="agreeCheck" checked>
+                    <label for="agreeCheck">已阅读并同意<span class="link">《用户协议》</span>和<span class="link">《隐私政策》</span></label>
+                </div>
+                <button id="btnLogin" class="btn-login" onclick="App.login()">登录 / 注册</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 主页 ==================== -->
+    <div id="page-home" class="page">
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+            <div class="top-city" id="homeCity">定位中...</div>
+            <div class="top-actions">
+                <span class="top-icon" onclick="App.showPage('profile')">👤</span>
+            </div>
+        </div>
+        <!-- 地图 -->
+        <div id="homeMap" class="map-container"></div>
+        <!-- 底部操作卡片 -->
+        <div class="bottom-sheet" id="bottomSheet">
+            <div class="sheet-handle"></div>
+            <!-- 地址输入 -->
+            <div class="address-area">
+                <div class="address-row pickup" id="pickupRow">
+                    <span class="addr-dot pickup-dot"></span>
+                    <input type="text" id="pickupInput" class="addr-input" placeholder="你在哪里上车？" readonly>
+                    <span class="addr-clear" onclick="App.clearPickup()" style="display:none">✕</span>
+                </div>
+                <div class="addr-divider"></div>
+                <div class="address-row dropoff" id="dropoffRow">
+                    <span class="addr-dot dropoff-dot"></span>
+                    <input type="text" id="dropoffInput" class="addr-input" placeholder="你要去哪里？">
+                    <span class="addr-clear" onclick="App.clearDropoff()" style="display:none">✕</span>
+                </div>
+                <div class="addr-swap" onclick="App.swapAddress()">⇅</div>
+            </div>
+            <!-- 推荐目的地快捷入口 -->
+            <div class="quick-dest" id="quickDest">
+                <div class="quick-item" onclick="App.quickDest('公司','39.9087','116.3975')">🏢 公司</div>
+                <div class="quick-item" onclick="App.quickDest('家','39.9151','116.4039')">🏠 家</div>
+                <div class="quick-item" onclick="App.quickDest('火车站','39.9028','116.4272')">🚄 火车站</div>
+                <div class="quick-item" onclick="App.quickDest('机场','40.0799','116.6031')">✈️ 机场</div>
+            </div>
+            <!-- 预估价格 -->
+            <div class="estimate-area" id="estimateArea" style="display:none">
+                <div class="estimate-info">
+                    <span class="est-distance" id="estDistance"></span>
+                    <span class="est-duration" id="estDuration"></span>
+                </div>
+                <div class="est-price-row" id="estPriceRow"></div>
+            </div>
+            <!-- 车型选择 -->
+            <div class="car-types" id="carTypes">
+                <div class="car-type active" data-type="1" onclick="App.selectCarType(this,'快车','1')">
+                    <div class="car-icon">🚗</div>
+                    <div class="car-name">快车</div>
+                    <div class="car-desc">经济实惠</div>
+                </div>
+                <div class="car-type" data-type="2" onclick="App.selectCarType(this,'出租车','2')">
+                    <div class="car-icon">🚕</div>
+                    <div class="car-name">出租车</div>
+                    <div class="car-desc">招手即停</div>
+                </div>
+                <div class="car-type" data-type="3" onclick="App.selectCarType(this,'优享','3')">
+                    <div class="car-icon">🚙</div>
+                    <div class="car-name">优享</div>
+                    <div class="car-desc">品质出行</div>
+                </div>
+                <div class="car-type" data-type="4" onclick="App.selectCarType(this,'拼车','4')">
+                    <div class="car-icon">🚌</div>
+                    <div class="car-name">拼车</div>
+                    <div class="car-desc">绿色共享</div>
+                </div>
+            </div>
+            <!-- 呼叫按钮 -->
+            <button class="btn-call" id="btnCall" onclick="App.callTaxi()" disabled>呼叫快车</button>
+            <!-- 推荐卡片 -->
+            <div class="recommend-cards" id="recommendCards"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 等待接驾页 ==================== -->
+    <div id="page-waiting" class="page">
+        <div id="waitingMap" class="map-container map-half"></div>
+        <div class="waiting-card">
+            <div class="waiting-animation">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring delay-1"></div>
+                <div class="pulse-ring delay-2"></div>
+                <div class="car-bounce">🚗</div>
+            </div>
+            <h3 class="waiting-title">正在为您寻找车辆...</h3>
+            <p class="waiting-sub" id="waitingHint">预计1-3分钟内为您匹配司机</p>
+            <div class="waiting-info" id="waitingInfo">
+                <div class="waiting-from">
+                    <span class="w-label">上车点</span>
+                    <span class="w-addr" id="wPickupAddr">--</span>
+                </div>
+                <div class="waiting-to">
+                    <span class="w-label">目的地</span>
+                    <span class="w-addr" id="wDropoffAddr">--</span>
+                </div>
+                <div class="waiting-price">
+                    <span class="w-label">预估费用</span>
+                    <span class="w-price" id="wEstPrice">¥0.00</span>
+                </div>
+            </div>
+            <button class="btn-cancel-wait" onclick="App.cancelWaiting()">取消叫车</button>
+        </div>
+    </div>
+
+    <!-- ==================== 司机已接单页 ==================== -->
+    <div id="page-matched" class="page">
+        <div id="matchedMap" class="map-container map-half"></div>
+        <div class="driver-card" id="driverCard">
+            <div class="driver-header">
+                <div class="driver-avatar">👨‍✈️</div>
+                <div class="driver-info">
+                    <div class="driver-name" id="dName">--</div>
+                    <div class="driver-rating">⭐ <span id="dRating">5.0</span> · 已接<span id="dOrders">0</span>单</div>
+                </div>
+                <div class="driver-contact" onclick="App.callDriver()">📞</div>
+            </div>
+            <div class="car-info">
+                <div class="car-plate" id="dPlate">--</div>
+                <div class="car-model-color"><span id="dColor">--</span> <span id="dModel">--</span></div>
+            </div>
+            <div class="driver-eta">
+                <span class="eta-label">预计到达</span>
+                <span class="eta-time" id="dEta">--</span>
+            </div>
+            <div class="driver-actions">
+                <button class="btn-driver-action" onclick="App.shareTrip()">📤 行程分享</button>
+                <button class="btn-driver-action danger" onclick="App.emergency()">🆘 紧急求助</button>
+            </div>
+            <button class="btn-cancel-wait" onclick="App.cancelOrder()">取消订单</button>
+        </div>
+    </div>
+
+    <!-- ==================== 行程中页 ==================== -->
+    <div id="page-trip" class="page">
+        <div id="tripMap" class="map-container"></div>
+        <div class="trip-overlay">
+            <div class="trip-status-bar" id="tripStatusBar">
+                <div class="trip-status-icon">🚗</div>
+                <div class="trip-status-text">
+                    <div class="ts-title">行程进行中</div>
+                    <div class="ts-info" id="tripRouteInfo">--</div>
+                </div>
+            </div>
+            <div class="safety-bar">
+                <div class="safety-btn" onclick="App.shareTrip()">
+                    <span class="safety-icon">📤</span>
+                    <span>行程分享</span>
+                </div>
+                <div class="safety-btn" onclick="App.emergency()">
+                    <span class="safety-icon">🆘</span>
+                    <span>一键报警</span>
+                </div>
+                <div class="safety-btn" onclick="App.callDriver()">
+                    <span class="safety-icon">📞</span>
+                    <span>联系司机</span>
+                </div>
+            </div>
+            <div class="trip-estimate" id="tripEstimate">
+                <span>预计到达: <strong id="tripEta">--</strong></span>
+                <span>预计费用: <strong id="tripFee">--</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 支付评价页 ==================== -->
+    <div id="page-pay" class="page">
+        <div class="pay-container">
+            <div class="pay-header">
+                <div class="pay-check">✅</div>
+                <h2>行程结束</h2>
+                <p id="paySummary">--</p>
+            </div>
+            <div class="pay-amount" id="payAmount">¥0.00</div>
+            <div class="pay-detail">
+                <div class="pay-row"><span>里程费</span><span id="payMileage">¥0.00</span></div>
+                <div class="pay-row"><span>时长费</span><span id="payDuration">¥0.00</span></div>
+                <div class="pay-row"><span>优惠券</span><span id="payCoupon" class="coupon-discount">-¥0.00</span></div>
+            </div>
+            <!-- 评价 -->
+            <div class="rating-section">
+                <p class="rating-title">为司机评分</p>
+                <div class="stars" id="ratingStars">
+                    <span data-v="1">☆</span><span data-v="2">☆</span><span data-v="3">☆</span><span data-v="4">☆</span><span data-v="5">☆</span>
+                </div>
+                <div class="rating-tags" id="ratingTags">
+                    <span class="tag" onclick="this.classList.toggle('active')">驾驶平稳</span>
+                    <span class="tag" onclick="this.classList.toggle('active')">态度热情</span>
+                    <span class="tag" onclick="this.classList.toggle('active')">车内整洁</span>
+                    <span class="tag" onclick="this.classList.toggle('active')">认路准确</span>
+                    <span class="tag" onclick="this.classList.toggle('active')">准时到达</span>
+                </div>
+                <textarea class="comment-input" id="commentInput" placeholder="写下您的评价..."></textarea>
+            </div>
+            <button class="btn-pay" onclick="App.submitPay()">确认支付</button>
+        </div>
+    </div>
+
+    <!-- ==================== 订单列表页 ==================== -->
+    <div id="page-orders" class="page">
+        <div class="page-header">
+            <button class="btn-back" onclick="App.showPage('home')">← 返回</button>
+            <h3>我的订单</h3>
+        </div>
+        <div class="order-tabs">
+            <span class="otab active" onclick="App.switchOrderTab(this,'all')">全部</span>
+            <span class="otab" onclick="App.switchOrderTab(this,'ongoing')">进行中</span>
+            <span class="otab" onclick="App.switchOrderTab(this,'done')">已完成</span>
+            <span class="otab" onclick="App.switchOrderTab(this,'cancel')">已取消</span>
+        </div>
+        <div class="order-list" id="orderList">
+            <div class="empty-state">暂无订单记录</div>
+        </div>
+    </div>
+
+    <!-- ==================== 个人中心页 ==================== -->
+    <div id="page-profile" class="page">
+        <div class="profile-header">
+            <div class="profile-avatar">👤</div>
+            <div class="profile-name" id="profileName">--</div>
+            <div class="profile-phone" id="profilePhone">--</div>
+        </div>
+        <div class="profile-stats">
+            <div class="stat-item"><div class="stat-num" id="statOrders">0</div><div class="stat-label">出行次数</div></div>
+            <div class="stat-item"><div class="stat-num" id="statMileage">0km</div><div class="stat-label">累计里程</div></div>
+            <div class="stat-item"><div class="stat-num" id="statCoupons">0</div><div class="stat-label">优惠券</div></div>
+        </div>
+        <div class="profile-menu">
+            <div class="menu-item" onclick="App.showPage('orders')"><span>📋</span> 我的订单 <span class="menu-arrow">›</span></div>
+            <div class="menu-item" onclick="App.showCoupons()"><span>🎫</span> 优惠券 <span class="menu-arrow">›</span></div>
+            <div class="menu-item" onclick="App.showRecommend()"><span>🎯</span> 出行推荐 <span class="menu-arrow">›</span></div>
+            <div class="menu-item" onclick="App.aiChat()"><span>🤖</span> AI助手 <span class="menu-arrow">›</span></div>
+            <div class="menu-item" onclick="App.trafficInfo()"><span>🚦</span> 实时路况 <span class="menu-arrow">›</span></div>
+            <div class="menu-item danger" onclick="App.reportFlooding()"><span>🌊</span> 积水上报 <span class="menu-arrow">›</span></div>
+        </div>
+        <button class="btn-logout" onclick="App.logout()">退出登录</button>
+    </div>
+
+    <!-- ==================== 底部导航 ==================== -->
+    <div class="tab-bar" id="tabBar">
+        <div class="tab-item active" data-page="home" onclick="App.switchTab('home')">
+            <span class="tab-icon">🏠</span><span class="tab-label">首页</span>
+        </div>
+        <div class="tab-item" data-page="orders" onclick="App.switchTab('orders')">
+            <span class="tab-icon">📋</span><span class="tab-label">订单</span>
+        </div>
+        <div class="tab-item" data-page="profile" onclick="App.switchTab('profile')">
+            <span class="tab-icon">👤</span><span class="tab-label">我的</span>
+        </div>
+    </div>
+
+    <!-- 通用弹窗 -->
+    <div class="modal-overlay" id="modalOverlay" onclick="App.closeModal()">
+        <div class="modal-content" id="modalContent" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/api.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

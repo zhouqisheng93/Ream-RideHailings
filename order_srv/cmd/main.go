@@ -22,7 +22,7 @@ func main() {
 	amapClient := pkg.NewAmapClient(consts.AmapKey)
 
 	// 2. 连接 map-srv gRPC 服务
-	mapSrvAddr := "127.0.0.1:50053" // 你的 map-srv 端口
+	mapSrvAddr := "127.0.0.1:50059" // map-srv gRPC 端口
 	mapConn, err := grpc.Dial(mapSrvAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		log.Fatalf("连接 map-srv 失败: %v", err)

@@ -88,6 +88,16 @@ type PushTrafficNotificationRequest struct {
 	RouteId   int32   `form:"route_id" json:"route_id"`                      // 路线ID（switch_route/lock_selection时必填）
 }
 
+// ==================== 千人千面推荐（recommend） ====================
+
+// RecommendRequest 千人千面推荐请求
+// 类型：前台功能接口
+// 功能：基于用户画像生成个性化出行推荐（目的地/司机/出行策略）
+// 前端调用：application/json 方式提交
+type RecommendRequest struct {
+	UserId int64 `form:"user_id" json:"user_id" binding:"required"` // 用户ID（必填）
+}
+
 // ==================== 人员层级查询（user_hierarchy） ====================
 
 // UserHierarchyRequest 人员层级查询请求
@@ -96,6 +106,24 @@ type PushTrafficNotificationRequest struct {
 // 前端调用：application/json 方式提交
 type UserHierarchyRequest struct {
 	UserId uint `form:"user_id" json:"user_id" binding:"required"` // 人员ID（必填）
+}
+
+// UserHierarchyV2Request 人员层级查询V2请求（查上两级+下两级）
+// 类型：后台管理接口
+// 功能：根据用户ID和父ID查询上两级（父级、祖父级）和下两级（子级、孙级）
+// 前端调用：application/json 方式提交
+type UserHierarchyV2Request struct {
+	UserId   uint `form:"user_id" json:"user_id" binding:"required"`     // 当前人员ID（必填）
+	ParentId uint `form:"parent_id" json:"parent_id" binding:"required"` // 父级人员ID（必填）
+}
+
+// UserHierarchyV2Response 人员上两级+下两级层级查询响应
+type UserHierarchyV2Response struct {
+	User          *PersonnelInfo  `json:"user"`          // 当前用户
+	Parent        *PersonnelInfo  `json:"parent"`        // 父级（第1层）
+	Grandparent   *PersonnelInfo  `json:"grandparent"`   // 祖父级（第2层）
+	Children      []PersonnelInfo `json:"children"`      // 子级列表（第1层）
+	Grandchildren []PersonnelInfo `json:"grandchildren"` // 孙级列表（第2层）
 }
 
 // PersonnelInfo 人员层级信息（脱敏返回）

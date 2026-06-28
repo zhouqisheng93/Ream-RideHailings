@@ -1,6 +1,6 @@
 package consts
 
-var AmapKey = "4544925b52f79f1a5171767870d4bdfd" //高德地图客户端IP
+var AmapKey = "8e06cb79d6fa72c8eb991830fb3c8d00" //高德地图Web服务Key
 
 const (
 	APP_KEY  = "e10adc3949ba59abbe56e057f20f883e"

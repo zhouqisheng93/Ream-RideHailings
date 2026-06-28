@@ -73,10 +73,12 @@ type CreateCommentRequest struct {
 
 // GetCommentsRequest 查询评价请求
 type GetCommentsRequest struct {
-	OrderID  int `json:"order_id"`  // 按订单查询
-	DriverID int `json:"driver_id"` // 按司机查询
-	UserID   int `json:"user_id"`   // 按用户查询
-	Role     int `json:"role"`      // 按角色过滤 1-乘客评价 2-司机评价
+	OrderID  int `json:"order_id" form:"order_id"`   // 按订单查询
+	DriverID int `json:"driver_id" form:"driver_id"` // 按司机查询
+	UserID   int `json:"user_id" form:"user_id"`     // 按用户查询
+	Role     int `json:"role" form:"role"`           // 按角色过滤 1-乘客评价 2-司机评价
+	Page     int `json:"page" form:"page"`           // 页码（可选）
+	PageSize int `json:"page_size" form:"page_size"` // 每页条数（可选）
 }
 
 // SearchOrdersRequest 订单组合搜索请求

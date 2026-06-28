@@ -606,16 +606,20 @@ func (s *Service) TripPublish(ctx context.Context, req *pbo.TripPublishRequest) 
 	order := &models.Order{
 		OrderNo:       orderNo,
 		UserId:        int(req.UserId),
+		Source:        models.OrderSourceCarpool, // 顺风车来源 (2)
 		StatusAddress: req.StartPoint.Desc,
+		EndAddress:    req.EndPoint.Desc, // 终点地址
 		StartLng:      startLng,
 		StartLat:      startLat,
-		OrderStatus:   1, // 待接单
-		PayStatus:     1, // 待支付
 		EngLat:        endLat,
 		EngLng:        endLng,
 		Distance:      int(distanceKM),
 		Duration:      int(durationMin),
 		EstimatePrice: estimatedPrice,
+		OrderStatus:   1,                 // 待接单
+		PayStatus:     1,                 // 待支付
+		DepartureTime: req.DepartureTime, // 出行时间戳
+		SpecialNeeds:  req.SpecialNeeds,  // 特殊需求
 	}
 
 	if err := config.DB.Create(order).Error; err != nil {

@@ -2,6 +2,8 @@ package api
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"strconv"
 	"taxi25k/api-gateway/handler/request"
@@ -567,4 +569,233 @@ func Notify(c *gin.Context) {
 	if err != nil {
 
 	}
+}
+
+// GetCommentStats 评价统计（评分分布、标签统计、平均分）
+// @Summary POST /auth/order/comment/stats — 评价统计数据
+func GetCommentStats(c *gin.Context) {
+	var form request.GetCommentsRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 评分分布（1-5星各有多少条）
+	type ScoreDist struct {
+		Score1 int64 `json:"score_1"`
+		Score2 int64 `json:"score_2"`
+		Score3 int64 `json:"score_3"`
+		Score4 int64 `json:"score_4"`
+		Score5 int64 `json:"score_5"`
+	}
+	var dist ScoreDist
+	tx := config.DB.Model(&models.Comment{}).Where("status = 1")
+	if form.DriverID > 0 {
+		tx = tx.Where("driver_id = ?", form.DriverID)
+	}
+	if form.UserID > 0 {
+		tx = tx.Where("user_id = ?", form.UserID)
+	}
+	if form.Role > 0 {
+		tx = tx.Where("role = ?", form.Role)
+	}
+
+	tx.Select(`
+		SUM(CASE WHEN score = 1 THEN 1 ELSE 0 END) as score_1,
+		SUM(CASE WHEN score = 2 THEN 1 ELSE 0 END) as score_2,
+		SUM(CASE WHEN score = 3 THEN 1 ELSE 0 END) as score_3,
+		SUM(CASE WHEN score = 4 THEN 1 ELSE 0 END) as score_4,
+		SUM(CASE WHEN score = 5 THEN 1 ELSE 0 END) as score_5
+	`).Scan(&dist)
+
+	// 总评价数
+	var totalCount int64
+	config.DB.Model(&models.Comment{}).Where("status = 1").Count(&totalCount)
+
+	// 平均评分
+	var avgScore float64
+	config.DB.Model(&models.Comment{}).Where("status = 1").
+		Select("COALESCE(AVG(score), 0)").Scan(&avgScore)
+
+	// 近7天评价趋势
+	type DayStat struct {
+		Date  string `json:"date"`
+		Count int64  `json:"count"`
+		Avg   float64 `json:"avg"`
+	}
+	var dayStats []DayStat
+	sevenDaysAgo := time.Now().AddDate(0, 0, -7).Format("2006-01-02")
+	config.DB.Model(&models.Comment{}).
+		Select("DATE(created_at) as date, COUNT(*) as count, ROUND(AVG(score), 1) as avg").
+		Where("status = 1 AND created_at >= ?", sevenDaysAgo).
+		Group("DATE(created_at)").
+		Order("date ASC").
+		Scan(&dayStats)
+
+	pkg.SuccessResponse(c, gin.H{
+		"total_count":      totalCount,
+		"avg_score":        fmt.Sprintf("%.1f", avgScore),
+		"score_dist":       dist,
+		"seven_day_trend":  dayStats,
+	})
+}
+
+// GetTrackingStats 追踪数据统计（今日轨迹数、活跃司机、里程等）
+// @Summary POST /auth/api/v1/tracking/stats — 追踪数据统计
+func GetTrackingStats(c *gin.Context) {
+	var form request.GetTrackRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	// 今日轨迹上报总数
+	todayStart := time.Now().Format("2006-01-02") + " 00:00:00"
+	var todayCount int64
+	config.DB.Model(&models.TrackingRecord{}).
+		Where("report_time >= UNIX_TIMESTAMP(?) * 1000", todayStart).
+		Count(&todayCount)
+
+	// 今日活跃司机数
+	var todayActiveDrivers int64
+	config.DB.Model(&models.TrackingRecord{}).
+		Where("report_time >= UNIX_TIMESTAMP(?) * 1000", todayStart).
+		Distinct("driver_id").
+		Count(&todayActiveDrivers)
+
+	// 总轨迹记录数
+	var totalRecords int64
+	config.DB.Model(&models.TrackingRecord{}).Count(&totalRecords)
+
+	// 近24小时按小时统计上报量
+	type HourStat struct {
+		Hour  string `json:"hour"`
+		Count int64  `json:"count"`
+	}
+	var hourStats []HourStat
+	oneDayAgo := time.Now().Add(-24 * time.Hour).UnixMilli()
+	rows, err := config.DB.Model(&models.TrackingRecord{}).
+		Select("DATE_FORMAT(FROM_UNIXTIME(report_time/1000), '%H:00') as hour, COUNT(*) as count").
+		Where("report_time >= ?", oneDayAgo).
+		Group("DATE_FORMAT(FROM_UNIXTIME(report_time/1000), '%H:00')").
+		Order("hour ASC").
+		Rows()
+	if err == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var hs HourStat
+			rows.Scan(&hs.Hour, &hs.Count)
+			hourStats = append(hourStats, hs)
+		}
+	}
+
+	// 最近10条轨迹记录
+	var recentRecords []models.TrackingRecord
+	config.DB.Order("report_time DESC").Limit(10).Find(&recentRecords)
+
+	type RecentTrack struct {
+		DriverId   int     `json:"driver_id"`
+		Longitude  float64 `json:"longitude"`
+		Latitude   float64 `json:"latitude"`
+		Speed      float64 `json:"speed"`
+		ReportTime string  `json:"report_time"`
+	}
+	var recents []RecentTrack
+	for _, r := range recentRecords {
+		recents = append(recents, RecentTrack{
+			DriverId:   r.DriverId,
+			Longitude:  r.Longitude,
+			Latitude:   r.Latitude,
+			Speed:      r.Speed,
+			ReportTime: time.UnixMilli(r.ReportTime).Format("2006-01-02 15:04:05"),
+		})
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"today_count":         todayCount,
+		"today_active_drivers": todayActiveDrivers,
+		"total_records":       totalRecords,
+		"hour_stats":          hourStats,
+		"recent_tracks":       recents,
+	})
+}
+
+// GetCommentList 获取评价列表（前端展示用，包含用户信息）
+// @Summary POST /auth/order/comment/list — 评价列表
+func GetCommentList(c *gin.Context) {
+	var form request.GetCommentsRequest
+	if err := c.ShouldBind(&form); err != nil {
+		pkg.FailResponse(c, "请求参数错误: "+err.Error())
+		return
+	}
+
+	page := form.Page
+	if page <= 0 {
+		page = 1
+	}
+	pageSize := form.PageSize
+	if pageSize <= 0 {
+		pageSize = 20
+	}
+	if pageSize > 100 {
+		pageSize = 100
+	}
+
+	var list []models.Comment
+	var total int64
+	tx := config.DB.Model(&models.Comment{}).Where("status = 1")
+	if form.DriverID > 0 {
+		tx = tx.Where("driver_id = ?", form.DriverID)
+	}
+	if form.UserID > 0 {
+		tx = tx.Where("user_id = ?", form.UserID)
+	}
+	if form.Role > 0 {
+		tx = tx.Where("role = ?", form.Role)
+	}
+
+	tx.Count(&total)
+	offset := (page - 1) * pageSize
+	tx.Order("created_at DESC").Offset(offset).Limit(pageSize).Find(&list)
+
+	type CommentItem struct {
+		ID        uint   `json:"id"`
+		OrderNo   string `json:"order_no"`
+		UserID    int    `json:"user_id"`
+		UserName  string `json:"user_name"`
+		DriverID  int    `json:"driver_id"`
+		Role      int    `json:"role"`
+		Score     int    `json:"score"`
+		Content   string `json:"content"`
+		Tags      string `json:"tags"`
+		CreatedAt string `json:"created_at"`
+	}
+
+	var items []CommentItem
+	for _, c := range list {
+		item := CommentItem{
+			ID:        c.ID,
+			OrderNo:   c.OrderNo,
+			UserID:    c.UserID,
+			DriverID:  c.DriverID,
+			Role:      c.Role,
+			Score:     c.Score,
+			Content:   c.Content,
+			Tags:      c.Tags,
+			CreatedAt: c.CreatedAt.Format("2006-01-02 15:04:05"),
+		}
+		// 查用户名
+		var user models.User
+		if err := config.DB.Where("id = ?", c.UserID).First(&user).Error; err == nil {
+			item.UserName = user.NickName
+		}
+		items = append(items, item)
+	}
+
+	pkg.SuccessResponse(c, gin.H{
+		"list":      items,
+		"total":     total,
+		"page":      page,
+		"page_size": pageSize,
+	})
 }

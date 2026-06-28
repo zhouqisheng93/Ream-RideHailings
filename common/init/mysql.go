@@ -48,31 +48,30 @@ func MysqlInit() {
 	}
 	config.DB.Exec("SET FOREIGN_KEY_CHECKS = 1")
 	err = config.DB.AutoMigrate(
-		&models.User{},           //用户表
-		&models.Car{},            //汽车表
-		&models.Order{},          //订单/下单表
-		&models.Comment{},        //评价表
-		&models.Driver{},         //司机表
-		&models.Payment{},        //支付表
-		&models.DriverDocument{}, //司机证件表
-		&models.SafetyEvent{},    //安全事件表
-		//&models.Message{}, //消息表
-		&models.TimeLocation{},           //优惠卷表
-		&models.CouponRecord{},           //优惠券发放记录表
-		&models.Personnel{},              //统一人员基础表
-		&models.Role{},                   //角色表
-		&models.UserRole{},               //用户角色关联表
-		&models.DriverExt{},              //司机详情扩展表
-		&models.Vehicle{},                //车辆信息表
-		&models.ImportLog{},              //导入日志表
-		&models.Permission{},             //接口权限配置表
-		&models.IdempotencyLog{},         //幂等审计表
-		&models.ReDispatchRecord{},       //改派链路记录表
-		&models.TrackingRecord{},         //司机位置轨迹表
-		&models.FloodReport{},            //道路积水上报表（report_flooding）
-		&models.TrafficNotification{},    //交通预警通知表（push_traffic_notification）
-		&models.TrafficRoute{},           //可选替代路线表（push_traffic_notification）
-		&models.RainShelterPickupPoint{}, //避雨上车点推荐记录表（rain_shelter_pickup）
+		&models.User{},                    //用户表
+		&models.Car{},                     //汽车表
+		&models.Order{},                   //订单/下单表
+		&models.Comment{},                 //评价表
+		&models.Driver{},                  //司机表
+		&models.Payment{},                 //支付表
+		&models.DriverDocument{},          //司机证件表
+		&models.SafetyEvent{},             //安全事件表
+		&models.TimeLocation{},            //优惠卷表
+		&models.CouponRecord{},            //优惠券发放记录表
+		&models.Personnel{},               //统一人员基础表
+		&models.Role{},                    //角色表
+		&models.UserRole{},                //用户角色关联表
+		&models.DriverExt{},               //司机详情扩展表
+		&models.Vehicle{},                 //车辆信息表
+		&models.ImportLog{},               //导入日志表
+		&models.Permission{},              //接口权限配置表
+		&models.IdempotencyLog{},          //幂等审计表
+		&models.ReDispatchRecord{},        //改派链路记录表
+		&models.TrackingRecord{},          //司机位置轨迹表
+		&models.FloodReport{},             //道路积水上报表（report_flooding）
+		&models.TrafficNotification{},     //交通预警通知表（push_traffic_notification）
+		&models.TrafficRoute{},            //可选替代路线表（push_traffic_notification）
+		&models.RainShelterPickupPoint{},  //避雨上车点推荐记录表（rain_shelter_pickup）
 	)
 	if err != nil {
 		panic(err)
